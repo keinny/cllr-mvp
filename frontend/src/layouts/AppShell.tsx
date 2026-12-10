@@ -21,17 +21,19 @@ import type { Role } from "../types";
 interface NavItem {
   to: string;
   label: string;
+  /** Shorter label for the phone bar at the bottom of the screen. */
+  short: string;
   icon: typeof Home;
   roles?: Role[];
   end?: boolean;
 }
 
 const NAV: NavItem[] = [
-  { to: "/", label: "Home", icon: Home, end: true },
-  { to: "/meetings", label: "Meetings & Archive", icon: CalendarDays },
-  { to: "/resolutions", label: "Resolutions", icon: Gavel },
-  { to: "/budgets", label: "Budgets", icon: Wallet },
-  { to: "/desk", label: "Secretary Desk", icon: FolderKanban, roles: ["secretary", "admin"] },
+  { to: "/", label: "Home", short: "Home", icon: Home, end: true },
+  { to: "/meetings", label: "Meetings & Archive", short: "Meetings", icon: CalendarDays },
+  { to: "/resolutions", label: "Resolutions", short: "Resolutions", icon: Gavel },
+  { to: "/budgets", label: "Budgets", short: "Budgets", icon: Wallet },
+  { to: "/desk", label: "Secretary Desk", short: "Desk", icon: FolderKanban, roles: ["secretary", "admin"] },
 ];
 
 export function AppShell() {
@@ -195,9 +197,40 @@ export function AppShell() {
         </div>
       </header>
 
-      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-6 outline-none sm:px-6 lg:px-8">
+      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 outline-none sm:px-6 lg:px-8 lg:pb-6">
         <Outlet />
       </main>
+
+      {/* Phone and tablet-portrait bar: the main sections always one tap away. */}
+      <nav
+        aria-label="Sections"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_8px_rgba(15,41,66,0.06)] lg:hidden"
+      >
+        <ul className="mx-auto flex max-w-xl">
+          {NAV.filter((n) => !n.roles || can(...n.roles)).map((n) => (
+            <li key={n.to} className="min-w-0 flex-1">
+              <NavLink
+                to={n.to}
+                end={n.end}
+                className={({ isActive }) =>
+                  `flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[0.8rem] font-semibold ${
+                    isActive ? "text-navy-900" : "text-muted hover:text-navy-900"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span className={`flex h-8 w-14 items-center justify-center rounded-full ${isActive ? "bg-navy-100" : ""}`}>
+                      <n.icon aria-hidden className="size-6" />
+                    </span>
+                    <span className="max-w-full truncate">{n.short}</span>
+                  </>
+                )}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }

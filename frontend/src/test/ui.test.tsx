@@ -30,8 +30,9 @@ describe("app", () => {
     renderApp("/");
     await user.click(await screen.findByRole("button", { name: /Cllr\. Grace Mulenga/ }));
     expect(await screen.findByRole("heading", { name: "Fourth Quarter Full Council Meeting" })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /Open meeting pack/ }).length).toBeGreaterThan(0);
-    expect(screen.queryByRole("link", { name: "Secretary Desk" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Read the papers/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /new papers to read/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Secretary Desk|^Desk$/ })).not.toBeInTheDocument();
   });
 
   it("shows the Secretary Desk to the Council Secretary", async () => {

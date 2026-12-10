@@ -15,8 +15,8 @@ This guide is for councillors and for the Council Secretary's office. You do not
 
 ### Reading the papers for the next meeting
 
-1. On the **Home** page, the next meeting is shown at the top in a dark blue box.
-2. Tap **Open meeting pack**.
+1. On the **Home** page, the next meeting is shown at the top in a dark blue box, with the day, time and place.
+2. Tap **Read the papers**. (Tap **See the agenda** to see the list of items first.)
 3. The paper opens in the middle of the screen. The list of agenda items and papers is on the left. On a tablet held upright, tap **Contents** to see the list.
 4. Tap **Next** and **Previous** at the top to move through the papers in agenda order.
 5. Tap **Back to meeting** when you are finished.
@@ -28,6 +28,13 @@ This guide is for councillors and for the Council Secretary's office. You do not
 - A blue **New** label means a paper you have not opened yet. **Updated v2** means a revised version was published. Older versions are listed under *Version history* (tap the **i** button) and are marked *Superseded*.
 - Word, Excel and PowerPoint files cannot be shown inside the page. Tap **Download / Open** to open them in the right app.
 - **My notes** (under the **i** button) lets you write private notes about a paper. They are saved on your tablet only and nobody else can see them.
+
+### The Home page
+
+- Under the next meeting, **New papers to read** lists papers you have not opened yet. Tap one to read it.
+- **Go to** has big buttons for Meetings, Resolutions and Budgets. A red label such as **4 late** means some decisions are past their target date.
+- **Find a paper** lets you type a word and tap **Search**.
+- On a phone, the bar at the bottom of the screen takes you to Home, Meetings, Resolutions and Budgets from any page.
 
 ### Finding older minutes and decisions
 
