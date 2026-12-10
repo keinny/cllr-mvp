@@ -4,3 +4,4 @@
 |---|---|---|---|
 | 10 December 2026 | Initial MVP: React frontend (meetings, meeting pack reader, resolutions, budgets, search, Secretary Desk, demo mode) and FastAPI backend (in-memory store, server-side roles, validated uploads, versioning), tests and docs | Claude for Ken | Delete the `councilconnect` folder; nothing is deployed |
 | 10 December 2026 | Simpler Home dashboard (next meeting, new papers, big shortcuts, search box, notices) and a bottom menu bar on phones | Claude for Ken | `git revert` this commit |
+| 10 December 2026 | GitHub Pages demo deploy (workflow, sub-path support) | Claude for Ken | Delete `.github/workflows/pages.yml`, or turn Pages off in Settings |

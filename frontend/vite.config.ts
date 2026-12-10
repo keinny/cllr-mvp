@@ -6,6 +6,8 @@ import tailwindcss from "@tailwindcss/vite";
 // In development, /api is proxied to the FastAPI server so the browser sees one
 // origin: the session cookie is first-party and no CORS is needed.
 export default defineConfig({
+  // Sub-path hosting (GitHub Pages serves the site at /<repo>/). Netlify and local use "/".
+  base: process.env.VITE_BASE ?? "/",
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
