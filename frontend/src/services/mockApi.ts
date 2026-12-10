@@ -33,7 +33,7 @@ import type {
 
 const STORE_KEY = "councilconnect.demo.store.v1";
 const SESSION_KEY = "councilconnect.demo.session.v1";
-const SAMPLE_DOCS = "/sample-docs/";
+const SAMPLE_DOCS = `${import.meta.env.BASE_URL}sample-docs/`;
 
 const EDITORS: Role[] = ["secretary", "admin"];
 const HIDDEN_MEETING = new Set(["Draft", "Awaiting approval"]);

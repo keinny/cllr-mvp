@@ -29,6 +29,16 @@ Environment variables (Site settings → Environment variables), all optional:
 
 `VITE_*` values are compiled into public JavaScript. Never put secrets in them.
 
+## 2b. Or: demo on GitHub Pages
+
+The repository includes `.github/workflows/pages.yml`, which builds the frontend in demo mode and publishes it to GitHub Pages on every push to `main`.
+
+1. GitHub → the repository → **Settings → Pages** → **Source: GitHub Actions**.
+2. Push to `main` (or run the workflow from the **Actions** tab).
+3. The site appears at `https://<account>.github.io/<repository>/`.
+
+Notes: GitHub Pages on a **private** repository needs a paid GitHub plan; on the free plan the repository must be public. Pages serves static files only, so the site always runs in demo mode (data stays in each visitor's browser). The build sets `VITE_BASE=/<repository>/` so links work under the sub-path, and copies `index.html` to `404.html` so deep links work after a refresh. The security headers in `netlify.toml` do not apply on Pages.
+
 ## 3. Backend on Render (or Railway)
 
 1. Render → **New → Blueprint** and select the repository (uses `render.yaml`), or **New → Web Service** with root directory `backend`.

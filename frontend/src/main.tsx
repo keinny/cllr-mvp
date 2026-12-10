@@ -20,7 +20,7 @@ async function start() {
   const user = await api.me().catch(() => null);
   root.render(
     <StrictMode>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "") || "/"}>
         <AppProvider api={api} initialUser={user}>
           <ToastProvider>
             <App />
