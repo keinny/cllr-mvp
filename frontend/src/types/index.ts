@@ -1,0 +1,292 @@
+// Shared domain types. They mirror the FastAPI Pydantic models (camelCase JSON).
+
+export type Role = "councillor" | "secretary" | "management" | "admin";
+
+export const MEETING_TYPES = [
+  "Full Council Meeting",
+  "Ordinary Council Meeting",
+  "Special Council Meeting",
+  "Committee Meeting",
+  "Management Meeting",
+] as const;
+export type MeetingType = (typeof MEETING_TYPES)[number];
+
+export const MEETING_STATUSES = [
+  "Draft",
+  "Awaiting approval",
+  "Published",
+  "In progress",
+  "Adjourned",
+  "Completed",
+  "Archived",
+] as const;
+export type MeetingStatus = (typeof MEETING_STATUSES)[number];
+
+export const AGENDA_STATUSES = ["Draft", "Published", "Discussed", "Deferred"] as const;
+export type AgendaStatus = (typeof AGENDA_STATUSES)[number];
+
+export const DOCUMENT_CATEGORIES = [
+  "Meeting notice",
+  "Agenda",
+  "Previous minutes",
+  "Draft minutes",
+  "Confirmed minutes",
+  "Departmental report",
+  "Financial report",
+  "Budget",
+  "Project report",
+  "Committee report",
+  "Supporting document",
+  "Other",
+] as const;
+export type DocumentCategory = (typeof DOCUMENT_CATEGORIES)[number];
+
+export const DOCUMENT_STATUSES = ["Draft", "Awaiting review", "Published", "Superseded", "Archived"] as const;
+export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
+
+export type FileKind = "pdf" | "docx" | "xlsx" | "pptx" | "image";
+
+export const RESOLUTION_STATUSES = ["Pending", "In progress", "Completed", "Deferred", "Not implemented"] as const;
+export type ResolutionStatus = (typeof RESOLUTION_STATUSES)[number];
+export type RecordStatus = "Draft" | "Recorded";
+
+export const ATTENDANCE_STATUSES = ["Present", "Absent", "Apology received", "Not yet recorded"] as const;
+export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
+
+export const DEPARTMENTS = [
+  "Office of the Town Clerk",
+  "Finance",
+  "Engineering Services",
+  "Planning and Development",
+  "Public Health",
+  "Housing and Social Services",
+  "Legal Services",
+  "Human Resources and Administration",
+] as const;
+export type Department = (typeof DEPARTMENTS)[number];
+
+export const BUDGET_TYPES = [
+  "Approved annual budget",
+  "Supplementary budget",
+  "Departmental allocation",
+  "Revenue estimates",
+  "Expenditure report",
+  "Capital projects",
+  "Financial performance report",
+] as const;
+export type BudgetType = (typeof BUDGET_TYPES)[number];
+
+export interface DemoUser {
+  id: string;
+  name: string;
+  role: Role;
+  title: string;
+}
+
+export interface Meeting {
+  id: string;
+  reference: string;
+  title: string;
+  type: MeetingType;
+  date: string; // ISO date, Africa/Lusaka
+  startTime: string; // HH:MM
+  venue: string;
+  status: MeetingStatus;
+  description: string;
+  notice: string;
+  chair: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AgendaItem {
+  id: string;
+  meetingId: string;
+  number: number;
+  title: string;
+  description: string;
+  department: Department;
+  presenter: string;
+  status: AgendaStatus;
+  relatedResolutionIds: string[];
+}
+
+export interface CouncilDocument {
+  id: string;
+  versionGroupId: string;
+  version: number;
+  meetingId: string | null;
+  agendaItemId: string | null;
+  title: string;
+  category: DocumentCategory;
+  status: DocumentStatus;
+  fileKind: FileKind;
+  fileName: string;
+  sizeBytes: number;
+  department: Department | null;
+  description: string;
+  uploadedAt: string;
+  uploadedBy: string;
+  budgetYear?: number | null;
+  budgetType?: BudgetType | null;
+  demoFigureZmw?: number | null;
+}
+
+export interface ProgressNote {
+  date: string;
+  note: string;
+  author: string;
+}
+
+export interface Resolution {
+  id: string;
+  reference: string;
+  meetingId: string;
+  agendaItemId: string | null;
+  subject: string;
+  wording: string;
+  department: Department;
+  dateAdopted: string | null;
+  targetDate: string | null;
+  status: ResolutionStatus;
+  recordStatus: RecordStatus;
+  progressNotes: ProgressNote[];
+}
+
+export interface Councillor {
+  id: string;
+  name: string;
+  ward: string;
+}
+
+export interface AttendanceRecord {
+  councillorId: string;
+  status: AttendanceStatus;
+}
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  date: string;
+}
+
+export interface MeetingDetail {
+  meeting: Meeting;
+  agenda: AgendaItem[];
+  documents: CouncilDocument[];
+  resolutions: Resolution[];
+  attendance: AttendanceRecord[];
+}
+
+export interface SearchHit {
+  kind: "meeting" | "document" | "agenda" | "resolution";
+  id: string;
+  title: string;
+  subtitle: string;
+  meetingId: string | null;
+  date: string | null;
+}
+
+export interface AdminOverview {
+  environment: string;
+  demoLoginEnabled: boolean;
+  maxUploadMb: number;
+  counts: Record<string, number>;
+  users: DemoUser[];
+  storageNote: string;
+}
+
+// ---- inputs
+
+export interface MeetingInput {
+  title: string;
+  type: MeetingType;
+  date: string;
+  startTime: string;
+  venue: string;
+  status: "Draft" | "Awaiting approval" | "Published";
+  description: string;
+  notice: string;
+  chair: string;
+}
+export type MeetingPatch = Partial<Omit<MeetingInput, "status">> & { status?: MeetingStatus };
+
+export interface AgendaItemInput {
+  title: string;
+  description: string;
+  department: Department;
+  presenter: string;
+  status: AgendaStatus;
+}
+
+export interface UploadInput {
+  file: File;
+  title: string;
+  category: DocumentCategory;
+  status: "Draft" | "Awaiting review" | "Published";
+  meetingId: string | null;
+  agendaItemId: string | null;
+  description: string;
+  replacesId: string | null;
+}
+
+export interface DocumentPatch {
+  title?: string;
+  status?: "Draft" | "Awaiting review" | "Published" | "Archived";
+  agendaItemId?: string | null;
+  description?: string;
+}
+
+export interface ResolutionInput {
+  meetingId: string;
+  agendaItemId: string | null;
+  subject: string;
+  wording: string;
+  department: Department;
+  targetDate: string | null;
+  recordStatus: RecordStatus;
+}
+
+export interface ResolutionPatch {
+  status?: ResolutionStatus;
+  recordStatus?: RecordStatus;
+  targetDate?: string | null;
+  progressNote?: string;
+}
+
+export interface MeetingFilters {
+  q?: string;
+  type?: MeetingType | "";
+  year?: number | "";
+  status?: MeetingStatus | "";
+}
+
+export interface DocumentFilters {
+  meetingId?: string;
+  category?: DocumentCategory | "";
+  status?: DocumentStatus | "";
+  q?: string;
+  year?: number | "";
+  department?: Department | "";
+}
+
+export interface ResolutionFilters {
+  status?: ResolutionStatus | "";
+  department?: Department | "";
+  meetingId?: string;
+  year?: number | "";
+  q?: string;
+}
+
+export interface SeedData {
+  councilName: string;
+  demoUsers: DemoUser[];
+  councillors: Councillor[];
+  meetings: Meeting[];
+  agenda: AgendaItem[];
+  documents: CouncilDocument[];
+  resolutions: Resolution[];
+  attendance: Record<string, AttendanceRecord[]>;
+  announcements: Announcement[];
+}

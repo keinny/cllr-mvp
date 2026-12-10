@@ -1,0 +1,290 @@
+"""Pydantic request/response models.
+
+JSON uses camelCase (to match the TypeScript types in the frontend); Python
+uses snake_case. Input models are separate from output models and every free
+text field has a length limit.
+"""
+
+from __future__ import annotations
+
+from datetime import date as Date, datetime
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+from pydantic.alias_generators import to_camel
+
+Role = Literal["councillor", "secretary", "management", "admin"]
+MeetingType = Literal[
+    "Ordinary Council Meeting",
+    "Special Council Meeting",
+    "Full Council Meeting",
+    "Committee Meeting",
+    "Management Meeting",
+]
+MeetingStatus = Literal[
+    "Draft", "Awaiting approval", "Published", "In progress", "Adjourned", "Completed", "Archived"
+]
+AgendaStatus = Literal["Draft", "Published", "Discussed", "Deferred"]
+DocumentCategory = Literal[
+    "Meeting notice",
+    "Agenda",
+    "Previous minutes",
+    "Draft minutes",
+    "Confirmed minutes",
+    "Departmental report",
+    "Financial report",
+    "Budget",
+    "Project report",
+    "Committee report",
+    "Supporting document",
+    "Other",
+]
+DocumentStatus = Literal["Draft", "Awaiting review", "Published", "Superseded", "Archived"]
+FileKind = Literal["pdf", "docx", "xlsx", "pptx", "image"]
+ResolutionStatus = Literal["Pending", "In progress", "Completed", "Deferred", "Not implemented"]
+RecordStatus = Literal["Draft", "Recorded"]
+AttendanceStatus = Literal["Present", "Absent", "Apology received", "Not yet recorded"]
+BudgetType = Literal[
+    "Approved annual budget",
+    "Supplementary budget",
+    "Departmental allocation",
+    "Revenue estimates",
+    "Expenditure report",
+    "Capital projects",
+    "Financial performance report",
+]
+
+Department = Literal[
+    "Office of the Town Clerk",
+    "Finance",
+    "Engineering Services",
+    "Planning and Development",
+    "Public Health",
+    "Housing and Social Services",
+    "Legal Services",
+    "Human Resources and Administration",
+]
+
+ShortText = Field(min_length=1, max_length=200)
+
+
+class CamelModel(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="forbid")
+
+
+# ---------------------------------------------------------------- users
+
+
+class DemoUser(CamelModel):
+    id: str
+    name: str
+    role: Role
+    title: str
+
+
+class DemoLoginIn(CamelModel):
+    user_id: str = Field(min_length=1, max_length=40, pattern=r"^[a-z0-9-]+$")
+
+
+# ---------------------------------------------------------------- meetings
+
+
+class Meeting(CamelModel):
+    id: str
+    reference: str
+    title: str
+    type: MeetingType
+    date: Date
+    start_time: str
+    venue: str
+    status: MeetingStatus
+    description: str
+    notice: str
+    chair: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class MeetingCreate(CamelModel):
+    title: str = ShortText
+    type: MeetingType
+    date: Date
+    start_time: str = Field(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    venue: str = ShortText
+    status: Literal["Draft", "Awaiting approval", "Published"] = "Draft"
+    description: str = Field(default="", max_length=2000)
+    notice: str = Field(default="", max_length=4000)
+    chair: str = Field(default="", max_length=120)
+
+
+class MeetingUpdate(CamelModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    type: MeetingType | None = None
+    date: Date | None = None
+    start_time: str | None = Field(default=None, pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    venue: str | None = Field(default=None, min_length=1, max_length=200)
+    status: MeetingStatus | None = None
+    description: str | None = Field(default=None, max_length=2000)
+    notice: str | None = Field(default=None, max_length=4000)
+    chair: str | None = Field(default=None, max_length=120)
+
+
+class AgendaItem(CamelModel):
+    id: str
+    meeting_id: str
+    number: int
+    title: str
+    description: str
+    department: Department
+    presenter: str
+    status: AgendaStatus
+    related_resolution_ids: list[str] = []
+
+
+class AgendaItemCreate(CamelModel):
+    title: str = ShortText
+    description: str = Field(default="", max_length=2000)
+    department: Department
+    presenter: str = Field(default="", max_length=120)
+    status: AgendaStatus = "Draft"
+
+
+class AgendaItemUpdate(CamelModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=2000)
+    department: Department | None = None
+    presenter: str | None = Field(default=None, max_length=120)
+    status: AgendaStatus | None = None
+
+
+class AgendaReorder(CamelModel):
+    item_ids: list[str] = Field(min_length=1, max_length=200)
+
+
+# ---------------------------------------------------------------- documents
+
+
+class Document(CamelModel):
+    id: str
+    version_group_id: str
+    version: int
+    meeting_id: str | None
+    agenda_item_id: str | None
+    title: str
+    category: DocumentCategory
+    status: DocumentStatus
+    file_kind: FileKind
+    file_name: str
+    size_bytes: int
+    department: Department | None
+    description: str
+    uploaded_at: datetime
+    uploaded_by: str
+    budget_year: int | None = None
+    budget_type: BudgetType | None = None
+    demo_figure_zmw: int | None = None
+
+
+class DocumentUpdate(CamelModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    status: Literal["Draft", "Awaiting review", "Published", "Archived"] | None = None
+    agenda_item_id: str | None = Field(default=None, max_length=40)
+    description: str | None = Field(default=None, max_length=1000)
+
+
+# ---------------------------------------------------------------- resolutions
+
+
+class ProgressNote(CamelModel):
+    date: Date
+    note: str
+    author: str
+
+
+class Resolution(CamelModel):
+    id: str
+    reference: str
+    meeting_id: str
+    agenda_item_id: str | None
+    subject: str
+    wording: str
+    department: Department
+    date_adopted: Date | None
+    target_date: Date | None
+    status: ResolutionStatus
+    record_status: RecordStatus
+    progress_notes: list[ProgressNote] = []
+
+
+class ResolutionCreate(CamelModel):
+    meeting_id: str = Field(min_length=1, max_length=40)
+    agenda_item_id: str | None = Field(default=None, max_length=40)
+    subject: str = ShortText
+    wording: str = Field(min_length=1, max_length=4000)
+    department: Department
+    target_date: Date | None = None
+    record_status: RecordStatus = "Draft"
+
+
+class ResolutionUpdate(CamelModel):
+    status: ResolutionStatus | None = None
+    record_status: RecordStatus | None = None
+    target_date: Date | None = None
+    progress_note: str | None = Field(default=None, min_length=1, max_length=1000)
+
+
+# ---------------------------------------------------------------- other
+
+
+class Councillor(CamelModel):
+    id: str
+    name: str
+    ward: str
+
+
+class AttendanceRecord(CamelModel):
+    councillor_id: str
+    status: AttendanceStatus
+
+
+class AttendanceUpdate(CamelModel):
+    records: list[AttendanceRecord] = Field(max_length=200)
+
+
+class Announcement(CamelModel):
+    id: str
+    title: str
+    body: str
+    date: Date
+
+
+class MeetingDetail(CamelModel):
+    meeting: Meeting
+    agenda: list[AgendaItem]
+    documents: list[Document]
+    resolutions: list[Resolution]
+    attendance: list[AttendanceRecord]
+
+
+class SearchHit(CamelModel):
+    kind: Literal["meeting", "document", "agenda", "resolution"]
+    id: str
+    title: str
+    subtitle: str
+    meeting_id: str | None
+    date: Date | None
+
+
+class AdminOverview(CamelModel):
+    environment: str
+    demo_login_enabled: bool
+    max_upload_mb: int
+    counts: dict[str, int]
+    users: list[DemoUser]
+    storage_note: str
+
+
+class Health(CamelModel):
+    status: Literal["ok"]
+    service: str
+    environment: str

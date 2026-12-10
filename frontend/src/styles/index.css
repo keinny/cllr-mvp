@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/* CouncilConnect design tokens: restrained public-sector palette. */
+@theme {
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  --color-navy-950: #081a2c;
+  --color-navy-900: #0f2942;
+  --color-navy-800: #173a5c;
+  --color-navy-700: #234d75;
+  --color-navy-100: #e3ebf3;
+  --color-navy-50: #f1f5f9;
+
+  --color-surface: #ffffff;
+  --color-canvas: #f5f7fa;
+  --color-line: #dfe5ec;
+  --color-ink: #17212b;
+  --color-muted: #55616e;
+
+  --color-ok-700: #1d6b44;
+  --color-ok-50: #e8f4ee;
+  --color-warn-800: #7a4d00;
+  --color-warn-50: #fdf3e1;
+  --color-danger-700: #a5282c;
+  --color-danger-50: #fbeaea;
+  --color-info-700: #1f5b99;
+  --color-info-50: #e8f0fa;
+}
+
+@layer base {
+  html {
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-canvas text-ink antialiased;
+    font-size: 1rem; /* 16px minimum body text */
+    line-height: 1.55;
+  }
+  :focus-visible {
+    outline: 3px solid #2f7dd1;
+    outline-offset: 2px;
+  }
+  button,
+  [role="button"],
+  a,
+  select,
+  input[type="checkbox"],
+  summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@utility tap {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+@utility card {
+  @apply rounded-xl border border-line bg-surface;
+}
+
+@utility field {
+  @apply tap w-full rounded-lg border border-line bg-white px-3 py-2 text-base text-ink placeholder:text-muted/80;
+  &:focus {
+    @apply border-navy-700 outline-none ring-2 ring-navy-700/25;
+  }
+}
+
+@utility label {
+  @apply mb-1.5 block text-sm font-semibold text-ink;
+}
+
+@utility hint {
+  @apply mt-1 text-sm text-muted;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

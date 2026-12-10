@@ -1,0 +1,1789 @@
+{
+  "councilName": "Mwamba Municipal Council",
+  "demoUsers": [
+    {
+      "id": "cllr-mulenga",
+      "name": "Cllr. Grace Mulenga",
+      "role": "councillor",
+      "title": "Councillor, Ward 4 (Kabanana)"
+    },
+    {
+      "id": "sec-mwale",
+      "name": "Mrs. Chileshe Mwale",
+      "role": "secretary",
+      "title": "Council Secretary"
+    },
+    {
+      "id": "mgmt-siame",
+      "name": "Mr. Daniel Siame",
+      "role": "management",
+      "title": "Director of Finance"
+    },
+    {
+      "id": "admin-kalaba",
+      "name": "Mr. Brian Kalaba",
+      "role": "admin",
+      "title": "ICT Officer (System Administrator)"
+    }
+  ],
+  "councillors": [
+    {
+      "id": "c01",
+      "name": "Cllr. Mwila Chanda (Mayor)",
+      "ward": "Ward 1 (Central)"
+    },
+    {
+      "id": "c02",
+      "name": "Cllr. Joseph Banda (Deputy Mayor)",
+      "ward": "Ward 2 (Chimwemwe)"
+    },
+    {
+      "id": "c03",
+      "name": "Cllr. Ruth Phiri",
+      "ward": "Ward 3 (Kawama)"
+    },
+    {
+      "id": "c04",
+      "name": "Cllr. Grace Mulenga",
+      "ward": "Ward 4 (Kabanana)"
+    },
+    {
+      "id": "c05",
+      "name": "Cllr. Emmanuel Tembo",
+      "ward": "Ward 5 (Mutende)"
+    },
+    {
+      "id": "c06",
+      "name": "Cllr. Natasha Zulu",
+      "ward": "Ward 6 (Lubuto)"
+    },
+    {
+      "id": "c07",
+      "name": "Cllr. Patrick Musonda",
+      "ward": "Ward 7 (Mukuba)"
+    },
+    {
+      "id": "c08",
+      "name": "Cllr. Agnes Lungu",
+      "ward": "Ward 8 (Nkana)"
+    },
+    {
+      "id": "c09",
+      "name": "Cllr. Collins Mwansa",
+      "ward": "Ward 9 (Chiwala)"
+    },
+    {
+      "id": "c10",
+      "name": "Cllr. Beatrice Kabwe",
+      "ward": "Ward 10 (Kamitondo)"
+    },
+    {
+      "id": "c11",
+      "name": "Cllr. Kelvin Sakala",
+      "ward": "Ward 11 (Twatasha)"
+    },
+    {
+      "id": "c12",
+      "name": "Cllr. Memory Nkonde",
+      "ward": "Ward 12 (Riverside)"
+    }
+  ],
+  "meetings": [
+    {
+      "id": "m-2026-12-fc",
+      "reference": "MMC/FC/04/2026",
+      "title": "Fourth Quarter Full Council Meeting",
+      "type": "Full Council Meeting",
+      "date": "2026-12-17",
+      "startTime": "09:00",
+      "venue": "Council Chamber, Civic Centre",
+      "status": "Published",
+      "description": "Quarterly Full Council Meeting to consider committee reports, the 2027 draft budget estimates and departmental reports.",
+      "notice": "NOTICE is hereby given that the Fourth Quarter Full Council Meeting of Mwamba Municipal Council will be held in the Council Chamber, Civic Centre at 09:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Mwila Chanda (Mayor)",
+      "createdAt": "2026-12-17T08:00:00+02:00",
+      "updatedAt": "2026-12-17T08:00:00+02:00"
+    },
+    {
+      "id": "m-2026-12-pwd",
+      "reference": "MMC/PWD/06/2026",
+      "title": "Plans, Works and Development Committee",
+      "type": "Committee Meeting",
+      "date": "2026-12-15",
+      "startTime": "10:00",
+      "venue": "Committee Room 2, Civic Centre",
+      "status": "Published",
+      "description": "Committee meeting to consider planning applications, road works progress and the drainage programme.",
+      "notice": "NOTICE is hereby given that the Plans, Works and Development Committee of Mwamba Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Emmanuel Tembo",
+      "createdAt": "2026-12-15T08:00:00+02:00",
+      "updatedAt": "2026-12-15T08:00:00+02:00"
+    },
+    {
+      "id": "m-2026-12-mgmt",
+      "reference": "MMC/MGT/23/2026",
+      "title": "Management Meeting",
+      "type": "Management Meeting",
+      "date": "2026-12-21",
+      "startTime": "14:00",
+      "venue": "Town Clerk's Boardroom",
+      "status": "Draft",
+      "description": "Internal management meeting to review implementation of council resolutions (draft, not yet circulated).",
+      "notice": "NOTICE is hereby given that the Management Meeting of Mwamba Municipal Council will be held in the Town Clerk's Boardroom at 14:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Mr. Kennedy Mumba (Town Clerk)",
+      "createdAt": "2026-12-21T08:00:00+02:00",
+      "updatedAt": "2026-12-21T08:00:00+02:00"
+    },
+    {
+      "id": "m-2026-12-fgp",
+      "reference": "MMC/FGP/06/2026",
+      "title": "Finance and General Purposes Committee",
+      "type": "Committee Meeting",
+      "date": "2026-12-03",
+      "startTime": "09:30",
+      "venue": "Committee Room 2, Civic Centre",
+      "status": "Completed",
+      "description": "Committee meeting to consider the 2027 draft budget estimates and the third quarter financial performance report.",
+      "notice": "NOTICE is hereby given that the Finance and General Purposes Committee of Mwamba Municipal Council will be held in the Committee Room 2, Civic Centre at 09:30 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Joseph Banda (Deputy Mayor)",
+      "createdAt": "2026-12-03T08:00:00+02:00",
+      "updatedAt": "2026-12-03T08:00:00+02:00"
+    },
+    {
+      "id": "m-2026-10-fc",
+      "reference": "MMC/FC/03/2026",
+      "title": "Third Quarter Ordinary Council Meeting",
+      "type": "Ordinary Council Meeting",
+      "date": "2026-10-29",
+      "startTime": "09:00",
+      "venue": "Council Chamber, Civic Centre",
+      "status": "Completed",
+      "description": "Ordinary meeting of Council to consider committee reports and departmental reports for the third quarter.",
+      "notice": "NOTICE is hereby given that the Third Quarter Ordinary Council Meeting of Mwamba Municipal Council will be held in the Council Chamber, Civic Centre at 09:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Mwila Chanda (Mayor)",
+      "createdAt": "2026-10-29T08:00:00+02:00",
+      "updatedAt": "2026-10-29T08:00:00+02:00"
+    },
+    {
+      "id": "m-2026-08-sp",
+      "reference": "MMC/SP/01/2026",
+      "title": "Special Council Meeting on the 2026 Supplementary Budget",
+      "type": "Special Council Meeting",
+      "date": "2026-08-14",
+      "startTime": "10:00",
+      "venue": "Council Chamber, Civic Centre",
+      "status": "Completed",
+      "description": "Special meeting convened to consider the 2026 supplementary budget for emergency drainage works.",
+      "notice": "NOTICE is hereby given that the Special Council Meeting on the 2026 Supplementary Budget of Mwamba Municipal Council will be held in the Council Chamber, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Mwila Chanda (Mayor)",
+      "createdAt": "2026-08-14T08:00:00+02:00",
+      "updatedAt": "2026-08-14T08:00:00+02:00"
+    },
+    {
+      "id": "m-2026-07-fc",
+      "reference": "MMC/FC/02/2026",
+      "title": "Second Quarter Ordinary Council Meeting",
+      "type": "Ordinary Council Meeting",
+      "date": "2026-07-30",
+      "startTime": "09:00",
+      "venue": "Council Chamber, Civic Centre",
+      "status": "Archived",
+      "description": "Ordinary meeting of Council for the second quarter.",
+      "notice": "NOTICE is hereby given that the Second Quarter Ordinary Council Meeting of Mwamba Municipal Council will be held in the Council Chamber, Civic Centre at 09:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Mwila Chanda (Mayor)",
+      "createdAt": "2026-07-30T08:00:00+02:00",
+      "updatedAt": "2026-07-30T08:00:00+02:00"
+    },
+    {
+      "id": "m-2026-04-fc",
+      "reference": "MMC/FC/01/2026",
+      "title": "First Quarter Full Council Meeting",
+      "type": "Full Council Meeting",
+      "date": "2026-04-29",
+      "startTime": "09:00",
+      "venue": "Council Chamber, Civic Centre",
+      "status": "Archived",
+      "description": "Full Council Meeting for the first quarter.",
+      "notice": "NOTICE is hereby given that the First Quarter Full Council Meeting of Mwamba Municipal Council will be held in the Council Chamber, Civic Centre at 09:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Mwila Chanda (Mayor)",
+      "createdAt": "2026-04-29T08:00:00+02:00",
+      "updatedAt": "2026-04-29T08:00:00+02:00"
+    },
+    {
+      "id": "m-2025-12-fc",
+      "reference": "MMC/FC/04/2025",
+      "title": "Budget Full Council Meeting 2026",
+      "type": "Full Council Meeting",
+      "date": "2025-12-18",
+      "startTime": "09:00",
+      "venue": "Council Chamber, Civic Centre",
+      "status": "Archived",
+      "description": "Full Council Meeting at which the 2026 annual budget was considered and approved.",
+      "notice": "NOTICE is hereby given that the Budget Full Council Meeting 2026 of Mwamba Municipal Council will be held in the Council Chamber, Civic Centre at 09:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Mwila Chanda (Mayor)",
+      "createdAt": "2025-12-18T08:00:00+02:00",
+      "updatedAt": "2025-12-18T08:00:00+02:00"
+    },
+    {
+      "id": "m-2025-10-fc",
+      "reference": "MMC/FC/03/2025",
+      "title": "Third Quarter Ordinary Council Meeting 2025",
+      "type": "Ordinary Council Meeting",
+      "date": "2025-10-30",
+      "startTime": "09:00",
+      "venue": "Council Chamber, Civic Centre",
+      "status": "Archived",
+      "description": "Ordinary meeting of Council for the third quarter of 2025.",
+      "notice": "NOTICE is hereby given that the Third Quarter Ordinary Council Meeting 2025 of Mwamba Municipal Council will be held in the Council Chamber, Civic Centre at 09:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Mwila Chanda (Mayor)",
+      "createdAt": "2025-10-30T08:00:00+02:00",
+      "updatedAt": "2025-10-30T08:00:00+02:00"
+    }
+  ],
+  "agenda": [
+    {
+      "id": "m-2026-12-fc-a01",
+      "meetingId": "m-2026-12-fc",
+      "number": 1,
+      "title": "Opening and prayers",
+      "description": "Call to order by His Worship the Mayor and opening prayer.",
+      "department": "Office of the Town Clerk",
+      "presenter": "His Worship the Mayor",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-12-fc-a02",
+      "meetingId": "m-2026-12-fc",
+      "number": 2,
+      "title": "Confirmation of previous minutes",
+      "description": "Minutes of the Ordinary Council Meeting held on 29 October 2026, for confirmation.",
+      "department": "Office of the Town Clerk",
+      "presenter": "Council Secretary",
+      "status": "Published",
+      "relatedResolutionIds": [
+        "r-2026-10-01",
+        "r-2026-10-02"
+      ]
+    },
+    {
+      "id": "m-2026-12-fc-a03",
+      "meetingId": "m-2026-12-fc",
+      "number": 3,
+      "title": "Matters arising",
+      "description": "Progress on resolutions of the previous meeting.",
+      "department": "Office of the Town Clerk",
+      "presenter": "Town Clerk",
+      "status": "Published",
+      "relatedResolutionIds": [
+        "r-2026-10-01"
+      ]
+    },
+    {
+      "id": "m-2026-12-fc-a04",
+      "meetingId": "m-2026-12-fc",
+      "number": 4,
+      "title": "Reports from committees",
+      "description": "Report of the Finance and General Purposes Committee held on 03 December 2026.",
+      "department": "Finance",
+      "presenter": "Chairperson, Finance and General Purposes Committee",
+      "status": "Published",
+      "relatedResolutionIds": [
+        "r-2026-12-fgp-01"
+      ]
+    },
+    {
+      "id": "m-2026-12-fc-a05",
+      "meetingId": "m-2026-12-fc",
+      "number": 5,
+      "title": "Finance and budget matters: 2027 draft budget estimates",
+      "description": "Presentation of the 2027 draft revenue and expenditure estimates for consideration.",
+      "department": "Finance",
+      "presenter": "Director of Finance",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-12-fc-a06",
+      "meetingId": "m-2026-12-fc",
+      "number": 6,
+      "title": "Departmental reports",
+      "description": "Quarterly reports from Engineering Services and Public Health.",
+      "department": "Engineering Services",
+      "presenter": "Director of Engineering Services",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-12-fc-a07",
+      "meetingId": "m-2026-12-fc",
+      "number": 7,
+      "title": "Planning and development matters",
+      "description": "Planning applications recommended by the Plans, Works and Development Committee.",
+      "department": "Planning and Development",
+      "presenter": "Director of Planning",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-12-fc-a08",
+      "meetingId": "m-2026-12-fc",
+      "number": 8,
+      "title": "Motions and notices of motion",
+      "description": "Notice of motion on extending market trading hours (Cllr. Natasha Zulu).",
+      "department": "Legal Services",
+      "presenter": "Cllr. Natasha Zulu",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-12-fc-a09",
+      "meetingId": "m-2026-12-fc",
+      "number": 9,
+      "title": "Any other business",
+      "description": "Matters admitted by the Chair.",
+      "department": "Office of the Town Clerk",
+      "presenter": "His Worship the Mayor",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-12-fc-a10",
+      "meetingId": "m-2026-12-fc",
+      "number": 10,
+      "title": "Closing",
+      "description": "Closing remarks and prayer.",
+      "department": "Office of the Town Clerk",
+      "presenter": "His Worship the Mayor",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-12-pwd-a01",
+      "meetingId": "m-2026-12-pwd",
+      "number": 1,
+      "title": "Planning applications",
+      "description": "Applications for change of land use and building plans.",
+      "department": "Planning and Development",
+      "presenter": "Director of Planning",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-12-pwd-a02",
+      "meetingId": "m-2026-12-pwd",
+      "number": 2,
+      "title": "Township roads programme progress",
+      "description": "Progress on the 2026 township roads rehabilitation programme.",
+      "department": "Engineering Services",
+      "presenter": "Director of Engineering Services",
+      "status": "Published",
+      "relatedResolutionIds": [
+        "r-2026-04-01"
+      ]
+    },
+    {
+      "id": "m-2026-12-pwd-a03",
+      "meetingId": "m-2026-12-pwd",
+      "number": 3,
+      "title": "Drainage works update",
+      "description": "Update on emergency drainage works funded by the supplementary budget.",
+      "department": "Engineering Services",
+      "presenter": "Director of Engineering Services",
+      "status": "Published",
+      "relatedResolutionIds": [
+        "r-2026-08-01"
+      ]
+    },
+    {
+      "id": "m-2026-12-mgmt-a01",
+      "meetingId": "m-2026-12-mgmt",
+      "number": 1,
+      "title": "Review of outstanding council resolutions",
+      "description": "Department-by-department review of overdue resolutions.",
+      "department": "Office of the Town Clerk",
+      "presenter": "Town Clerk",
+      "status": "Draft",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-12-mgmt-a02",
+      "meetingId": "m-2026-12-mgmt",
+      "number": 2,
+      "title": "Year-end staff leave schedule",
+      "description": "Approval of the year-end leave roster.",
+      "department": "Human Resources and Administration",
+      "presenter": "Director of Human Resources",
+      "status": "Draft",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-12-fgp-a01",
+      "meetingId": "m-2026-12-fgp",
+      "number": 1,
+      "title": "2027 draft budget estimates",
+      "description": "Consideration of the 2027 draft budget estimates.",
+      "department": "Finance",
+      "presenter": "Director of Finance",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2026-12-fgp-01"
+      ]
+    },
+    {
+      "id": "m-2026-12-fgp-a02",
+      "meetingId": "m-2026-12-fgp",
+      "number": 2,
+      "title": "Third quarter financial performance report",
+      "description": "Revenue collection and expenditure against budget, July to September 2026.",
+      "department": "Finance",
+      "presenter": "Director of Finance",
+      "status": "Discussed",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-10-fc-a01",
+      "meetingId": "m-2026-10-fc",
+      "number": 1,
+      "title": "Confirmation of previous minutes",
+      "description": "Minutes of the Ordinary Council Meeting held on 30 July 2026.",
+      "department": "Office of the Town Clerk",
+      "presenter": "Council Secretary",
+      "status": "Discussed",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-10-fc-a02",
+      "meetingId": "m-2026-10-fc",
+      "number": 2,
+      "title": "Market rehabilitation",
+      "description": "Report on the rehabilitation of Chisokone Market stalls.",
+      "department": "Housing and Social Services",
+      "presenter": "Director of Housing and Social Services",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2026-10-01"
+      ]
+    },
+    {
+      "id": "m-2026-10-fc-a03",
+      "meetingId": "m-2026-10-fc",
+      "number": 3,
+      "title": "Solid waste management",
+      "description": "Report on refuse collection coverage and the proposed new collection schedule.",
+      "department": "Public Health",
+      "presenter": "Director of Public Health",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2026-10-02"
+      ]
+    },
+    {
+      "id": "m-2026-10-fc-a04",
+      "meetingId": "m-2026-10-fc",
+      "number": 4,
+      "title": "Staff establishment",
+      "description": "Filling of vacant positions in the Engineering Services department.",
+      "department": "Human Resources and Administration",
+      "presenter": "Director of Human Resources",
+      "status": "Deferred",
+      "relatedResolutionIds": [
+        "r-2026-10-03"
+      ]
+    },
+    {
+      "id": "m-2026-08-sp-a01",
+      "meetingId": "m-2026-08-sp",
+      "number": 1,
+      "title": "2026 supplementary budget for emergency drainage works",
+      "description": "Consideration of a supplementary budget following flooding in Wards 3 and 9.",
+      "department": "Finance",
+      "presenter": "Director of Finance",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2026-08-01"
+      ]
+    },
+    {
+      "id": "m-2026-07-fc-a01",
+      "meetingId": "m-2026-07-fc",
+      "number": 1,
+      "title": "Street lighting",
+      "description": "Report on the installation of solar street lights on the main township roads.",
+      "department": "Engineering Services",
+      "presenter": "Director of Engineering Services",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2026-07-01"
+      ]
+    },
+    {
+      "id": "m-2026-07-fc-a02",
+      "meetingId": "m-2026-07-fc",
+      "number": 2,
+      "title": "Revenue enhancement",
+      "description": "Measures to improve the collection of property rates.",
+      "department": "Finance",
+      "presenter": "Director of Finance",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2026-07-02"
+      ]
+    },
+    {
+      "id": "m-2026-04-fc-a01",
+      "meetingId": "m-2026-04-fc",
+      "number": 1,
+      "title": "Township roads rehabilitation programme",
+      "description": "Approval of the 2026 township roads programme.",
+      "department": "Engineering Services",
+      "presenter": "Director of Engineering Services",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2026-04-01"
+      ]
+    },
+    {
+      "id": "m-2026-04-fc-a02",
+      "meetingId": "m-2026-04-fc",
+      "number": 2,
+      "title": "Public health by-laws review",
+      "description": "Review of the public health by-laws on food premises.",
+      "department": "Legal Services",
+      "presenter": "Director of Legal Services",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2026-04-02"
+      ]
+    },
+    {
+      "id": "m-2025-12-fc-a01",
+      "meetingId": "m-2025-12-fc",
+      "number": 1,
+      "title": "2026 annual budget",
+      "description": "Consideration and approval of the 2026 annual budget.",
+      "department": "Finance",
+      "presenter": "Director of Finance",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2025-12-01"
+      ]
+    },
+    {
+      "id": "m-2025-10-fc-a01",
+      "meetingId": "m-2025-10-fc",
+      "number": 1,
+      "title": "Bus station upgrade",
+      "description": "Report on the upgrade of the main bus station.",
+      "department": "Engineering Services",
+      "presenter": "Director of Engineering Services",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2025-10-01"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": "d-fc-notice",
+      "versionGroupId": "d-fc-notice",
+      "version": 1,
+      "meetingId": "m-2026-12-fc",
+      "agendaItemId": null,
+      "title": "Notice of the Fourth Quarter Full Council Meeting",
+      "category": "Meeting notice",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "fc-dec-2026-notice.pdf",
+      "sizeBytes": 2776,
+      "department": "Office of the Town Clerk",
+      "description": "Formal notice convening the meeting.",
+      "uploadedAt": "2026-12-03T09:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-fc-agenda",
+      "versionGroupId": "d-fc-agenda",
+      "version": 1,
+      "meetingId": "m-2026-12-fc",
+      "agendaItemId": null,
+      "title": "Agenda: Fourth Quarter Full Council Meeting",
+      "category": "Agenda",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "fc-dec-2026-agenda.pdf",
+      "sizeBytes": 2752,
+      "department": "Office of the Town Clerk",
+      "description": "Order of business for the meeting.",
+      "uploadedAt": "2026-12-03T09:05:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-fc-prev-minutes",
+      "versionGroupId": "d-fc-prev-minutes",
+      "version": 1,
+      "meetingId": "m-2026-12-fc",
+      "agendaItemId": "m-2026-12-fc-a02",
+      "title": "Minutes of the Ordinary Council Meeting, 29 October 2026 (for confirmation)",
+      "category": "Previous minutes",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "minutes-oct-2026.pdf",
+      "sizeBytes": 2813,
+      "department": "Office of the Town Clerk",
+      "description": "Unconfirmed minutes presented for confirmation.",
+      "uploadedAt": "2026-12-03T09:10:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-fc-matters",
+      "versionGroupId": "d-fc-matters",
+      "version": 1,
+      "meetingId": "m-2026-12-fc",
+      "agendaItemId": "m-2026-12-fc-a03",
+      "title": "Matters arising: progress on October resolutions",
+      "category": "Supporting document",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "matters-arising-dec-2026.pdf",
+      "sizeBytes": 2685,
+      "department": "Office of the Town Clerk",
+      "description": "",
+      "uploadedAt": "2026-12-05T11:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-fc-fgp-report-v1",
+      "versionGroupId": "g-fc-fgp-report",
+      "version": 1,
+      "meetingId": "m-2026-12-fc",
+      "agendaItemId": "m-2026-12-fc-a04",
+      "title": "Report of the Finance and General Purposes Committee",
+      "category": "Committee report",
+      "status": "Superseded",
+      "fileKind": "pdf",
+      "fileName": "fgp-report-dec-2026-v1.pdf",
+      "sizeBytes": 2767,
+      "department": "Finance",
+      "description": "First issue. Superseded by version 2.",
+      "uploadedAt": "2026-12-05T15:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-fc-fgp-report-v2",
+      "versionGroupId": "g-fc-fgp-report",
+      "version": 2,
+      "meetingId": "m-2026-12-fc",
+      "agendaItemId": "m-2026-12-fc-a04",
+      "title": "Report of the Finance and General Purposes Committee",
+      "category": "Committee report",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "fgp-report-dec-2026-v2.pdf",
+      "sizeBytes": 2974,
+      "department": "Finance",
+      "description": "Revised: corrected the revenue table on page 2.",
+      "uploadedAt": "2026-12-09T08:30:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-fc-budget-2027",
+      "versionGroupId": "d-fc-budget-2027",
+      "version": 1,
+      "meetingId": "m-2026-12-fc",
+      "agendaItemId": "m-2026-12-fc-a05",
+      "title": "2027 Draft Budget Estimates",
+      "category": "Budget",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "draft-budget-2027.pdf",
+      "sizeBytes": 2875,
+      "department": "Finance",
+      "description": "Draft revenue and expenditure estimates for 2027.",
+      "uploadedAt": "2026-12-08T09:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": 2027,
+      "budgetType": "Revenue estimates",
+      "demoFigureZmw": 162400000
+    },
+    {
+      "id": "d-fc-budget-2027-xlsx",
+      "versionGroupId": "d-fc-budget-2027-xlsx",
+      "version": 1,
+      "meetingId": "m-2026-12-fc",
+      "agendaItemId": "m-2026-12-fc-a05",
+      "title": "2027 Draft Budget Workings (spreadsheet)",
+      "category": "Financial report",
+      "status": "Published",
+      "fileKind": "xlsx",
+      "fileName": "draft-budget-2027-workings.xlsx",
+      "sizeBytes": 1863,
+      "department": "Finance",
+      "description": "Spreadsheet workings supporting the draft estimates.",
+      "uploadedAt": "2026-12-08T09:05:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": 2027,
+      "budgetType": "Departmental allocation",
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-fc-eng-report",
+      "versionGroupId": "d-fc-eng-report",
+      "version": 1,
+      "meetingId": "m-2026-12-fc",
+      "agendaItemId": "m-2026-12-fc-a06",
+      "title": "Engineering Services Quarterly Report",
+      "category": "Departmental report",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "engineering-q4-2026.pdf",
+      "sizeBytes": 2670,
+      "department": "Engineering Services",
+      "description": "",
+      "uploadedAt": "2026-12-07T14:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-fc-health-report",
+      "versionGroupId": "d-fc-health-report",
+      "version": 1,
+      "meetingId": "m-2026-12-fc",
+      "agendaItemId": "m-2026-12-fc-a06",
+      "title": "Public Health Quarterly Report",
+      "category": "Departmental report",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "public-health-q4-2026.pdf",
+      "sizeBytes": 2656,
+      "department": "Public Health",
+      "description": "",
+      "uploadedAt": "2026-12-09T16:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-fc-planning",
+      "versionGroupId": "d-fc-planning",
+      "version": 1,
+      "meetingId": "m-2026-12-fc",
+      "agendaItemId": "m-2026-12-fc-a07",
+      "title": "Planning Applications Schedule (Word source)",
+      "category": "Supporting document",
+      "status": "Published",
+      "fileKind": "docx",
+      "fileName": "planning-applications-dec-2026.docx",
+      "sizeBytes": 1568,
+      "department": "Planning and Development",
+      "description": "Editable Word source of the planning applications schedule.",
+      "uploadedAt": "2026-12-08T12:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-fc-motion",
+      "versionGroupId": "d-fc-motion",
+      "version": 1,
+      "meetingId": "m-2026-12-fc",
+      "agendaItemId": "m-2026-12-fc-a08",
+      "title": "Notice of Motion: Market Trading Hours",
+      "category": "Supporting document",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "motion-market-hours.pdf",
+      "sizeBytes": 2665,
+      "department": "Legal Services",
+      "description": "",
+      "uploadedAt": "2026-12-06T10:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-fc-draft-aob",
+      "versionGroupId": "d-fc-draft-aob",
+      "version": 1,
+      "meetingId": "m-2026-12-fc",
+      "agendaItemId": "m-2026-12-fc-a09",
+      "title": "Draft briefing note for any other business",
+      "category": "Supporting document",
+      "status": "Draft",
+      "fileKind": "pdf",
+      "fileName": "aob-briefing-draft.pdf",
+      "sizeBytes": 2779,
+      "department": "Office of the Town Clerk",
+      "description": "Draft: not yet published to members.",
+      "uploadedAt": "2026-12-09T17:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-pwd-agenda",
+      "versionGroupId": "d-pwd-agenda",
+      "version": 1,
+      "meetingId": "m-2026-12-pwd",
+      "agendaItemId": null,
+      "title": "Agenda: Plans, Works and Development Committee",
+      "category": "Agenda",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "pwd-dec-2026-agenda.pdf",
+      "sizeBytes": 2662,
+      "department": "Planning and Development",
+      "description": "",
+      "uploadedAt": "2026-12-08T09:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-pwd-roads",
+      "versionGroupId": "d-pwd-roads",
+      "version": 1,
+      "meetingId": "m-2026-12-pwd",
+      "agendaItemId": "m-2026-12-pwd-a02",
+      "title": "Township Roads Programme Progress Report",
+      "category": "Project report",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "roads-progress-dec-2026.pdf",
+      "sizeBytes": 2668,
+      "department": "Engineering Services",
+      "description": "",
+      "uploadedAt": "2026-12-09T10:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-mgmt-agenda",
+      "versionGroupId": "d-mgmt-agenda",
+      "version": 1,
+      "meetingId": "m-2026-12-mgmt",
+      "agendaItemId": null,
+      "title": "Draft agenda: Management Meeting",
+      "category": "Agenda",
+      "status": "Draft",
+      "fileKind": "pdf",
+      "fileName": "mgmt-dec-2026-agenda.pdf",
+      "sizeBytes": 2620,
+      "department": "Office of the Town Clerk",
+      "description": "",
+      "uploadedAt": "2026-12-09T15:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-fgp-minutes",
+      "versionGroupId": "d-fgp-minutes",
+      "version": 1,
+      "meetingId": "m-2026-12-fgp",
+      "agendaItemId": null,
+      "title": "Draft minutes: Finance and General Purposes Committee, 03 December 2026",
+      "category": "Draft minutes",
+      "status": "Awaiting review",
+      "fileKind": "pdf",
+      "fileName": "fgp-minutes-dec-2026.pdf",
+      "sizeBytes": 2683,
+      "department": "Finance",
+      "description": "",
+      "uploadedAt": "2026-12-05T12:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-fgp-q3-perf",
+      "versionGroupId": "d-fgp-q3-perf",
+      "version": 1,
+      "meetingId": "m-2026-12-fgp",
+      "agendaItemId": "m-2026-12-fgp-a02",
+      "title": "Third Quarter 2026 Financial Performance Report",
+      "category": "Financial report",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "financial-performance-q3-2026.pdf",
+      "sizeBytes": 2806,
+      "department": "Finance",
+      "description": "",
+      "uploadedAt": "2026-11-28T09:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": 2026,
+      "budgetType": "Financial performance report",
+      "demoFigureZmw": 31750000
+    },
+    {
+      "id": "d-fgp-q3-exp",
+      "versionGroupId": "d-fgp-q3-exp",
+      "version": 1,
+      "meetingId": "m-2026-12-fgp",
+      "agendaItemId": "m-2026-12-fgp-a02",
+      "title": "Expenditure Report, July to September 2026",
+      "category": "Financial report",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "expenditure-q3-2026.pdf",
+      "sizeBytes": 2801,
+      "department": "Finance",
+      "description": "",
+      "uploadedAt": "2026-11-28T09:10:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": 2026,
+      "budgetType": "Expenditure report",
+      "demoFigureZmw": 28900000
+    },
+    {
+      "id": "d-oct-agenda",
+      "versionGroupId": "d-oct-agenda",
+      "version": 1,
+      "meetingId": "m-2026-10-fc",
+      "agendaItemId": null,
+      "title": "Agenda: Third Quarter Ordinary Council Meeting",
+      "category": "Agenda",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "fc-oct-2026-agenda.pdf",
+      "sizeBytes": 2660,
+      "department": "Office of the Town Clerk",
+      "description": "",
+      "uploadedAt": "2026-10-22T09:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-oct-minutes",
+      "versionGroupId": "d-oct-minutes",
+      "version": 1,
+      "meetingId": "m-2026-10-fc",
+      "agendaItemId": null,
+      "title": "Draft minutes: Ordinary Council Meeting, 29 October 2026",
+      "category": "Draft minutes",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "minutes-oct-2026.pdf",
+      "sizeBytes": 2813,
+      "department": "Office of the Town Clerk",
+      "description": "Awaiting confirmation at the December Full Council Meeting.",
+      "uploadedAt": "2026-11-05T09:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-oct-market",
+      "versionGroupId": "d-oct-market",
+      "version": 1,
+      "meetingId": "m-2026-10-fc",
+      "agendaItemId": "m-2026-10-fc-a02",
+      "title": "Chisokone Market Rehabilitation Report",
+      "category": "Departmental report",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "market-rehab-report.pdf",
+      "sizeBytes": 2681,
+      "department": "Housing and Social Services",
+      "description": "",
+      "uploadedAt": "2026-10-22T09:30:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-aug-supp-budget",
+      "versionGroupId": "d-aug-supp-budget",
+      "version": 1,
+      "meetingId": "m-2026-08-sp",
+      "agendaItemId": "m-2026-08-sp-a01",
+      "title": "2026 Supplementary Budget: Emergency Drainage Works",
+      "category": "Budget",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "supplementary-budget-2026.pdf",
+      "sizeBytes": 2805,
+      "department": "Finance",
+      "description": "",
+      "uploadedAt": "2026-08-07T09:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": 2026,
+      "budgetType": "Supplementary budget",
+      "demoFigureZmw": 6800000
+    },
+    {
+      "id": "d-aug-minutes",
+      "versionGroupId": "d-aug-minutes",
+      "version": 1,
+      "meetingId": "m-2026-08-sp",
+      "agendaItemId": null,
+      "title": "Confirmed minutes: Special Council Meeting, 14 August 2026",
+      "category": "Confirmed minutes",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "minutes-aug-2026-special.pdf",
+      "sizeBytes": 2712,
+      "department": "Office of the Town Clerk",
+      "description": "",
+      "uploadedAt": "2026-11-02T09:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-jul-minutes",
+      "versionGroupId": "d-jul-minutes",
+      "version": 1,
+      "meetingId": "m-2026-07-fc",
+      "agendaItemId": null,
+      "title": "Confirmed minutes: Ordinary Council Meeting, 30 July 2026",
+      "category": "Confirmed minutes",
+      "status": "Archived",
+      "fileKind": "pdf",
+      "fileName": "minutes-jul-2026.pdf",
+      "sizeBytes": 2694,
+      "department": "Office of the Town Clerk",
+      "description": "",
+      "uploadedAt": "2026-11-02T09:05:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-apr-minutes",
+      "versionGroupId": "d-apr-minutes",
+      "version": 1,
+      "meetingId": "m-2026-04-fc",
+      "agendaItemId": null,
+      "title": "Confirmed minutes: Full Council Meeting, 29 April 2026",
+      "category": "Confirmed minutes",
+      "status": "Archived",
+      "fileKind": "pdf",
+      "fileName": "minutes-apr-2026.pdf",
+      "sizeBytes": 2686,
+      "department": "Office of the Town Clerk",
+      "description": "",
+      "uploadedAt": "2026-08-05T09:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-apr-capital",
+      "versionGroupId": "d-apr-capital",
+      "version": 1,
+      "meetingId": "m-2026-04-fc",
+      "agendaItemId": "m-2026-04-fc-a01",
+      "title": "2026 Capital Projects Programme",
+      "category": "Project report",
+      "status": "Archived",
+      "fileKind": "pdf",
+      "fileName": "capital-projects-2026.pdf",
+      "sizeBytes": 2793,
+      "department": "Engineering Services",
+      "description": "",
+      "uploadedAt": "2026-04-20T09:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": 2026,
+      "budgetType": "Capital projects",
+      "demoFigureZmw": 24300000
+    },
+    {
+      "id": "d-2025-budget",
+      "versionGroupId": "d-2025-budget",
+      "version": 1,
+      "meetingId": "m-2025-12-fc",
+      "agendaItemId": "m-2025-12-fc-a01",
+      "title": "Approved Annual Budget 2026",
+      "category": "Budget",
+      "status": "Archived",
+      "fileKind": "pdf",
+      "fileName": "approved-budget-2026.pdf",
+      "sizeBytes": 2759,
+      "department": "Finance",
+      "description": "",
+      "uploadedAt": "2025-12-10T09:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": 2026,
+      "budgetType": "Approved annual budget",
+      "demoFigureZmw": 148500000
+    },
+    {
+      "id": "d-2025-alloc",
+      "versionGroupId": "d-2025-alloc",
+      "version": 1,
+      "meetingId": "m-2025-12-fc",
+      "agendaItemId": "m-2025-12-fc-a01",
+      "title": "Departmental Allocations 2026",
+      "category": "Budget",
+      "status": "Archived",
+      "fileKind": "pdf",
+      "fileName": "departmental-allocations-2026.pdf",
+      "sizeBytes": 2620,
+      "department": "Finance",
+      "description": "",
+      "uploadedAt": "2025-12-10T09:05:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": 2026,
+      "budgetType": "Departmental allocation",
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-2025-minutes",
+      "versionGroupId": "d-2025-minutes",
+      "version": 1,
+      "meetingId": "m-2025-12-fc",
+      "agendaItemId": null,
+      "title": "Confirmed minutes: Budget Full Council Meeting, 18 December 2025",
+      "category": "Confirmed minutes",
+      "status": "Archived",
+      "fileKind": "pdf",
+      "fileName": "minutes-dec-2025.pdf",
+      "sizeBytes": 2694,
+      "department": "Office of the Town Clerk",
+      "description": "",
+      "uploadedAt": "2026-05-02T09:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-2025-oct-minutes",
+      "versionGroupId": "d-2025-oct-minutes",
+      "version": 1,
+      "meetingId": "m-2025-10-fc",
+      "agendaItemId": null,
+      "title": "Confirmed minutes: Ordinary Council Meeting, 30 October 2025",
+      "category": "Confirmed minutes",
+      "status": "Archived",
+      "fileKind": "pdf",
+      "fileName": "minutes-oct-2025.pdf",
+      "sizeBytes": 2701,
+      "department": "Office of the Town Clerk",
+      "description": "",
+      "uploadedAt": "2026-01-10T09:00:00+02:00",
+      "uploadedBy": "Mrs. Chileshe Mwale",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    }
+  ],
+  "resolutions": [
+    {
+      "id": "r-2026-12-fgp-01",
+      "reference": "FGP/06/2026/01",
+      "meetingId": "m-2026-12-fgp",
+      "agendaItemId": "m-2026-12-fgp-a01",
+      "subject": "Recommendation on the 2027 draft budget estimates",
+      "wording": "That the Committee RECOMMENDS to Council the adoption of the 2027 draft budget estimates, subject to the revisions to the revenue estimates presented by the Director of Finance.",
+      "department": "Finance",
+      "dateAdopted": null,
+      "targetDate": "2026-12-17",
+      "status": "Pending",
+      "recordStatus": "Draft",
+      "progressNotes": [
+        {
+          "date": "2026-12-04",
+          "note": "Committee recommendation to be presented to Full Council on 17 December 2026.",
+          "author": "Finance"
+        }
+      ]
+    },
+    {
+      "id": "r-2026-10-01",
+      "reference": "FC/03/2026/01",
+      "meetingId": "m-2026-10-fc",
+      "agendaItemId": "m-2026-10-fc-a02",
+      "subject": "Rehabilitation of Chisokone Market stalls",
+      "wording": "That Council APPROVES the rehabilitation of 120 market stalls at Chisokone Market, to be financed from the Market Development Fund, and DIRECTS the Director of Housing and Social Services to report progress at the next meeting.",
+      "department": "Housing and Social Services",
+      "dateAdopted": "2026-10-29",
+      "targetDate": "2027-03-31",
+      "status": "In progress",
+      "recordStatus": "Recorded",
+      "progressNotes": [
+        {
+          "date": "2026-11-20",
+          "note": "Bills of quantities completed; procurement notice published.",
+          "author": "Housing and Social Services"
+        }
+      ]
+    },
+    {
+      "id": "r-2026-10-02",
+      "reference": "FC/03/2026/02",
+      "meetingId": "m-2026-10-fc",
+      "agendaItemId": "m-2026-10-fc-a03",
+      "subject": "New refuse collection schedule",
+      "wording": "That Council ADOPTS the revised refuse collection schedule with twice-weekly collection in high-density wards with effect from 01 December 2026.",
+      "department": "Public Health",
+      "dateAdopted": "2026-10-29",
+      "targetDate": "2026-12-01",
+      "status": "Completed",
+      "recordStatus": "Recorded",
+      "progressNotes": [
+        {
+          "date": "2026-12-01",
+          "note": "New schedule in effect; ward notices distributed.",
+          "author": "Public Health"
+        }
+      ]
+    },
+    {
+      "id": "r-2026-10-03",
+      "reference": "FC/03/2026/03",
+      "meetingId": "m-2026-10-fc",
+      "agendaItemId": "m-2026-10-fc-a04",
+      "subject": "Filling of vacant engineering positions",
+      "wording": "That consideration of the filling of vacant positions in Engineering Services be DEFERRED to the next meeting pending Treasury authority.",
+      "department": "Human Resources and Administration",
+      "dateAdopted": "2026-10-29",
+      "targetDate": null,
+      "status": "Deferred",
+      "recordStatus": "Recorded",
+      "progressNotes": []
+    },
+    {
+      "id": "r-2026-08-01",
+      "reference": "SP/01/2026/01",
+      "meetingId": "m-2026-08-sp",
+      "agendaItemId": "m-2026-08-sp-a01",
+      "subject": "2026 supplementary budget for emergency drainage works",
+      "wording": "That Council APPROVES a supplementary budget for emergency drainage works in Wards 3 and 9, and DIRECTS the Director of Engineering Services to complete the works before the onset of the 2026/2027 rains.",
+      "department": "Engineering Services",
+      "dateAdopted": "2026-08-14",
+      "targetDate": "2026-11-30",
+      "status": "In progress",
+      "recordStatus": "Recorded",
+      "progressNotes": [
+        {
+          "date": "2026-09-15",
+          "note": "Contractor mobilised in Ward 3.",
+          "author": "Engineering Services"
+        },
+        {
+          "date": "2026-11-25",
+          "note": "Ward 3 works 90% complete; Ward 9 works 55% complete.",
+          "author": "Engineering Services"
+        }
+      ]
+    },
+    {
+      "id": "r-2026-07-01",
+      "reference": "FC/02/2026/01",
+      "meetingId": "m-2026-07-fc",
+      "agendaItemId": "m-2026-07-fc-a01",
+      "subject": "Solar street lights on main township roads",
+      "wording": "That Council APPROVES the installation of solar street lights along Independence Avenue and Freedom Way.",
+      "department": "Engineering Services",
+      "dateAdopted": "2026-07-30",
+      "targetDate": "2026-10-31",
+      "status": "Completed",
+      "recordStatus": "Recorded",
+      "progressNotes": [
+        {
+          "date": "2026-10-28",
+          "note": "Installation completed and handed over.",
+          "author": "Engineering Services"
+        }
+      ]
+    },
+    {
+      "id": "r-2026-07-02",
+      "reference": "FC/02/2026/02",
+      "meetingId": "m-2026-07-fc",
+      "agendaItemId": "m-2026-07-fc-a02",
+      "subject": "Property rates collection drive",
+      "wording": "That Council DIRECTS the Director of Finance to carry out a property rates collection drive and report quarterly on collections.",
+      "department": "Finance",
+      "dateAdopted": "2026-07-30",
+      "targetDate": "2026-09-30",
+      "status": "Not implemented",
+      "recordStatus": "Recorded",
+      "progressNotes": [
+        {
+          "date": "2026-10-05",
+          "note": "Drive postponed owing to delays in updating the valuation roll.",
+          "author": "Finance"
+        }
+      ]
+    },
+    {
+      "id": "r-2026-04-01",
+      "reference": "FC/01/2026/01",
+      "meetingId": "m-2026-04-fc",
+      "agendaItemId": "m-2026-04-fc-a01",
+      "subject": "2026 township roads rehabilitation programme",
+      "wording": "That Council APPROVES the 2026 township roads rehabilitation programme covering 14.5 km of township roads.",
+      "department": "Engineering Services",
+      "dateAdopted": "2026-04-29",
+      "targetDate": "2026-11-30",
+      "status": "In progress",
+      "recordStatus": "Recorded",
+      "progressNotes": [
+        {
+          "date": "2026-09-30",
+          "note": "8.2 km completed.",
+          "author": "Engineering Services"
+        }
+      ]
+    },
+    {
+      "id": "r-2026-04-02",
+      "reference": "FC/01/2026/02",
+      "meetingId": "m-2026-04-fc",
+      "agendaItemId": "m-2026-04-fc-a02",
+      "subject": "Review of public health by-laws on food premises",
+      "wording": "That Council DIRECTS the Director of Legal Services to prepare revised draft by-laws on food premises for consideration by Council.",
+      "department": "Legal Services",
+      "dateAdopted": "2026-04-29",
+      "targetDate": "2026-09-30",
+      "status": "Pending",
+      "recordStatus": "Recorded",
+      "progressNotes": []
+    },
+    {
+      "id": "r-2025-12-01",
+      "reference": "FC/04/2025/01",
+      "meetingId": "m-2025-12-fc",
+      "agendaItemId": "m-2025-12-fc-a01",
+      "subject": "Approval of the 2026 annual budget",
+      "wording": "That Council APPROVES the 2026 annual budget as presented by the Director of Finance.",
+      "department": "Finance",
+      "dateAdopted": "2025-12-18",
+      "targetDate": "2026-01-01",
+      "status": "Completed",
+      "recordStatus": "Recorded",
+      "progressNotes": []
+    },
+    {
+      "id": "r-2025-10-01",
+      "reference": "FC/03/2025/01",
+      "meetingId": "m-2025-10-fc",
+      "agendaItemId": "m-2025-10-fc-a01",
+      "subject": "Upgrade of the main bus station",
+      "wording": "That Council APPROVES the phased upgrade of the main bus station, beginning with the passenger shelter and ablution block.",
+      "department": "Engineering Services",
+      "dateAdopted": "2025-10-30",
+      "targetDate": "2026-06-30",
+      "status": "Completed",
+      "recordStatus": "Recorded",
+      "progressNotes": [
+        {
+          "date": "2026-06-20",
+          "note": "Phase 1 completed.",
+          "author": "Engineering Services"
+        }
+      ]
+    }
+  ],
+  "attendance": {
+    "m-2026-10-fc": [
+      {
+        "councillorId": "c01",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c02",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c03",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c04",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c05",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c06",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c07",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c08",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c09",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c10",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c11",
+        "status": "Apology received"
+      },
+      {
+        "councillorId": "c12",
+        "status": "Absent"
+      }
+    ],
+    "m-2026-08-sp": [
+      {
+        "councillorId": "c01",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c02",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c03",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c04",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c05",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c06",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c07",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c08",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c09",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c10",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c11",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c12",
+        "status": "Apology received"
+      }
+    ],
+    "m-2026-07-fc": [
+      {
+        "councillorId": "c01",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c02",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c03",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c04",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c05",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c06",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c07",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c08",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c09",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c10",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c11",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c12",
+        "status": "Apology received"
+      }
+    ],
+    "m-2026-04-fc": [
+      {
+        "councillorId": "c01",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c02",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c03",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c04",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c05",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c06",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c07",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c08",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c09",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c10",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c11",
+        "status": "Apology received"
+      },
+      {
+        "councillorId": "c12",
+        "status": "Absent"
+      }
+    ],
+    "m-2025-12-fc": [
+      {
+        "councillorId": "c01",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c02",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c03",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c04",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c05",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c06",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c07",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c08",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c09",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c10",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c11",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c12",
+        "status": "Present"
+      }
+    ],
+    "m-2025-10-fc": [
+      {
+        "councillorId": "c01",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c02",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c03",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c04",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c05",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c06",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c07",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c08",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c09",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c10",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c11",
+        "status": "Apology received"
+      },
+      {
+        "councillorId": "c12",
+        "status": "Absent"
+      }
+    ],
+    "m-2026-12-fgp": [
+      {
+        "councillorId": "c01",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c02",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c03",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c04",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c05",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c06",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c07",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c08",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c09",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c10",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c11",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c12",
+        "status": "Present"
+      }
+    ]
+  },
+  "announcements": [
+    {
+      "id": "n1",
+      "date": "2026-12-09",
+      "title": "Revised committee report uploaded",
+      "body": "Version 2 of the Finance and General Purposes Committee report has been published for the 17 December Full Council Meeting."
+    },
+    {
+      "id": "n2",
+      "date": "2026-12-08",
+      "title": "2027 draft budget estimates available",
+      "body": "The 2027 draft budget estimates are now in the meeting pack under agenda item 5."
+    },
+    {
+      "id": "n3",
+      "date": "2026-12-01",
+      "title": "Tablet support desk",
+      "body": "The ICT office is available from 08:00 on meeting days to help with tablet sign-in (sample announcement)."
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+import { ApiError, query, type CouncilApi } from "./api";
+import type {
+  AdminOverview,
+  AgendaItem,
+  AgendaItemInput,
+  Announcement,
+  AttendanceRecord,
+  Councillor,
+  CouncilDocument,
+  DemoUser,
+  DocumentFilters,
+  DocumentPatch,
+  Meeting,
+  MeetingDetail,
+  MeetingFilters,
+  MeetingInput,
+  MeetingPatch,
+  Resolution,
+  ResolutionFilters,
+  ResolutionInput,
+  ResolutionPatch,
+  SearchHit,
+  UploadInput,
+} from "../types";
+
+// Sent on every request; the API refuses state changes without it (CSRF defence).
+const CSRF_HEADER = { "X-Requested-With": "CouncilConnect" };
+
+async function toError(response: Response): Promise<ApiError> {
+  let message = `Request failed (${response.status}).`;
+  let fieldErrors: { field: string; message: string }[] = [];
+  try {
+    const body = await response.json();
+    if (typeof body.detail === "string") message = body.detail;
+    if (Array.isArray(body.errors)) fieldErrors = body.errors;
+    if (body.ref) message += ` (reference ${body.ref})`;
+  } catch {
+    /* non-JSON error body */
+  }
+  return new ApiError(response.status, message, fieldErrors);
+}
+
+export class HttpApi implements CouncilApi {
+  readonly mode = "api" as const;
+
+  constructor(private readonly base: string) {}
+
+  private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const headers: Record<string, string> = { ...CSRF_HEADER };
+    if (init.body && !(init.body instanceof FormData)) headers["Content-Type"] = "application/json";
+    let response: Response;
+    try {
+      response = await fetch(`${this.base}${path}`, {
+        ...init,
+        credentials: "same-origin", // the cookie only ever goes to our own origin
+        headers: { ...headers, ...(init.headers as Record<string, string> | undefined) },
+      });
+    } catch {
+      throw new ApiError(0, "Cannot reach the CouncilConnect server. Check your connection and try again.");
+    }
+    if (!response.ok) {
+      if (response.status === 401 && !path.startsWith("/auth/")) window.dispatchEvent(new Event("cc:session-expired"));
+      throw await toError(response);
+    }
+    if (response.status === 204) return undefined as T;
+    return (await response.json()) as T;
+  }
+
+  private json(method: string, body: unknown): RequestInit {
+    return { method, body: JSON.stringify(body) };
+  }
+
+  demoUsers() {
+    return this.request<DemoUser[]>("/auth/demo-users");
+  }
+  login(userId: string) {
+    return this.request<DemoUser>("/auth/demo-login", this.json("POST", { userId }));
+  }
+  async logout() {
+    await this.request<void>("/auth/logout", { method: "POST" });
+  }
+  async me() {
+    try {
+      return await this.request<DemoUser>("/auth/me");
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) return null;
+      throw error;
+    }
+  }
+
+  listMeetings(filters: MeetingFilters = {}) {
+    return this.request<Meeting[]>(`/meetings${query(filters)}`);
+  }
+  getMeeting(id: string) {
+    return this.request<MeetingDetail>(`/meetings/${encodeURIComponent(id)}`);
+  }
+  createMeeting(input: MeetingInput) {
+    return this.request<Meeting>("/meetings", this.json("POST", input));
+  }
+  updateMeeting(id: string, patch: MeetingPatch) {
+    return this.request<Meeting>(`/meetings/${encodeURIComponent(id)}`, this.json("PATCH", patch));
+  }
+
+  addAgendaItem(meetingId: string, input: AgendaItemInput) {
+    return this.request<AgendaItem>(`/meetings/${encodeURIComponent(meetingId)}/agenda`, this.json("POST", input));
+  }
+  updateAgendaItem(meetingId: string, itemId: string, patch: Partial<AgendaItemInput>) {
+    return this.request<AgendaItem>(
+      `/meetings/${encodeURIComponent(meetingId)}/agenda/${encodeURIComponent(itemId)}`,
+      this.json("PATCH", patch),
+    );
+  }
+  async deleteAgendaItem(meetingId: string, itemId: string) {
+    await this.request<void>(`/meetings/${encodeURIComponent(meetingId)}/agenda/${encodeURIComponent(itemId)}`, {
+      method: "DELETE",
+    });
+  }
+  reorderAgenda(meetingId: string, itemIds: string[]) {
+    return this.request<AgendaItem[]>(`/meetings/${encodeURIComponent(meetingId)}/agenda`, this.json("PUT", { itemIds }));
+  }
+  setAttendance(meetingId: string, records: AttendanceRecord[]) {
+    return this.request<AttendanceRecord[]>(
+      `/meetings/${encodeURIComponent(meetingId)}/attendance`,
+      this.json("PUT", { records }),
+    );
+  }
+
+  listDocuments(filters: DocumentFilters = {}) {
+    return this.request<CouncilDocument[]>(`/documents${query(filters)}`);
+  }
+  getDocument(id: string) {
+    return this.request<CouncilDocument>(`/documents/${encodeURIComponent(id)}`);
+  }
+  documentVersions(id: string) {
+    return this.request<CouncilDocument[]>(`/documents/${encodeURIComponent(id)}/versions`);
+  }
+  uploadDocument(input: UploadInput, onProgress?: (percent: number) => void) {
+    const form = new FormData();
+    form.append("file", input.file);
+    form.append("title", input.title);
+    form.append("category", input.category);
+    form.append("status", input.status);
+    form.append("description", input.description);
+    if (input.meetingId) form.append("meetingId", input.meetingId);
+    if (input.agendaItemId) form.append("agendaItemId", input.agendaItemId);
+    if (input.replacesId) form.append("replacesId", input.replacesId);
+
+    // XMLHttpRequest (rather than fetch) so the secretary sees upload progress.
+    return new Promise<CouncilDocument>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", `${this.base}/documents/upload`);
+      xhr.setRequestHeader("X-Requested-With", "CouncilConnect");
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) onProgress?.(Math.round((event.loaded / event.total) * 100));
+      };
+      xhr.onerror = () => reject(new ApiError(0, "The upload could not reach the server. Please try again."));
+      xhr.onload = () => {
+        let body: { detail?: string; errors?: { field: string; message: string }[] } & Partial<CouncilDocument> = {};
+        try {
+          body = JSON.parse(xhr.responseText);
+        } catch {
+          /* ignore */
+        }
+        if (xhr.status >= 200 && xhr.status < 300) resolve(body as CouncilDocument);
+        else reject(new ApiError(xhr.status, body.detail ?? `Upload failed (${xhr.status}).`, body.errors ?? []));
+      };
+      xhr.send(form);
+    });
+  }
+  updateDocument(id: string, patch: DocumentPatch) {
+    return this.request<CouncilDocument>(`/documents/${encodeURIComponent(id)}`, this.json("PATCH", patch));
+  }
+  async fileUrl(doc: CouncilDocument, inline: boolean) {
+    return `${this.base}/documents/${encodeURIComponent(doc.id)}/download${inline ? "?inline=true" : ""}`;
+  }
+
+  listResolutions(filters: ResolutionFilters = {}) {
+    return this.request<Resolution[]>(`/resolutions${query(filters)}`);
+  }
+  getResolution(id: string) {
+    return this.request<Resolution>(`/resolutions/${encodeURIComponent(id)}`);
+  }
+  createResolution(input: ResolutionInput) {
+    return this.request<Resolution>("/resolutions", this.json("POST", input));
+  }
+  updateResolution(id: string, patch: ResolutionPatch) {
+    return this.request<Resolution>(`/resolutions/${encodeURIComponent(id)}`, this.json("PATCH", patch));
+  }
+
+  search(q: string) {
+    return this.request<SearchHit[]>(`/archive${query({ q })}`);
+  }
+  councillors() {
+    return this.request<Councillor[]>("/councillors");
+  }
+  announcements() {
+    return this.request<Announcement[]>("/announcements");
+  }
+  adminOverview() {
+    return this.request<AdminOverview>("/admin/overview");
+  }
+}
+
+/** True if a real CouncilConnect API answers at this base URL. */
+export async function probeApi(base: string, timeoutMs = 2500): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(`${base}/health`, { signal: controller.signal, credentials: "same-origin" });
+    if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) return false;
+    const body = await response.json();
+    return body?.status === "ok" && body?.service === "councilconnect-api";
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}

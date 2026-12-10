@@ -1,0 +1,159 @@
+import { describe, expect, it, beforeEach } from "vitest";
+import { formatDate, formatZmw, isOverdue } from "../lib/format";
+import { checkFile, sniffKind } from "../lib/files";
+import { MockApi } from "../services/mockApi";
+import { packOrder } from "../pages/MeetingPackPage";
+
+const PDF_BYTES = new TextEncoder().encode("%PDF-1.4\n% sample\n");
+
+function file(bytes: Uint8Array, name: string, type = "application/pdf") {
+  return new File([bytes as Uint8Array<ArrayBuffer>], name, { type });
+}
+
+describe("formatting", () => {
+  it("formats dates as 06 December 2026 in Lusaka time", () => {
+    expect(formatDate("2026-12-06")).toBe("06 December 2026");
+    expect(formatDate("2026-12-17T23:30:00+02:00")).toBe("17 December 2026");
+  });
+
+  it("formats Kwacha", () => {
+    expect(formatZmw(148_500_000)).toBe("K 148,500,000");
+  });
+
+  it("flags overdue only for unfinished resolutions", () => {
+    expect(isOverdue("2026-01-01", "In progress", "2026-12-10")).toBe(true);
+    expect(isOverdue("2026-01-01", "Completed", "2026-12-10")).toBe(false);
+    expect(isOverdue(null, "Pending", "2026-12-10")).toBe(false);
+  });
+});
+
+describe("file checks", () => {
+  it("detects real file types from content", () => {
+    expect(sniffKind(PDF_BYTES)).toBe("pdf");
+    expect(sniffKind(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).toBe("image");
+    expect(sniffKind(new TextEncoder().encode("MZ executable"))).toBeNull();
+  });
+
+  it("rejects disallowed, disguised, empty and oversized files", async () => {
+    expect((await checkFile(file(PDF_BYTES, "setup.exe"), 15)).ok).toBe(false);
+    expect((await checkFile(file(new TextEncoder().encode("MZ"), "report.pdf"), 15)).ok).toBe(false);
+    expect((await checkFile(file(new Uint8Array(), "empty.pdf"), 15)).ok).toBe(false);
+    const big = new Uint8Array(2 * 1024 * 1024);
+    big.set(PDF_BYTES);
+    expect((await checkFile(file(big, "big.pdf"), 1)).message).toMatch(/1 MB/);
+    expect(await checkFile(file(PDF_BYTES, "minutes.pdf"), 15)).toEqual({ ok: true, kind: "pdf" });
+  });
+});
+
+describe("demo-mode store", () => {
+  let api: MockApi;
+  beforeEach(() => {
+    localStorage.clear();
+    api = new MockApi(localStorage);
+  });
+
+  it("requires sign-in", async () => {
+    await expect(api.listMeetings()).rejects.toMatchObject({ status: 401 });
+  });
+
+  it("switches roles", async () => {
+    await api.login("cllr-mulenga");
+    expect((await api.me())?.role).toBe("councillor");
+    await api.logout();
+    await api.login("sec-mwale");
+    expect((await api.me())?.role).toBe("secretary");
+  });
+
+  it("hides drafts from councillors, as the server does", async () => {
+    await api.login("cllr-mulenga");
+    const ids = (await api.listMeetings()).map((m) => m.id);
+    expect(ids).not.toContain("m-2026-12-mgmt");
+    await expect(api.getMeeting("m-2026-12-mgmt")).rejects.toMatchObject({ status: 404 });
+    const docs = (await api.listDocuments()).map((d) => d.id);
+    expect(docs).not.toContain("d-fc-draft-aob");
+  });
+
+  it("blocks councillors from editing", async () => {
+    await api.login("cllr-mulenga");
+    await expect(
+      api.createMeeting({ title: "X", type: "Committee Meeting", date: "2027-01-10", startTime: "09:00", venue: "Room", status: "Draft", description: "", notice: "", chair: "" }),
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("filters meetings by type and year", async () => {
+    await api.login("cllr-mulenga");
+    const full = await api.listMeetings({ type: "Full Council Meeting" });
+    expect(full.length).toBeGreaterThan(0);
+    expect(full.every((m) => m.type === "Full Council Meeting")).toBe(true);
+    const y2025 = await api.listMeetings({ year: 2025 });
+    expect(y2025.every((m) => m.date.startsWith("2025"))).toBe(true);
+  });
+
+  it("lets the secretary build a meeting and persists it", async () => {
+    await api.login("sec-mwale");
+    const meeting = await api.createMeeting({
+      title: "Housing Committee",
+      type: "Committee Meeting",
+      date: "2027-01-20",
+      startTime: "10:00",
+      venue: "Room 2",
+      status: "Draft",
+      description: "",
+      notice: "",
+      chair: "",
+    });
+    const a = await api.addAgendaItem(meeting.id, { title: "Opening", description: "", department: "Office of the Town Clerk", presenter: "", status: "Published" });
+    const b = await api.addAgendaItem(meeting.id, { title: "Housing report", description: "", department: "Housing and Social Services", presenter: "", status: "Published" });
+    const reordered = await api.reorderAgenda(meeting.id, [b.id, a.id]);
+    expect(reordered.map((i) => i.title)).toEqual(["Housing report", "Opening"]);
+
+    const reloaded = new MockApi(localStorage); // survives a page refresh
+    expect((await reloaded.getMeeting(meeting.id)).agenda).toHaveLength(2);
+  });
+
+  it("uploads, validates and versions documents", async () => {
+    await api.login("sec-mwale");
+    await expect(
+      api.uploadDocument({ file: file(new TextEncoder().encode("MZ"), "x.pdf"), title: "Bad", category: "Other", status: "Draft", meetingId: "m-2026-12-fc", agendaItemId: null, description: "", replacesId: null }),
+    ).rejects.toMatchObject({ status: 415 });
+
+    const v3 = await api.uploadDocument({
+      file: file(PDF_BYTES, "report.pdf"),
+      title: "Report of the Finance and General Purposes Committee",
+      category: "Committee report",
+      status: "Published",
+      meetingId: "m-2026-12-fc",
+      agendaItemId: "m-2026-12-fc-a04",
+      description: "",
+      replacesId: "d-fc-fgp-report-v2",
+    });
+    expect(v3.version).toBe(3);
+    const versions = await api.documentVersions(v3.id);
+    expect(versions.map((v) => [v.version, v.status])).toEqual([
+      [3, "Published"],
+      [2, "Superseded"],
+      [1, "Superseded"],
+    ]);
+  });
+
+  it("searches metadata across record types", async () => {
+    await api.login("cllr-mulenga");
+    const kinds = new Set((await api.search("budget")).map((h) => h.kind));
+    expect(kinds).toEqual(new Set(["meeting", "document", "agenda", "resolution"]));
+  });
+});
+
+describe("meeting pack order", () => {
+  it("puts notice and agenda first, then papers by agenda item, and skips superseded versions", async () => {
+    localStorage.clear();
+    const api = new MockApi(localStorage);
+    await api.login("cllr-mulenga");
+    const { agenda, documents } = await api.getMeeting("m-2026-12-fc");
+    const ordered = packOrder(agenda, documents);
+    expect(ordered[0]?.category).toBe("Meeting notice");
+    expect(ordered[1]?.category).toBe("Agenda");
+    expect(ordered.some((d) => d.status === "Superseded")).toBe(false);
+    const itemNumbers = ordered.filter((d) => d.agendaItemId).map((d) => agenda.find((a) => a.id === d.agendaItemId)!.number);
+    expect(itemNumbers).toEqual([...itemNumbers].sort((x, y) => x - y));
+  });
+});

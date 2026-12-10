@@ -1,0 +1,10 @@
+# Runtime dependencies (pinned). Install: pip install -r requirements.txt
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-multipart==0.0.34
+filetype==1.2.0
+PyJWT==2.15.1
+# Time zone data (Africa/Lusaka) for platforms without a system zoneinfo, e.g. Windows
+tzdata==2026.6
