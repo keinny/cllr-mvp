@@ -1,0 +1,106 @@
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter, Depends, Query, Response, status
+
+from app.api.deps import store_errors
+from app.core.security import any_signed_in, csrf_guard, editors
+from app.schemas.models import (
+    AgendaItem,
+    AgendaItemCreate,
+    AgendaItemUpdate,
+    AgendaReorder,
+    AttendanceRecord,
+    AttendanceUpdate,
+    Meeting,
+    MeetingCreate,
+    MeetingDetail,
+    MeetingStatus,
+    MeetingType,
+    MeetingUpdate,
+)
+from app.services.store import Store, get_store
+
+router = APIRouter(prefix="/meetings", tags=["meetings"], dependencies=[Depends(csrf_guard)])
+
+User = dict[str, Any]
+
+
+@router.get("", response_model=list[Meeting])
+def list_meetings(
+    q: str = Query("", max_length=100),
+    type: MeetingType | None = None,
+    year: int | None = Query(None, ge=2000, le=2100),
+    status_: MeetingStatus | None = Query(None, alias="status"),
+    user: User = Depends(any_signed_in),
+    store: Store = Depends(get_store),
+) -> list[dict[str, Any]]:
+    return store.list_meetings(user["role"], q=q, type_=type, year=year, status=status_)
+
+
+@router.post("", response_model=Meeting, status_code=status.HTTP_201_CREATED)
+def create_meeting(body: MeetingCreate, _: User = Depends(editors), store: Store = Depends(get_store)) -> dict[str, Any]:
+    return store.create_meeting(body.model_dump(by_alias=True))
+
+
+@router.get("/{meeting_id}", response_model=MeetingDetail)
+def get_meeting(meeting_id: str, user: User = Depends(any_signed_in), store: Store = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        return store.meeting_detail(meeting_id, user["role"])
+
+
+@router.patch("/{meeting_id}", response_model=Meeting)
+def update_meeting(meeting_id: str, body: MeetingUpdate, _: User = Depends(editors), store: Store = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        return store.update_meeting(meeting_id, body.model_dump(by_alias=True, exclude_unset=True))
+
+
+# ---------------------------------------------------------------- agenda
+
+
+@router.get("/{meeting_id}/agenda", response_model=list[AgendaItem])
+def list_agenda(meeting_id: str, user: User = Depends(any_signed_in), store: Store = Depends(get_store)) -> list[dict[str, Any]]:
+    with store_errors():
+        return store.list_agenda(meeting_id, user["role"])
+
+
+@router.post("/{meeting_id}/agenda", response_model=AgendaItem, status_code=status.HTTP_201_CREATED)
+def add_agenda_item(meeting_id: str, body: AgendaItemCreate, _: User = Depends(editors), store: Store = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        return store.add_agenda_item(meeting_id, body.model_dump(by_alias=True))
+
+
+@router.put("/{meeting_id}/agenda", response_model=list[AgendaItem])
+def reorder_agenda(meeting_id: str, body: AgendaReorder, _: User = Depends(editors), store: Store = Depends(get_store)) -> list[dict[str, Any]]:
+    with store_errors():
+        return store.reorder_agenda(meeting_id, body.item_ids)
+
+
+@router.patch("/{meeting_id}/agenda/{item_id}", response_model=AgendaItem)
+def update_agenda_item(meeting_id: str, item_id: str, body: AgendaItemUpdate, _: User = Depends(editors),
+                       store: Store = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        return store.update_agenda_item(meeting_id, item_id, body.model_dump(by_alias=True, exclude_unset=True))
+
+
+@router.delete("/{meeting_id}/agenda/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_agenda_item(meeting_id: str, item_id: str, _: User = Depends(editors), store: Store = Depends(get_store)) -> Response:
+    with store_errors():
+        store.delete_agenda_item(meeting_id, item_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ---------------------------------------------------------------- attendance
+
+
+@router.get("/{meeting_id}/attendance", response_model=list[AttendanceRecord])
+def get_attendance(meeting_id: str, user: User = Depends(any_signed_in), store: Store = Depends(get_store)) -> list[dict[str, Any]]:
+    with store_errors():
+        return store.get_attendance(meeting_id, user["role"])
+
+
+@router.put("/{meeting_id}/attendance", response_model=list[AttendanceRecord])
+def set_attendance(meeting_id: str, body: AttendanceUpdate, _: User = Depends(editors), store: Store = Depends(get_store)) -> list[dict[str, Any]]:
+    with store_errors():
+        return store.set_attendance(meeting_id, [r.model_dump(by_alias=True) for r in body.records])

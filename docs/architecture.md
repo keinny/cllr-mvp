@@ -1,0 +1,76 @@
+# Architecture
+
+## Overview
+
+```text
+Browser (tablet)                       Netlify                      Render / Railway
+┌──────────────────────┐   HTTPS   ┌───────────────┐  /api/* proxy  ┌───────────────────────┐
+│ React SPA            │ ────────▶ │ static files  │ ─────────────▶ │ FastAPI (uvicorn)     │
+│  services/ HttpApi   │           │ + SPA fallback│                │  in-memory Store      │
+│  or MockApi (demo)   │           └───────────────┘                │  uploads/ (local disk)│
+└──────────────────────┘                                            └───────────────────────┘
+```
+
+The API is reached on the **same origin** as the site (`/api/v1`): Vite proxies it in development and Netlify proxies it in production. This keeps the session cookie first-party (Safari and other browsers block third-party cookies) and removes the need for CORS in the normal setup. CORS is still configured with an explicit allow-list for direct cross-origin use.
+
+## Frontend
+
+- **One data interface** (`src/services/api.ts`, `CouncilApi`). Pages call it and never import sample data.
+- **HttpApi** talks to FastAPI with `credentials: "same-origin"` and the `X-Requested-With` header. A 401 on a data call raises a session-expired event and the user is returned to sign-in.
+- **MockApi** mirrors the server's behaviour (visibility rules, versioning, references, validation) on top of localStorage and IndexedDB, seeded from `src/data/seed.json`, which is generated from the backend seed. It exists so the Netlify demo works with no server.
+- **Mode selection** at start-up (`src/services/index.ts`): `VITE_API_MODE=auto|api|mock`. Auto probes `/api/v1/health` and checks the JSON body, so Netlify's SPA fallback (which returns HTML) is not mistaken for an API.
+- **PDF viewing** uses the browser's native viewer in an `<iframe>` with PDF open parameters for zoom, plus *Open in new tab* and *Download* fallbacks. No PDF.js worker, so nothing breaks in Vite or Netlify builds.
+- **Role gating** in the UI (`RequireRole`, nav filtering) only avoids dead ends. Security is enforced by the API.
+- Per-device state (read/unread for "New" badges, private notes) is in localStorage, keyed by user.
+
+## Backend
+
+| Layer | Files | Notes |
+|---|---|---|
+| Settings | `core/config.py` | `pydantic-settings`; fails fast on unsafe production config (no SECRET_KEY, `*` CORS, SameSite=None without Secure) |
+| Security | `core/security.py` | HS256 session cookie; `require_roles(...)` dependencies; CSRF header guard; sliding-window login limiter |
+| Middleware | `core/middleware.py`, `main.py` | TrustedHost → CORS → security headers; generic 500 handler with reference ID; tidy 422s |
+| Routes | `api/v1/*.py` | Thin: validate with Pydantic, call the store, map errors (404/409) |
+| Store | `services/store.py` | In-memory lists behind one class with a lock; owns the visibility rules; swap for a repository over PostgreSQL later without touching routes |
+| Uploads | `services/files.py` | Stream to a temp file with a size cap, magic-byte detection must match the extension, random final name |
+
+### Visibility rules (server-side)
+
+- Councillors and Management see meetings that are not *Draft* / *Awaiting approval*, agenda items that are not *Draft*, documents that are *Published*, *Superseded* or *Archived*, and resolutions of visible meetings.
+- Anything hidden returns **404**, not 403, so its existence is not revealed.
+- Only Secretary and Admin can write. Only Admin can read the system overview.
+
+### Versioning
+
+Documents share a `versionGroupId`. Uploading with `replacesId` creates version *n+1*; if it is published, the previous live version becomes *Superseded*. A draft revision leaves the live version alone until the draft is published. Superseded versions cannot be republished or replaced again.
+
+### API
+
+Versioned under `/api/v1` (plus `/health`). Swagger UI at `/docs` in development only.
+
+| Method | Path | Roles |
+|---|---|---|
+| GET | `/health`, `/api/v1/health` | public |
+| GET | `/auth/demo-users` · POST `/auth/demo-login` · POST `/auth/logout` · GET `/auth/me` | public / signed-in |
+| GET, POST | `/meetings` | all / editors |
+| GET, PATCH | `/meetings/{id}` | all / editors |
+| GET, POST, PUT (reorder) | `/meetings/{id}/agenda` | all / editors |
+| PATCH, DELETE | `/meetings/{id}/agenda/{itemId}` | editors |
+| GET, PUT | `/meetings/{id}/attendance` | all / editors |
+| GET | `/documents`, `/documents/{id}`, `/documents/{id}/versions`, `/documents/{id}/download` | all |
+| POST | `/documents/upload` (multipart) | editors |
+| PATCH | `/documents/{id}` | editors |
+| GET, POST | `/resolutions` · GET, PATCH `/resolutions/{id}` | all / editors |
+| GET | `/archive?q=` (metadata search) | all |
+| GET | `/councillors`, `/announcements` | all |
+| GET | `/admin/overview` | admin |
+
+"Editors" = Council Secretary and System Administrator.
+
+## Path to production
+
+1. Replace `Store` with a repository on PostgreSQL (SQLAlchemy 2 + Alembic, least-privilege DB user). Routes and the frontend do not change.
+2. Replace demo sign-in with accounts: Argon2id (`pwdlib[argon2]`), MFA for staff, generic login errors, rate limits per account and IP, re-authentication for sensitive changes. Keep the same cookie and role dependencies.
+3. Move files to private object storage; serve through the API (or short-lived signed URLs) after the role check; add antivirus scanning.
+4. Add audit logging (sign-ins, publishing, version changes) without secrets; uptime and certificate monitoring.
+5. Multi-council: add a `councilId` to every record and to the session, and filter in the repository layer.

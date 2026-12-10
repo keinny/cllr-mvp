@@ -1,0 +1,91 @@
+// The one interface every page talks to. Two implementations exist:
+//   HttpApi  - the FastAPI backend (server enforces roles and visibility)
+//   MockApi  - an in-browser store persisted to localStorage, for the
+//              stand-alone Netlify demo. Its role checks are demo-only.
+// Pages never import sample data directly.
+
+import type {
+  AdminOverview,
+  AgendaItem,
+  AgendaItemInput,
+  Announcement,
+  AttendanceRecord,
+  Councillor,
+  CouncilDocument,
+  DemoUser,
+  DocumentFilters,
+  DocumentPatch,
+  Meeting,
+  MeetingDetail,
+  MeetingFilters,
+  MeetingInput,
+  MeetingPatch,
+  Resolution,
+  ResolutionFilters,
+  ResolutionInput,
+  ResolutionPatch,
+  SearchHit,
+  UploadInput,
+} from "../types";
+
+export type ApiMode = "api" | "mock";
+
+export interface CouncilApi {
+  readonly mode: ApiMode;
+
+  demoUsers(): Promise<DemoUser[]>;
+  login(userId: string): Promise<DemoUser>;
+  logout(): Promise<void>;
+  me(): Promise<DemoUser | null>;
+
+  listMeetings(filters?: MeetingFilters): Promise<Meeting[]>;
+  getMeeting(id: string): Promise<MeetingDetail>;
+  createMeeting(input: MeetingInput): Promise<Meeting>;
+  updateMeeting(id: string, patch: MeetingPatch): Promise<Meeting>;
+
+  addAgendaItem(meetingId: string, input: AgendaItemInput): Promise<AgendaItem>;
+  updateAgendaItem(meetingId: string, itemId: string, patch: Partial<AgendaItemInput>): Promise<AgendaItem>;
+  deleteAgendaItem(meetingId: string, itemId: string): Promise<void>;
+  reorderAgenda(meetingId: string, itemIds: string[]): Promise<AgendaItem[]>;
+  setAttendance(meetingId: string, records: AttendanceRecord[]): Promise<AttendanceRecord[]>;
+
+  listDocuments(filters?: DocumentFilters): Promise<CouncilDocument[]>;
+  getDocument(id: string): Promise<CouncilDocument>;
+  documentVersions(id: string): Promise<CouncilDocument[]>;
+  uploadDocument(input: UploadInput, onProgress?: (percent: number) => void): Promise<CouncilDocument>;
+  updateDocument(id: string, patch: DocumentPatch): Promise<CouncilDocument>;
+  /** A URL the browser can open or embed, or null if the file is no longer available. */
+  fileUrl(doc: CouncilDocument, inline: boolean): Promise<string | null>;
+
+  listResolutions(filters?: ResolutionFilters): Promise<Resolution[]>;
+  getResolution(id: string): Promise<Resolution>;
+  createResolution(input: ResolutionInput): Promise<Resolution>;
+  updateResolution(id: string, patch: ResolutionPatch): Promise<Resolution>;
+
+  search(q: string): Promise<SearchHit[]>;
+  councillors(): Promise<Councillor[]>;
+  announcements(): Promise<Announcement[]>;
+  adminOverview(): Promise<AdminOverview>;
+}
+
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+    public readonly fieldErrors: { field: string; message: string }[] = [],
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+export const MAX_UPLOAD_MB = 15;
+
+export function query(params: object): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== "") search.set(key, String(value));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : "";
+}

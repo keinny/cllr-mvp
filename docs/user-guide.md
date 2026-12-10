@@ -1,0 +1,105 @@
+# CouncilConnect: a short guide
+
+This guide is for councillors and for the Council Secretary's office. You do not need any technical knowledge.
+
+> In this demonstration all meetings, papers and names are fictional sample data.
+
+---
+
+## For councillors
+
+### Signing in
+
+1. Open CouncilConnect on your tablet.
+2. On the sign-in page, tap your name. (In the real system you will have your own password.)
+
+### Reading the papers for the next meeting
+
+1. On the **Home** page, the next meeting is shown at the top in a dark blue box.
+2. Tap **Open meeting pack**.
+3. The paper opens in the middle of the screen. The list of agenda items and papers is on the left. On a tablet held upright, tap **Contents** to see the list.
+4. Tap **Next** and **Previous** at the top to move through the papers in agenda order.
+5. Tap **Back to meeting** when you are finished.
+
+**Tips**
+
+- Pinch with two fingers to zoom, or tap **Fit width**, **100%** or **150%**.
+- If a paper does not appear, tap **Open in new tab** or **Download**.
+- A blue **New** label means a paper you have not opened yet. **Updated v2** means a revised version was published. Older versions are listed under *Version history* (tap the **i** button) and are marked *Superseded*.
+- Word, Excel and PowerPoint files cannot be shown inside the page. Tap **Download / Open** to open them in the right app.
+- **My notes** (under the **i** button) lets you write private notes about a paper. They are saved on your tablet only and nobody else can see them.
+
+### Finding older minutes and decisions
+
+- **Meetings & Archive** lists all meetings. Use the filters for meeting type, year or status. Open a meeting, then the **Minutes** tab.
+- **Resolutions** lists council decisions. Filter by status (for example *In progress*) or department. Tap a resolution to see its wording, progress notes and the meeting it came from. Red **Overdue** means the target date has passed.
+- The **search box** at the top searches meeting titles, paper titles, agenda items and resolution wording. It does not search the words inside PDF files.
+
+### Budgets
+
+**Budgets** lists the approved budget, supplementary budgets and financial reports. Tap one to read it.
+
+---
+
+## For the Council Secretary
+
+You keep preparing minutes and reports in **Microsoft Word**, as you do now. CouncilConnect is only where you publish them.
+
+### Step 1: Create the meeting
+
+1. Go to **Secretary Desk** and tap **New meeting**.
+2. Fill in the title, type, date, start time and venue.
+3. Choose **Draft** if you are still preparing it (councillors cannot see it), or **Published**.
+4. Tap **Create meeting**.
+
+### Step 2: Build the agenda
+
+1. On the meeting's page, open the **Agenda** tab and tap **Add agenda item**.
+2. Enter the heading, the responsible department and (if known) the presenter.
+3. Use the **up and down arrows** to change the order. Numbers update by themselves.
+4. Use the pencil to edit an item, or the bin to remove it. Removing an item does not delete its papers.
+
+### Step 3: Turn your Word document into a PDF
+
+PDF is the best format for councillors, because it opens inside CouncilConnect on any tablet.
+
+1. Open the finished document in **Word**.
+2. Click **File → Save As** (or **File → Export**).
+3. Under file type, choose **PDF (\*.pdf)**.
+4. Give it a clear name, for example `Engineering Report Q4 2026.pdf`, and click **Save**.
+
+CouncilConnect does **not** convert Word files to PDF for you. You may also upload the Word file as an "editable source", but councillors would have to download it to read it.
+
+### Step 4: Upload the paper
+
+1. On the meeting's page, tap **Upload document** (or the upload icon next to an agenda item).
+2. **Meeting:** check the meeting and, if the paper belongs to an agenda item, choose it. Tap **Next**.
+3. **File:** drag the PDF onto the box, or tap **Browse files**. CouncilConnect checks the file type and size (up to 15 MB). Tap **Next**.
+4. **Details:** check the title (this is what councillors see), choose the category (for example *Draft minutes* or *Departmental report*), and choose the status:
+   - **Draft**: only the Secretariat can see it
+   - **Awaiting review**: ready for checking, still hidden
+   - **Published**: councillors can read it now
+5. Tap **Upload and publish** (or **Upload**).
+
+You can publish or unpublish a paper later from the **Papers & minutes** tab, and link it to a different agenda item.
+
+### Replacing a paper with a corrected version
+
+1. In **Papers & minutes**, tap **New version** next to the paper.
+2. Choose the corrected PDF and publish it.
+3. The new file becomes version 2 (or 3, and so on). The old one is kept and marked **Superseded**, so everyone can see what changed. Add a short note such as "Corrected the table on page 2".
+
+### Minutes
+
+- Upload minutes taken at the meeting as **Draft minutes**.
+- After Council confirms them at the next meeting, upload the signed version as **Confirmed minutes**.
+- Draft minutes are not an official record; CouncilConnect labels them clearly.
+
+### Resolutions and attendance
+
+- In the **Resolutions** tab, tap **Add resolution**. Save it as a **Draft** until the minutes are confirmed, then open it and tap **Mark as recorded decision**. Departments' progress can be added as notes with a new status.
+- In the **Attendance** tab, choose *Present*, *Absent*, *Apology received* or *Not yet recorded* for each councillor and tap **Save attendance**. CouncilConnect does not calculate a quorum; that depends on the Standing Orders.
+
+### Publishing the meeting
+
+When the agenda and papers are ready, tap **Publish to councillors** at the top of the meeting page. Use **Preview meeting pack** first to see exactly what councillors will see.

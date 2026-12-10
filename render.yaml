@@ -1,0 +1,23 @@
+# Optional Render blueprint for the FastAPI backend. Review before use.
+services:
+  - type: web
+    name: councilconnect-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 2 --proxy-headers --forwarded-allow-ips="*" --no-server-header
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ALLOWED_HOSTS
+        value: councilconnect-api.onrender.com
+      - key: CORS_ORIGINS
+        value: https://YOUR-SITE.netlify.app
+      # Demo sign-in is for the MVP demonstration only. Switch it off before real use.
+      - key: DEMO_LOGIN_ENABLED
+        value: "true"

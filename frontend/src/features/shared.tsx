@@ -1,0 +1,132 @@
+// Domain components reused across pages: meeting cards, document rows, resolution rows.
+
+import { Link } from "react-router";
+import { CalendarDays, Clock, MapPin, ChevronRight } from "lucide-react";
+import { useUser } from "../app/AppContext";
+import { Badge, FILE_KIND_LABEL, FileIcon, StatusBadge } from "../components/ui";
+import { formatBytes, formatDate, formatShortDate, formatWeekday, isOverdue } from "../lib/format";
+import { freshness } from "../lib/personal";
+import type { AgendaItem, CouncilDocument, Meeting, Resolution } from "../types";
+
+export function MeetingMeta({ meeting, className = "" }: { meeting: Meeting; className?: string }) {
+  return (
+    <dl className={`flex flex-wrap gap-x-5 gap-y-1 text-[0.95rem] text-muted ${className}`}>
+      <div className="flex items-center gap-1.5">
+        <dt className="sr-only">Date</dt>
+        <CalendarDays aria-hidden className="size-4" />
+        <dd>
+          {formatWeekday(meeting.date)}, {formatDate(meeting.date)}
+        </dd>
+      </div>
+      <div className="flex items-center gap-1.5">
+        <dt className="sr-only">Time</dt>
+        <Clock aria-hidden className="size-4" />
+        <dd>{meeting.startTime} hrs</dd>
+      </div>
+      <div className="flex items-center gap-1.5">
+        <dt className="sr-only">Venue</dt>
+        <MapPin aria-hidden className="size-4" />
+        <dd>{meeting.venue}</dd>
+      </div>
+    </dl>
+  );
+}
+
+export function MeetingRow({ meeting, to }: { meeting: Meeting; to?: string }) {
+  return (
+    <Link
+      to={to ?? `/meetings/${meeting.id}`}
+      className="card flex items-center gap-4 p-4 transition hover:border-navy-700 hover:shadow-sm"
+    >
+      <div className="hidden w-16 shrink-0 flex-col items-center rounded-lg bg-navy-50 py-2 text-navy-900 sm:flex">
+        <span className="text-xs font-semibold uppercase">{formatShortDate(meeting.date).split(" ")[1]}</span>
+        <span className="text-2xl font-bold leading-none">{meeting.date.slice(8, 10)}</span>
+        <span className="text-xs text-muted">{meeting.date.slice(0, 4)}</span>
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge status={meeting.status} />
+          <span className="text-sm text-muted">{meeting.type}</span>
+          <span className="text-sm text-muted">· {meeting.reference}</span>
+        </div>
+        <p className="mt-1 font-semibold text-navy-900">{meeting.title}</p>
+        <MeetingMeta meeting={meeting} className="mt-1 text-sm" />
+      </div>
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-muted" />
+    </Link>
+  );
+}
+
+export function FreshnessBadge({ doc }: { doc: CouncilDocument }) {
+  const user = useUser();
+  const state = freshness(user.id, doc);
+  if (state === "new") return <Badge tone="blue">New</Badge>;
+  if (state === "updated") return <Badge tone="blue">Updated v{doc.version}</Badge>;
+  return null;
+}
+
+export function DocumentRow({
+  doc,
+  to,
+  agendaItem,
+  showMeta = true,
+}: {
+  doc: CouncilDocument;
+  to: string;
+  agendaItem?: AgendaItem;
+  showMeta?: boolean;
+}) {
+  const superseded = doc.status === "Superseded";
+  return (
+    <Link
+      to={to}
+      className={`flex items-center gap-3 rounded-lg border border-line bg-white p-3 transition hover:border-navy-700 ${superseded ? "opacity-75" : ""}`}
+    >
+      <span className={`flex size-11 shrink-0 items-center justify-center rounded-lg ${doc.fileKind === "pdf" ? "bg-danger-50 text-danger-700" : "bg-info-50 text-info-700"}`}>
+        <FileIcon kind={doc.fileKind} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-1.5">
+          <span className="font-semibold text-navy-900">{doc.title}</span>
+          <FreshnessBadge doc={doc} />
+          {doc.status !== "Published" && <StatusBadge status={doc.status} />}
+        </span>
+        {showMeta && (
+          <span className="mt-0.5 block text-sm text-muted">
+            {doc.category} · v{doc.version} · {FILE_KIND_LABEL[doc.fileKind]} · {formatBytes(doc.sizeBytes)} · {formatShortDate(doc.uploadedAt)}
+            {agendaItem && ` · Item ${agendaItem.number}`}
+          </span>
+        )}
+      </span>
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-muted" />
+    </Link>
+  );
+}
+
+export function ResolutionStatusBadges({ res }: { res: Resolution }) {
+  const overdue = isOverdue(res.targetDate, res.status);
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      <StatusBadge status={res.status} />
+      {overdue && <Badge tone="red">Overdue</Badge>}
+      {res.recordStatus === "Draft" && <Badge tone="amber">Draft record (not adopted)</Badge>}
+    </span>
+  );
+}
+
+export function ResolutionRow({ res, meeting }: { res: Resolution; meeting?: Meeting }) {
+  return (
+    <Link to={`/resolutions/${res.id}`} className="card block p-4 transition hover:border-navy-700 hover:shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-muted">Resolution {res.reference}</span>
+        <ResolutionStatusBadges res={res} />
+      </div>
+      <p className="mt-1 font-semibold text-navy-900">{res.subject}</p>
+      <p className="mt-1 text-sm text-muted">
+        {res.department}
+        {res.targetDate && ` · Target ${formatDate(res.targetDate)}`}
+        {meeting && ` · ${meeting.title}`}
+      </p>
+    </Link>
+  );
+}
