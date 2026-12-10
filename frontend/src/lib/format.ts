@@ -64,3 +64,21 @@ export function daysBetween(fromIso: string, toIso: string): number {
 export function isOverdue(targetDate: string | null, status: string, today = todayIso()): boolean {
   return Boolean(targetDate) && targetDate! < today && !["Completed", "Deferred"].includes(status);
 }
+
+/** "Good morning", "Good afternoon" or "Good evening", by the clock in Lusaka. */
+export function greeting(now: Date = new Date()): string {
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: TIME_ZONE }).format(now));
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+/** How far away a date is, in everyday words: "Today", "Tomorrow", "In 7 days". */
+export function whenFromToday(dateIso: string, today = todayIso()): string {
+  const days = daysBetween(today, dateIso);
+  if (days === 0) return "Today";
+  if (days === 1) return "Tomorrow";
+  if (days === -1) return "Yesterday";
+  if (days > 1) return `In ${days} days`;
+  return `${-days} days ago`;
+}

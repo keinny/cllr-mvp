@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from "vitest";
-import { formatDate, formatZmw, isOverdue } from "../lib/format";
+import { formatDate, formatZmw, greeting, isOverdue, whenFromToday } from "../lib/format";
 import { checkFile, sniffKind } from "../lib/files";
 import { MockApi } from "../services/mockApi";
 import { packOrder } from "../pages/MeetingPackPage";
@@ -155,5 +155,19 @@ describe("meeting pack order", () => {
     expect(ordered.some((d) => d.status === "Superseded")).toBe(false);
     const itemNumbers = ordered.filter((d) => d.agendaItemId).map((d) => agenda.find((a) => a.id === d.agendaItemId)!.number);
     expect(itemNumbers).toEqual([...itemNumbers].sort((x, y) => x - y));
+  });
+});
+
+describe("everyday wording", () => {
+  it("says how far away a meeting is", () => {
+    expect(whenFromToday("2026-12-17", "2026-12-10")).toBe("In 7 days");
+    expect(whenFromToday("2026-12-11", "2026-12-10")).toBe("Tomorrow");
+    expect(whenFromToday("2026-12-10", "2026-12-10")).toBe("Today");
+  });
+
+  it("greets by the time of day in Lusaka", () => {
+    expect(greeting(new Date("2026-12-10T06:30:00Z"))).toBe("Good morning"); // 08:30 in Lusaka
+    expect(greeting(new Date("2026-12-10T12:00:00Z"))).toBe("Good afternoon");
+    expect(greeting(new Date("2026-12-10T17:00:00Z"))).toBe("Good evening");
   });
 });
