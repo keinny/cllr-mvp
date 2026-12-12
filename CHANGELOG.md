@@ -6,3 +6,4 @@
 | 10 December 2026 | Simpler Home dashboard (next meeting, new papers, big shortcuts, search box, notices) and a bottom menu bar on phones | Claude for Ken | `git revert` this commit |
 | 10 December 2026 | GitHub Pages demo deploy (workflow, sub-path support) | Claude for Ken | Delete `.github/workflows/pages.yml`, or turn Pages off in Settings |
 | 12 December 2026 | Councillor profile (committees, motions proposed and seconded, resolutions of meetings attended); proposer and seconder on resolutions | Claude for Ken | `git revert` this commit |
+| 12 December 2026 | No side panel on phones and tablets; the bottom bar is the only menu there | Claude for Ken | `git revert` this commit |
