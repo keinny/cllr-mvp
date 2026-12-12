@@ -362,6 +362,7 @@ class Store:
                 item = self._find(self.agenda, data["agendaItemId"])
                 if item is None or item["meetingId"] != meeting["id"]:
                     raise Conflict("The agenda item does not belong to the selected meeting.")
+            self._check_movers(data.get("proposedBy"), data.get("secondedBy"))
             prefix = meeting["reference"].split("/", 1)[1]
             count = sum(1 for r in self.resolutions if r["meetingId"] == meeting["id"]) + 1
             recorded = data["recordStatus"] == "Recorded"
@@ -386,6 +387,8 @@ class Store:
             res = self._find(self.resolutions, res_id)
             if res is None:
                 raise NotFound
+            if "proposedBy" in changes or "secondedBy" in changes:
+                self._check_movers(changes.get("proposedBy", res["proposedBy"]), changes.get("secondedBy", res["secondedBy"]))
             note = changes.pop("progressNote", None)
             if "targetDate" in changes and changes["targetDate"] is not None:
                 changes["targetDate"] = str(changes["targetDate"])
@@ -396,6 +399,30 @@ class Store:
             if note:
                 res["progressNotes"].append({"date": str(datetime.now(LUSAKA).date()), "note": note, "author": author})
             return res
+
+    def _check_movers(self, proposed_by: str | None, seconded_by: str | None) -> None:
+        for councillor_id in (proposed_by, seconded_by):
+            if councillor_id and self._find(self.councillors, councillor_id) is None:
+                raise Conflict("Unknown councillor.")
+        if proposed_by and proposed_by == seconded_by:
+            raise Conflict("The proposer and the seconder must be different councillors.")
+
+    def councillor_profile(self, councillor_id: str, role: str) -> dict[str, Any]:
+        with self._lock:
+            councillor = self._find(self.councillors, councillor_id)
+            if councillor is None:
+                raise NotFound
+            visible = self.list_resolutions(role)
+            attended = {
+                meeting_id for meeting_id, records in self.attendance.items()
+                if any(r["councillorId"] == councillor_id and r["status"] == "Present" for r in records)
+            }
+            return copy.deepcopy({
+                "councillor": councillor,
+                "proposed": [r for r in visible if r["proposedBy"] == councillor_id],
+                "seconded": [r for r in visible if r["secondedBy"] == councillor_id],
+                "decisions": [r for r in visible if r["recordStatus"] == "Recorded" and r["meetingId"] in attended],
+            })
 
     # ------------------------------------------------------------ attendance and search
 

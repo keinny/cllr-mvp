@@ -14,25 +14,48 @@ CHAMBER = "Council Chamber, Civic Centre"
 COMMITTEE_ROOM = "Committee Room 2, Civic Centre"
 
 DEMO_USERS: list[dict[str, Any]] = [
-    {"id": "cllr-mulenga", "name": "Cllr. Grace Mulenga", "role": "councillor", "title": "Councillor, Ward 4 (Kabanana)"},
-    {"id": "sec-mwale", "name": "Mrs. Chileshe Mwale", "role": "secretary", "title": "Council Secretary"},
-    {"id": "mgmt-siame", "name": "Mr. Daniel Siame", "role": "management", "title": "Director of Finance"},
-    {"id": "admin-kalaba", "name": "Mr. Brian Kalaba", "role": "admin", "title": "ICT Officer (System Administrator)"},
+    {"id": "cllr-mulenga", "name": "Cllr. Grace Mulenga", "role": "councillor", "title": "Councillor, Ward 4 (Kabanana)",
+     "councillorId": "c04"},
+    {"id": "sec-mwale", "name": "Mrs. Chileshe Mwale", "role": "secretary", "title": "Council Secretary", "councillorId": None},
+    {"id": "mgmt-siame", "name": "Mr. Daniel Siame", "role": "management", "title": "Director of Finance", "councillorId": None},
+    {"id": "admin-kalaba", "name": "Mr. Brian Kalaba", "role": "admin", "title": "ICT Officer (System Administrator)", "councillorId": None},
 ]
 
+# Standing committees.
+FGP = "Finance and General Purposes Committee"
+PWD = "Plans, Works and Development Committee"
+SOC = "Public Health and Social Services Committee"
+
+
+def _seat(committee: str, role: str) -> dict[str, str]:
+    return {"name": committee, "role": role}
+
+
 COUNCILLORS: list[dict[str, Any]] = [
-    {"id": "c01", "name": "Cllr. Mwila Chanda (Mayor)", "ward": "Ward 1 (Central)"},
-    {"id": "c02", "name": "Cllr. Joseph Banda (Deputy Mayor)", "ward": "Ward 2 (Chimwemwe)"},
-    {"id": "c03", "name": "Cllr. Ruth Phiri", "ward": "Ward 3 (Kawama)"},
-    {"id": "c04", "name": "Cllr. Grace Mulenga", "ward": "Ward 4 (Kabanana)"},
-    {"id": "c05", "name": "Cllr. Emmanuel Tembo", "ward": "Ward 5 (Mutende)"},
-    {"id": "c06", "name": "Cllr. Natasha Zulu", "ward": "Ward 6 (Lubuto)"},
-    {"id": "c07", "name": "Cllr. Patrick Musonda", "ward": "Ward 7 (Mukuba)"},
-    {"id": "c08", "name": "Cllr. Agnes Lungu", "ward": "Ward 8 (Nkana)"},
-    {"id": "c09", "name": "Cllr. Collins Mwansa", "ward": "Ward 9 (Chiwala)"},
-    {"id": "c10", "name": "Cllr. Beatrice Kabwe", "ward": "Ward 10 (Kamitondo)"},
-    {"id": "c11", "name": "Cllr. Kelvin Sakala", "ward": "Ward 11 (Twatasha)"},
-    {"id": "c12", "name": "Cllr. Memory Nkonde", "ward": "Ward 12 (Riverside)"},
+    {"id": "c01", "name": "Cllr. Mwila Chanda (Mayor)", "ward": "Ward 1 (Central)",
+     "committees": []},
+    {"id": "c02", "name": "Cllr. Joseph Banda (Deputy Mayor)", "ward": "Ward 2 (Chimwemwe)",
+     "committees": [_seat(FGP, "Chairperson")]},
+    {"id": "c03", "name": "Cllr. Ruth Phiri", "ward": "Ward 3 (Kawama)",
+     "committees": [_seat(PWD, "Member"), _seat(SOC, "Member")]},
+    {"id": "c04", "name": "Cllr. Grace Mulenga", "ward": "Ward 4 (Kabanana)",
+     "committees": [_seat(SOC, "Chairperson"), _seat(FGP, "Member")]},
+    {"id": "c05", "name": "Cllr. Emmanuel Tembo", "ward": "Ward 5 (Mutende)",
+     "committees": [_seat(PWD, "Chairperson")]},
+    {"id": "c06", "name": "Cllr. Natasha Zulu", "ward": "Ward 6 (Lubuto)",
+     "committees": [_seat(FGP, "Vice Chairperson"), _seat(SOC, "Member")]},
+    {"id": "c07", "name": "Cllr. Patrick Musonda", "ward": "Ward 7 (Mukuba)",
+     "committees": [_seat(PWD, "Vice Chairperson")]},
+    {"id": "c08", "name": "Cllr. Agnes Lungu", "ward": "Ward 8 (Nkana)",
+     "committees": [_seat(SOC, "Vice Chairperson")]},
+    {"id": "c09", "name": "Cllr. Collins Mwansa", "ward": "Ward 9 (Chiwala)",
+     "committees": [_seat(PWD, "Member"), _seat(FGP, "Member")]},
+    {"id": "c10", "name": "Cllr. Beatrice Kabwe", "ward": "Ward 10 (Kamitondo)",
+     "committees": [_seat(FGP, "Member")]},
+    {"id": "c11", "name": "Cllr. Kelvin Sakala", "ward": "Ward 11 (Twatasha)",
+     "committees": [_seat(PWD, "Member")]},
+    {"id": "c12", "name": "Cllr. Memory Nkonde", "ward": "Ward 12 (Riverside)",
+     "committees": [_seat(SOC, "Member")]},
 ]
 
 
@@ -154,7 +177,8 @@ def _note(date, note, author="Office of the Town Clerk"):
     return {"date": date, "note": note, "author": author}
 
 
-def _res(id_, ref, meeting_id, agenda_item_id, subject, wording, department, adopted, target, status, record="Recorded", notes=None):
+def _res(id_, ref, meeting_id, agenda_item_id, subject, wording, department, adopted, target, status, record="Recorded", notes=None,
+         proposed=None, seconded=None):
     return {
         "id": id_,
         "reference": ref,
@@ -167,6 +191,8 @@ def _res(id_, ref, meeting_id, agenda_item_id, subject, wording, department, ado
         "targetDate": target,
         "status": status,
         "recordStatus": record,
+        "proposedBy": proposed,
+        "secondedBy": seconded,
         "progressNotes": notes or [],
     }
 
@@ -175,55 +201,55 @@ RESOLUTIONS: list[dict[str, Any]] = [
     _res("r-2026-12-fgp-01", "FGP/06/2026/01", "m-2026-12-fgp", "m-2026-12-fgp-a01",
          "Recommendation on the 2027 draft budget estimates",
          "That the Committee RECOMMENDS to Council the adoption of the 2027 draft budget estimates, subject to the revisions to the revenue estimates presented by the Director of Finance.",
-         "Finance", None, "2026-12-17", "Pending", record="Draft",
+         "Finance", None, "2026-12-17", "Pending", record="Draft", proposed="c06", seconded="c04",
          notes=[_note("2026-12-04", "Committee recommendation to be presented to Full Council on 17 December 2026.", "Finance")]),
     _res("r-2026-10-01", "FC/03/2026/01", "m-2026-10-fc", "m-2026-10-fc-a02",
          "Rehabilitation of Chisokone Market stalls",
          "That Council APPROVES the rehabilitation of 120 market stalls at Chisokone Market, to be financed from the Market Development Fund, and DIRECTS the Director of Housing and Social Services to report progress at the next meeting.",
-         "Housing and Social Services", "2026-10-29", "2027-03-31", "In progress",
+         "Housing and Social Services", "2026-10-29", "2027-03-31", "In progress", proposed="c04", seconded="c08",
          notes=[_note("2026-11-20", "Bills of quantities completed; procurement notice published.", "Housing and Social Services")]),
     _res("r-2026-10-02", "FC/03/2026/02", "m-2026-10-fc", "m-2026-10-fc-a03",
          "New refuse collection schedule",
          "That Council ADOPTS the revised refuse collection schedule with twice-weekly collection in high-density wards with effect from 01 December 2026.",
-         "Public Health", "2026-10-29", "2026-12-01", "Completed",
+         "Public Health", "2026-10-29", "2026-12-01", "Completed", proposed="c08", seconded="c04",
          notes=[_note("2026-12-01", "New schedule in effect; ward notices distributed.", "Public Health")]),
     _res("r-2026-10-03", "FC/03/2026/03", "m-2026-10-fc", "m-2026-10-fc-a04",
          "Filling of vacant engineering positions",
          "That consideration of the filling of vacant positions in Engineering Services be DEFERRED to the next meeting pending Treasury authority.",
-         "Human Resources and Administration", "2026-10-29", None, "Deferred"),
+         "Human Resources and Administration", "2026-10-29", None, "Deferred", proposed="c05", seconded="c07"),
     _res("r-2026-08-01", "SP/01/2026/01", "m-2026-08-sp", "m-2026-08-sp-a01",
          "2026 supplementary budget for emergency drainage works",
          "That Council APPROVES a supplementary budget for emergency drainage works in Wards 3 and 9, and DIRECTS the Director of Engineering Services to complete the works before the onset of the 2026/2027 rains.",
-         "Engineering Services", "2026-08-14", "2026-11-30", "In progress",
+         "Engineering Services", "2026-08-14", "2026-11-30", "In progress", proposed="c03", seconded="c09",
          notes=[_note("2026-09-15", "Contractor mobilised in Ward 3.", "Engineering Services"),
                 _note("2026-11-25", "Ward 3 works 90% complete; Ward 9 works 55% complete.", "Engineering Services")]),
     _res("r-2026-07-01", "FC/02/2026/01", "m-2026-07-fc", "m-2026-07-fc-a01",
          "Solar street lights on main township roads",
          "That Council APPROVES the installation of solar street lights along Independence Avenue and Freedom Way.",
-         "Engineering Services", "2026-07-30", "2026-10-31", "Completed",
+         "Engineering Services", "2026-07-30", "2026-10-31", "Completed", proposed="c07", seconded="c04",
          notes=[_note("2026-10-28", "Installation completed and handed over.", "Engineering Services")]),
     _res("r-2026-07-02", "FC/02/2026/02", "m-2026-07-fc", "m-2026-07-fc-a02",
          "Property rates collection drive",
          "That Council DIRECTS the Director of Finance to carry out a property rates collection drive and report quarterly on collections.",
-         "Finance", "2026-07-30", "2026-09-30", "Not implemented",
+         "Finance", "2026-07-30", "2026-09-30", "Not implemented", proposed="c10", seconded="c02",
          notes=[_note("2026-10-05", "Drive postponed owing to delays in updating the valuation roll.", "Finance")]),
     _res("r-2026-04-01", "FC/01/2026/01", "m-2026-04-fc", "m-2026-04-fc-a01",
          "2026 township roads rehabilitation programme",
          "That Council APPROVES the 2026 township roads rehabilitation programme covering 14.5 km of township roads.",
-         "Engineering Services", "2026-04-29", "2026-11-30", "In progress",
+         "Engineering Services", "2026-04-29", "2026-11-30", "In progress", proposed="c05", seconded="c03",
          notes=[_note("2026-09-30", "8.2 km completed.", "Engineering Services")]),
     _res("r-2026-04-02", "FC/01/2026/02", "m-2026-04-fc", "m-2026-04-fc-a02",
          "Review of public health by-laws on food premises",
          "That Council DIRECTS the Director of Legal Services to prepare revised draft by-laws on food premises for consideration by Council.",
-         "Legal Services", "2026-04-29", "2026-09-30", "Pending"),
+         "Legal Services", "2026-04-29", "2026-09-30", "Pending", proposed="c04", seconded="c06"),
     _res("r-2025-12-01", "FC/04/2025/01", "m-2025-12-fc", "m-2025-12-fc-a01",
          "Approval of the 2026 annual budget",
          "That Council APPROVES the 2026 annual budget as presented by the Director of Finance.",
-         "Finance", "2025-12-18", "2026-01-01", "Completed"),
+         "Finance", "2025-12-18", "2026-01-01", "Completed", proposed="c02", seconded="c10"),
     _res("r-2025-10-01", "FC/03/2025/01", "m-2025-10-fc", "m-2025-10-fc-a01",
          "Upgrade of the main bus station",
          "That Council APPROVES the phased upgrade of the main bus station, beginning with the passenger shelter and ablution block.",
-         "Engineering Services", "2025-10-30", "2026-06-30", "Completed",
+         "Engineering Services", "2025-10-30", "2026-06-30", "Completed", proposed="c04", seconded="c05",
          notes=[_note("2026-06-20", "Phase 1 completed.", "Engineering Services")]),
 ]
 

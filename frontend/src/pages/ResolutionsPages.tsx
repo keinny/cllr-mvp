@@ -4,7 +4,7 @@ import { Gavel, RotateCcw } from "lucide-react";
 import { useApp } from "../app/AppContext";
 import { Button, EmptyState, ErrorBlock, Field, LoadingBlock, Notice, PageHeader, StatusBadge } from "../components/ui";
 import { useToast } from "../components/Toast";
-import { ResolutionStatusBadges } from "../features/shared";
+import { CouncillorSelect, ResolutionStatusBadges } from "../features/shared";
 import { formatDate, isOverdue } from "../lib/format";
 import { errorText, useAsync, useDebouncedInput } from "../lib/useAsync";
 import { DEPARTMENTS, RESOLUTION_STATUSES, type Department, type ResolutionStatus } from "../types";
@@ -159,8 +159,8 @@ export function ResolutionDetailPage() {
   const toast = useToast();
   const state = useAsync(async () => {
     const res = await api.getResolution(resolutionId);
-    const detail = await api.getMeeting(res.meetingId).catch(() => null);
-    return { res, detail };
+    const [detail, councillors] = await Promise.all([api.getMeeting(res.meetingId).catch(() => null), api.councillors()]);
+    return { res, detail, councillors };
   }, [api, resolutionId]);
   const [status, setStatus] = useState<ResolutionStatus | "">("");
   const [note, setNote] = useState("");
@@ -168,7 +168,7 @@ export function ResolutionDetailPage() {
 
   if (state.loading) return <LoadingBlock rows={4} />;
   if (state.error || !state.data) return <ErrorBlock message={state.error ?? ""} onRetry={state.reload} />;
-  const { res, detail } = state.data;
+  const { res, detail, councillors } = state.data;
   const item = detail?.agenda.find((a) => a.id === res.agendaItemId);
 
   const save = async () => {
@@ -182,6 +182,19 @@ export function ResolutionDetailPage() {
       setNote("");
       setStatus("");
       toast("Progress updated.");
+    } catch (e) {
+      toast(errorText(e), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const setMover = async (patch: { proposedBy: string | null } | { secondedBy: string | null }) => {
+    setBusy(true);
+    try {
+      const updated = await api.updateResolution(res.id, patch);
+      state.setData((d) => (d ? { ...d, res: updated } : d));
+      toast("Saved.");
     } catch (e) {
       toast(errorText(e), "error");
     } finally {
@@ -293,6 +306,25 @@ export function ResolutionDetailPage() {
               <dt className="text-sm text-muted">Responsible department</dt>
               <dd>{res.department}</dd>
             </div>
+            {(
+              [
+                ["Proposed by", res.proposedBy],
+                ["Seconded by", res.secondedBy],
+              ] as const
+            ).map(([label, id]) => (
+              <div key={label}>
+                <dt className="text-sm text-muted">{label}</dt>
+                <dd>
+                  {id ? (
+                    <Link to={`/councillors/${id}`} className="font-semibold text-navy-900 underline">
+                      {councillors.find((c) => c.id === id)?.name ?? "Councillor"}
+                    </Link>
+                  ) : (
+                    "Not recorded"
+                  )}
+                </dd>
+              </div>
+            ))}
             <div>
               <dt className="text-sm text-muted">Date adopted</dt>
               <dd>{res.dateAdopted ? formatDate(res.dateAdopted) : "Not yet adopted"}</dd>
@@ -308,6 +340,17 @@ export function ResolutionDetailPage() {
               </dd>
             </div>
           </dl>
+          {can("secretary", "admin") && (
+            <fieldset disabled={busy} className="mt-5 space-y-3 border-t border-line pt-4">
+              <legend className="sr-only">Who moved the motion</legend>
+              <Field label="Change proposer" htmlFor="res-proposed">
+                <CouncillorSelect id="res-proposed" value={res.proposedBy} exclude={res.secondedBy} councillors={councillors} onChange={(v) => setMover({ proposedBy: v })} />
+              </Field>
+              <Field label="Change seconder" htmlFor="res-seconded">
+                <CouncillorSelect id="res-seconded" value={res.secondedBy} exclude={res.proposedBy} councillors={councillors} onChange={(v) => setMover({ secondedBy: v })} />
+              </Field>
+            </fieldset>
+          )}
         </aside>
       </div>
     </>

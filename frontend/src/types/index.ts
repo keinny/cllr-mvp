@@ -81,6 +81,7 @@ export interface DemoUser {
   name: string;
   role: Role;
   title: string;
+  councillorId: string | null; // set when the user is a councillor
 }
 
 export interface Meeting {
@@ -150,13 +151,29 @@ export interface Resolution {
   targetDate: string | null;
   status: ResolutionStatus;
   recordStatus: RecordStatus;
+  proposedBy: string | null; // councillor ids
+  secondedBy: string | null;
   progressNotes: ProgressNote[];
+}
+
+export interface CommitteeSeat {
+  name: string;
+  role: string;
 }
 
 export interface Councillor {
   id: string;
   name: string;
   ward: string;
+  committees: CommitteeSeat[];
+}
+
+export interface CouncillorProfile {
+  councillor: Councillor;
+  proposed: Resolution[];
+  seconded: Resolution[];
+  /** Recorded decisions of meetings where the councillor was marked present. */
+  decisions: Resolution[];
 }
 
 export interface AttendanceRecord {
@@ -246,12 +263,16 @@ export interface ResolutionInput {
   department: Department;
   targetDate: string | null;
   recordStatus: RecordStatus;
+  proposedBy: string | null;
+  secondedBy: string | null;
 }
 
 export interface ResolutionPatch {
   status?: ResolutionStatus;
   recordStatus?: RecordStatus;
   targetDate?: string | null;
+  proposedBy?: string | null;
+  secondedBy?: string | null;
   progressNote?: string;
 }
 

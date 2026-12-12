@@ -5,3 +5,4 @@
 | 10 December 2026 | Initial MVP: React frontend (meetings, meeting pack reader, resolutions, budgets, search, Secretary Desk, demo mode) and FastAPI backend (in-memory store, server-side roles, validated uploads, versioning), tests and docs | Kenneth Nondo | Delete the `councilconnect` folder; nothing is deployed |
 | 10 December 2026 | Simpler Home dashboard (next meeting, new papers, big shortcuts, search box, notices) and a bottom menu bar on phones | Kenneth Nondo | `git revert` this commit |
 | 10 December 2026 | GitHub Pages demo deploy (workflow, sub-path support) | Kenneth Nondo | Delete `.github/workflows/pages.yml`, or turn Pages off in Settings |
+| 12 December 2026 | Councillor profile (committees, motions proposed and seconded, resolutions of meetings attended); proposer and seconder on resolutions | Kenneth Nondo | `git revert` this commit |

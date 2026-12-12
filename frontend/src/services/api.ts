@@ -11,6 +11,7 @@ import type {
   Announcement,
   AttendanceRecord,
   Councillor,
+  CouncillorProfile,
   CouncilDocument,
   DemoUser,
   DocumentFilters,
@@ -64,6 +65,7 @@ export interface CouncilApi {
 
   search(q: string): Promise<SearchHit[]>;
   councillors(): Promise<Councillor[]>;
+  councillorProfile(id: string): Promise<CouncillorProfile>;
   announcements(): Promise<Announcement[]>;
   adminOverview(): Promise<AdminOverview>;
 }

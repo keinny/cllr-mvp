@@ -49,6 +49,21 @@ function fresh(): StoredState {
   return { ...structuredClone(seed), uploadedIds: [] };
 }
 
+/** Demo data saved by an earlier release lacks committees and movers: fill them in, keep the visitor's own changes. */
+function upgrade(saved: StoredState): StoredState {
+  const original = new Map(seed.resolutions.map((r) => [r.id, r]));
+  return {
+    ...saved,
+    demoUsers: structuredClone(seed.demoUsers),
+    councillors: structuredClone(seed.councillors),
+    resolutions: saved.resolutions.map((r) => ({
+      ...r,
+      proposedBy: r.proposedBy === undefined ? (original.get(r.id)?.proposedBy ?? null) : r.proposedBy,
+      secondedBy: r.secondedBy === undefined ? (original.get(r.id)?.secondedBy ?? null) : r.secondedBy,
+    })),
+  };
+}
+
 function newId(prefix: string): string {
   return `${prefix}-${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}`;
 }
@@ -77,7 +92,7 @@ export class MockApi implements CouncilApi {
   private load(): StoredState {
     try {
       const raw = this.storage.getItem(STORE_KEY);
-      if (raw) return JSON.parse(raw) as StoredState;
+      if (raw) return upgrade(JSON.parse(raw) as StoredState);
     } catch {
       /* corrupted: start again from the seed */
     }
@@ -482,6 +497,7 @@ export class MockApi implements CouncilApi {
     if (input.agendaItemId && (!item || item.meetingId !== meeting.id)) {
       throw conflict("The agenda item does not belong to the selected meeting.");
     }
+    this.checkMovers(input.proposedBy, input.secondedBy);
     const count = this.state.resolutions.filter((r) => r.meetingId === meeting.id).length + 1;
     const res: Resolution = {
       id: newId("r"),
@@ -503,6 +519,10 @@ export class MockApi implements CouncilApi {
     const res = this.state.resolutions.find((r) => r.id === id);
     if (!res) throw notFound();
     const { progressNote, ...changes } = patch;
+    if (changes.proposedBy !== undefined || changes.secondedBy !== undefined) {
+      const next = { ...res, ...changes };
+      this.checkMovers(next.proposedBy, next.secondedBy);
+    }
     if (changes.recordStatus === "Recorded" && !res.dateAdopted) {
       res.dateAdopted = this.state.meetings.find((m) => m.id === res.meetingId)?.date ?? todayIso();
     }
@@ -510,6 +530,28 @@ export class MockApi implements CouncilApi {
     if (progressNote) res.progressNotes.push({ date: todayIso(), note: progressNote, author: user.name });
     this.save();
     return structuredClone(res);
+  }
+
+  private checkMovers(proposedBy: string | null, secondedBy: string | null) {
+    for (const id of [proposedBy, secondedBy]) {
+      if (id && !this.state.councillors.some((c) => c.id === id)) throw conflict("Unknown councillor.");
+    }
+    if (proposedBy && proposedBy === secondedBy) throw conflict("The proposer and the seconder must be different councillors.");
+  }
+
+  async councillorProfile(id: string) {
+    await delay();
+    const { role } = this.requireUser();
+    const councillor = this.state.councillors.find((c) => c.id === id);
+    if (!councillor) throw notFound();
+    const visible = this.resolutions(role);
+    const present = (meetingId: string) => this.attendanceFor(meetingId).some((r) => r.councillorId === id && r.status === "Present");
+    return structuredClone({
+      councillor,
+      proposed: visible.filter((r) => r.proposedBy === id),
+      seconded: visible.filter((r) => r.secondedBy === id),
+      decisions: visible.filter((r) => r.recordStatus === "Recorded" && present(r.meetingId)),
+    });
   }
 
   // ------------------------------------------------------------ search and reference

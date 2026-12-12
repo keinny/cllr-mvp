@@ -6,6 +6,7 @@ import type {
   Announcement,
   AttendanceRecord,
   Councillor,
+  CouncillorProfile,
   CouncilDocument,
   DemoUser,
   DocumentFilters,
@@ -192,6 +193,9 @@ export class HttpApi implements CouncilApi {
   }
   councillors() {
     return this.request<Councillor[]>("/councillors");
+  }
+  councillorProfile(id: string) {
+    return this.request<CouncillorProfile>(`/councillors/${encodeURIComponent(id)}/profile`);
   }
   announcements() {
     return this.request<Announcement[]>("/announcements");

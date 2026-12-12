@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import {
   CalendarDays,
   FolderKanban,
@@ -34,6 +34,7 @@ const NAV: NavItem[] = [
   { to: "/resolutions", label: "Resolutions", short: "Resolutions", icon: Gavel },
   { to: "/budgets", label: "Budgets", short: "Budgets", icon: Wallet },
   { to: "/desk", label: "Secretary Desk", short: "Desk", icon: FolderKanban, roles: ["secretary", "admin"] },
+  { to: "/profile", label: "My profile", short: "Profile", icon: UserRound, roles: ["councillor"] },
 ];
 
 export function AppShell() {
@@ -188,6 +189,11 @@ export function AppShell() {
                   <p className="font-semibold">{user.name}</p>
                   <p className="text-sm text-muted">{user.title}</p>
                 </div>
+                {user.councillorId && (
+                  <Link role="menuitem" to="/profile" onClick={() => setMenuOpen(false)} className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 hover:bg-navy-50">
+                    <UserRound aria-hidden className="size-5" /> My profile
+                  </Link>
+                )}
                 <button role="menuitem" type="button" onClick={onSignOut} className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 text-left hover:bg-navy-50">
                   <LogOut aria-hidden className="size-5" /> Sign out or switch role
                 </button>
