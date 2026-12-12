@@ -13,6 +13,7 @@ from app.schemas.models import (
     AdminOverview,
     Announcement,
     Councillor,
+    CouncillorProfile,
     Resolution,
     ResolutionCreate,
     ResolutionStatus,
@@ -69,6 +70,12 @@ def archive_search(
 @router.get("/councillors", response_model=list[Councillor], tags=["reference"])
 def councillors(_: User = Depends(any_signed_in), store: Store = Depends(get_store)) -> list[dict[str, Any]]:
     return store.councillors
+
+
+@router.get("/councillors/{councillor_id}/profile", response_model=CouncillorProfile, tags=["reference"])
+def councillor_profile(councillor_id: str, user: User = Depends(any_signed_in), store: Store = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        return store.councillor_profile(councillor_id, user["role"])
 
 
 @router.get("/announcements", response_model=list[Announcement], tags=["reference"])

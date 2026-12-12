@@ -80,6 +80,7 @@ class DemoUser(CamelModel):
     name: str
     role: Role
     title: str
+    councillor_id: str | None = None  # set when the user is a councillor
 
 
 class DemoLoginIn(CamelModel):
@@ -213,6 +214,8 @@ class Resolution(CamelModel):
     target_date: Date | None
     status: ResolutionStatus
     record_status: RecordStatus
+    proposed_by: str | None = None  # councillor ids
+    seconded_by: str | None = None
     progress_notes: list[ProgressNote] = []
 
 
@@ -224,22 +227,40 @@ class ResolutionCreate(CamelModel):
     department: Department
     target_date: Date | None = None
     record_status: RecordStatus = "Draft"
+    proposed_by: str | None = Field(default=None, max_length=40)
+    seconded_by: str | None = Field(default=None, max_length=40)
 
 
 class ResolutionUpdate(CamelModel):
     status: ResolutionStatus | None = None
     record_status: RecordStatus | None = None
     target_date: Date | None = None
+    proposed_by: str | None = Field(default=None, max_length=40)
+    seconded_by: str | None = Field(default=None, max_length=40)
     progress_note: str | None = Field(default=None, min_length=1, max_length=1000)
 
 
 # ---------------------------------------------------------------- other
 
 
+class CommitteeSeat(CamelModel):
+    name: str
+    role: str
+
+
 class Councillor(CamelModel):
     id: str
     name: str
     ward: str
+    committees: list[CommitteeSeat] = []
+
+
+class CouncillorProfile(CamelModel):
+    councillor: Councillor
+    proposed: list[Resolution]
+    seconded: list[Resolution]
+    # Recorded decisions of meetings where the councillor was marked present.
+    decisions: list[Resolution]
 
 
 class AttendanceRecord(CamelModel):

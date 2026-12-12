@@ -63,6 +63,7 @@ Versioned under `/api/v1` (plus `/health`). Swagger UI at `/docs` in development
 | GET, POST | `/resolutions` · GET, PATCH `/resolutions/{id}` | all / editors |
 | GET | `/archive?q=` (metadata search) | all |
 | GET | `/councillors`, `/announcements` | all |
+| GET | `/councillors/{id}/profile` (committees, motions, decisions at meetings attended) | all |
 | GET | `/admin/overview` | admin |
 
 "Editors" = Council Secretary and System Administrator.

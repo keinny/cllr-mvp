@@ -5,87 +5,174 @@
       "id": "cllr-mulenga",
       "name": "Cllr. Grace Mulenga",
       "role": "councillor",
-      "title": "Councillor, Ward 4 (Kabanana)"
+      "title": "Councillor, Ward 4 (Kabanana)",
+      "councillorId": "c04"
     },
     {
       "id": "sec-mwale",
       "name": "Mrs. Chileshe Mwale",
       "role": "secretary",
-      "title": "Council Secretary"
+      "title": "Council Secretary",
+      "councillorId": null
     },
     {
       "id": "mgmt-siame",
       "name": "Mr. Daniel Siame",
       "role": "management",
-      "title": "Director of Finance"
+      "title": "Director of Finance",
+      "councillorId": null
     },
     {
       "id": "admin-kalaba",
       "name": "Mr. Brian Kalaba",
       "role": "admin",
-      "title": "ICT Officer (System Administrator)"
+      "title": "ICT Officer (System Administrator)",
+      "councillorId": null
     }
   ],
   "councillors": [
     {
       "id": "c01",
       "name": "Cllr. Mwila Chanda (Mayor)",
-      "ward": "Ward 1 (Central)"
+      "ward": "Ward 1 (Central)",
+      "committees": []
     },
     {
       "id": "c02",
       "name": "Cllr. Joseph Banda (Deputy Mayor)",
-      "ward": "Ward 2 (Chimwemwe)"
+      "ward": "Ward 2 (Chimwemwe)",
+      "committees": [
+        {
+          "name": "Finance and General Purposes Committee",
+          "role": "Chairperson"
+        }
+      ]
     },
     {
       "id": "c03",
       "name": "Cllr. Ruth Phiri",
-      "ward": "Ward 3 (Kawama)"
+      "ward": "Ward 3 (Kawama)",
+      "committees": [
+        {
+          "name": "Plans, Works and Development Committee",
+          "role": "Member"
+        },
+        {
+          "name": "Public Health and Social Services Committee",
+          "role": "Member"
+        }
+      ]
     },
     {
       "id": "c04",
       "name": "Cllr. Grace Mulenga",
-      "ward": "Ward 4 (Kabanana)"
+      "ward": "Ward 4 (Kabanana)",
+      "committees": [
+        {
+          "name": "Public Health and Social Services Committee",
+          "role": "Chairperson"
+        },
+        {
+          "name": "Finance and General Purposes Committee",
+          "role": "Member"
+        }
+      ]
     },
     {
       "id": "c05",
       "name": "Cllr. Emmanuel Tembo",
-      "ward": "Ward 5 (Mutende)"
+      "ward": "Ward 5 (Mutende)",
+      "committees": [
+        {
+          "name": "Plans, Works and Development Committee",
+          "role": "Chairperson"
+        }
+      ]
     },
     {
       "id": "c06",
       "name": "Cllr. Natasha Zulu",
-      "ward": "Ward 6 (Lubuto)"
+      "ward": "Ward 6 (Lubuto)",
+      "committees": [
+        {
+          "name": "Finance and General Purposes Committee",
+          "role": "Vice Chairperson"
+        },
+        {
+          "name": "Public Health and Social Services Committee",
+          "role": "Member"
+        }
+      ]
     },
     {
       "id": "c07",
       "name": "Cllr. Patrick Musonda",
-      "ward": "Ward 7 (Mukuba)"
+      "ward": "Ward 7 (Mukuba)",
+      "committees": [
+        {
+          "name": "Plans, Works and Development Committee",
+          "role": "Vice Chairperson"
+        }
+      ]
     },
     {
       "id": "c08",
       "name": "Cllr. Agnes Lungu",
-      "ward": "Ward 8 (Nkana)"
+      "ward": "Ward 8 (Nkana)",
+      "committees": [
+        {
+          "name": "Public Health and Social Services Committee",
+          "role": "Vice Chairperson"
+        }
+      ]
     },
     {
       "id": "c09",
       "name": "Cllr. Collins Mwansa",
-      "ward": "Ward 9 (Chiwala)"
+      "ward": "Ward 9 (Chiwala)",
+      "committees": [
+        {
+          "name": "Plans, Works and Development Committee",
+          "role": "Member"
+        },
+        {
+          "name": "Finance and General Purposes Committee",
+          "role": "Member"
+        }
+      ]
     },
     {
       "id": "c10",
       "name": "Cllr. Beatrice Kabwe",
-      "ward": "Ward 10 (Kamitondo)"
+      "ward": "Ward 10 (Kamitondo)",
+      "committees": [
+        {
+          "name": "Finance and General Purposes Committee",
+          "role": "Member"
+        }
+      ]
     },
     {
       "id": "c11",
       "name": "Cllr. Kelvin Sakala",
-      "ward": "Ward 11 (Twatasha)"
+      "ward": "Ward 11 (Twatasha)",
+      "committees": [
+        {
+          "name": "Plans, Works and Development Committee",
+          "role": "Member"
+        }
+      ]
     },
     {
       "id": "c12",
       "name": "Cllr. Memory Nkonde",
-      "ward": "Ward 12 (Riverside)"
+      "ward": "Ward 12 (Riverside)",
+      "committees": [
+        {
+          "name": "Public Health and Social Services Committee",
+          "role": "Member"
+        }
+      ]
     }
   ],
   "meetings": [
@@ -1218,6 +1305,8 @@
       "targetDate": "2026-12-17",
       "status": "Pending",
       "recordStatus": "Draft",
+      "proposedBy": "c06",
+      "secondedBy": "c04",
       "progressNotes": [
         {
           "date": "2026-12-04",
@@ -1238,6 +1327,8 @@
       "targetDate": "2027-03-31",
       "status": "In progress",
       "recordStatus": "Recorded",
+      "proposedBy": "c04",
+      "secondedBy": "c08",
       "progressNotes": [
         {
           "date": "2026-11-20",
@@ -1258,6 +1349,8 @@
       "targetDate": "2026-12-01",
       "status": "Completed",
       "recordStatus": "Recorded",
+      "proposedBy": "c08",
+      "secondedBy": "c04",
       "progressNotes": [
         {
           "date": "2026-12-01",
@@ -1278,6 +1371,8 @@
       "targetDate": null,
       "status": "Deferred",
       "recordStatus": "Recorded",
+      "proposedBy": "c05",
+      "secondedBy": "c07",
       "progressNotes": []
     },
     {
@@ -1292,6 +1387,8 @@
       "targetDate": "2026-11-30",
       "status": "In progress",
       "recordStatus": "Recorded",
+      "proposedBy": "c03",
+      "secondedBy": "c09",
       "progressNotes": [
         {
           "date": "2026-09-15",
@@ -1317,6 +1414,8 @@
       "targetDate": "2026-10-31",
       "status": "Completed",
       "recordStatus": "Recorded",
+      "proposedBy": "c07",
+      "secondedBy": "c04",
       "progressNotes": [
         {
           "date": "2026-10-28",
@@ -1337,6 +1436,8 @@
       "targetDate": "2026-09-30",
       "status": "Not implemented",
       "recordStatus": "Recorded",
+      "proposedBy": "c10",
+      "secondedBy": "c02",
       "progressNotes": [
         {
           "date": "2026-10-05",
@@ -1357,6 +1458,8 @@
       "targetDate": "2026-11-30",
       "status": "In progress",
       "recordStatus": "Recorded",
+      "proposedBy": "c05",
+      "secondedBy": "c03",
       "progressNotes": [
         {
           "date": "2026-09-30",
@@ -1377,6 +1480,8 @@
       "targetDate": "2026-09-30",
       "status": "Pending",
       "recordStatus": "Recorded",
+      "proposedBy": "c04",
+      "secondedBy": "c06",
       "progressNotes": []
     },
     {
@@ -1391,6 +1496,8 @@
       "targetDate": "2026-01-01",
       "status": "Completed",
       "recordStatus": "Recorded",
+      "proposedBy": "c02",
+      "secondedBy": "c10",
       "progressNotes": []
     },
     {
@@ -1405,6 +1512,8 @@
       "targetDate": "2026-06-30",
       "status": "Completed",
       "recordStatus": "Recorded",
+      "proposedBy": "c04",
+      "secondedBy": "c05",
       "progressNotes": [
         {
           "date": "2026-06-20",

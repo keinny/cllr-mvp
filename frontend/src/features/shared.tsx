@@ -6,7 +6,7 @@ import { useUser } from "../app/AppContext";
 import { Badge, FILE_KIND_LABEL, FileIcon, StatusBadge } from "../components/ui";
 import { formatBytes, formatDate, formatShortDate, formatWeekday, isOverdue } from "../lib/format";
 import { freshness } from "../lib/personal";
-import type { AgendaItem, CouncilDocument, Meeting, Resolution } from "../types";
+import type { AgendaItem, CouncilDocument, Councillor, Meeting, Resolution } from "../types";
 
 export function MeetingMeta({ meeting, className = "" }: { meeting: Meeting; className?: string }) {
   return (
@@ -128,5 +128,33 @@ export function ResolutionRow({ res, meeting }: { res: Resolution; meeting?: Mee
         {meeting && ` · ${meeting.title}`}
       </p>
     </Link>
+  );
+}
+
+/** Drop-down of councillors, used to record who proposed or seconded a motion. */
+export function CouncillorSelect({
+  id,
+  value,
+  councillors,
+  exclude,
+  onChange,
+}: {
+  id: string;
+  value: string | null;
+  councillors: Councillor[];
+  exclude?: string | null;
+  onChange: (id: string | null) => void;
+}) {
+  return (
+    <select id={id} className="field" value={value ?? ""} onChange={(e) => onChange(e.target.value || null)}>
+      <option value="">Not recorded</option>
+      {councillors
+        .filter((c) => c.id !== exclude)
+        .map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+    </select>
   );
 }

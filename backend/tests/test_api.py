@@ -337,6 +337,42 @@ def test_resolution_create_draft_then_record(login) -> None:
     assert res["id"] in next(a for a in agenda if a["id"] == f"{FC}-a05")["relatedResolutionIds"]
 
 
+def test_councillor_profile(login) -> None:
+    client = login("cllr-mulenga")
+    me = client.get("/api/v1/auth/me").json()
+    profile = client.get(f"/api/v1/councillors/{me['councillorId']}/profile").json()
+    assert {c["name"] for c in profile["councillor"]["committees"]} == {
+        "Finance and General Purposes Committee", "Public Health and Social Services Committee"}
+    assert profile["proposed"] and all(r["proposedBy"] == "c04" for r in profile["proposed"])
+    assert profile["seconded"] and all(r["secondedBy"] == "c04" for r in profile["seconded"])
+    assert profile["decisions"] and all(r["recordStatus"] == "Recorded" for r in profile["decisions"])
+    # Cllr. Nkonde (c12) was absent in October 2026, so that meeting's decisions are not listed.
+    absent = client.get("/api/v1/councillors/c12/profile").json()
+    assert absent["decisions"] and all(r["meetingId"] != "m-2026-10-fc" for r in absent["decisions"])
+    assert client.get("/api/v1/councillors/nobody/profile").status_code == 404
+
+
+def test_councillor_profile_needs_sign_in(client: TestClient) -> None:
+    assert client.get("/api/v1/councillors/c04/profile").status_code == 401
+
+
+def test_profile_hides_motions_of_draft_meetings(login) -> None:
+    body = {"meetingId": "m-2026-12-mgmt", "subject": "Hidden", "wording": "That X", "department": "Finance", "proposedBy": "c04"}
+    assert login("sec-mwale").post("/api/v1/resolutions", json=body).status_code == 201
+    proposed = login("cllr-mulenga").get("/api/v1/councillors/c04/profile").json()["proposed"]
+    assert all(r["subject"] != "Hidden" for r in proposed)
+
+
+def test_movers_are_validated(login) -> None:
+    client = login("sec-mwale")
+    body = {"meetingId": FC, "subject": "X", "wording": "That X", "department": "Finance"}
+    assert client.post("/api/v1/resolutions", json={**body, "proposedBy": "c04", "secondedBy": "c04"}).status_code == 409
+    assert client.post("/api/v1/resolutions", json={**body, "proposedBy": "nobody"}).status_code == 409
+    res = client.post("/api/v1/resolutions", json={**body, "proposedBy": "c04", "secondedBy": "c05"}).json()
+    assert client.patch(f"/api/v1/resolutions/{res['id']}", json={"secondedBy": "c04"}).status_code == 409
+    assert client.patch(f"/api/v1/resolutions/{res['id']}", json={"secondedBy": "c06"}).json()["secondedBy"] == "c06"
+
+
 def test_archive_search_covers_metadata(login) -> None:
     client = login(COUNCILLOR)
     kinds = {h["kind"] for h in client.get("/api/v1/archive", params={"q": "budget"}).json()}

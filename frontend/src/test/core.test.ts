@@ -171,3 +171,28 @@ describe("everyday wording", () => {
     expect(greeting(new Date("2026-12-10T17:00:00Z"))).toBe("Good evening");
   });
 });
+
+describe("demo data saved by an earlier release", () => {
+  it("gains committees and movers without losing the visitor's changes", async () => {
+    localStorage.clear();
+    const first = new MockApi(localStorage);
+    await first.login("sec-mwale");
+    await first.updateResolution("r-2026-10-01", { progressNote: "My own note" });
+    const key = "councilconnect.demo.store.v1";
+    const old = JSON.parse(localStorage.getItem(key)!);
+    old.councillors.forEach((c: Record<string, unknown>) => delete c.committees);
+    old.demoUsers.forEach((u: Record<string, unknown>) => delete u.councillorId);
+    old.resolutions.forEach((r: Record<string, unknown>) => {
+      delete r.proposedBy;
+      delete r.secondedBy;
+    });
+    localStorage.setItem(key, JSON.stringify(old));
+
+    const api = new MockApi(localStorage);
+    const me = await api.login("cllr-mulenga");
+    const profile = await api.councillorProfile(me.councillorId!);
+    expect(profile.councillor.committees).toHaveLength(2);
+    const market = profile.proposed.find((r) => r.id === "r-2026-10-01");
+    expect(market?.progressNotes.at(-1)?.note).toBe("My own note");
+  });
+});

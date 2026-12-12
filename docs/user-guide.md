@@ -36,6 +36,16 @@ This guide is for councillors and for the Council Secretary's office. You do not
 - **Find a paper** lets you type a word and tap **Search**.
 - On a phone, the bar at the bottom of the screen takes you to Home, Meetings, Resolutions and Budgets from any page.
 
+### My profile
+
+Tap **Profile** at the bottom of the screen (or your name at the top right, then **My profile**). It shows:
+
+- **My committees**, and whether you are Chairperson, Vice Chairperson or Member
+- **Motions I proposed** and **Motions I seconded**
+- **Council resolutions** made in meetings you attended
+
+Tap any motion or resolution to read it. On a resolution, tap the proposer's or seconder's name to see that councillor's profile.
+
 ### Finding older minutes and decisions
 
 - **Meetings & Archive** lists all meetings. Use the filters for meeting type, year or status. Open a meeting, then the **Minutes** tab.
@@ -105,6 +115,7 @@ You can publish or unpublish a paper later from the **Papers & minutes** tab, an
 ### Resolutions and attendance
 
 - In the **Resolutions** tab, tap **Add resolution**. Save it as a **Draft** until the minutes are confirmed, then open it and tap **Mark as recorded decision**. Departments' progress can be added as notes with a new status.
+- When you add a resolution, choose who **proposed** and who **seconded** it. It then shows on those councillors' profiles. You can correct the names later on the resolution's page.
 - In the **Attendance** tab, choose *Present*, *Absent*, *Apology received* or *Not yet recorded* for each councillor and tap **Save attendance**. CouncilConnect does not calculate a quorum; that depends on the Standing Orders.
 
 ### Publishing the meeting

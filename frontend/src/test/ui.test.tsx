@@ -35,6 +35,24 @@ describe("app", () => {
     expect(screen.queryByRole("link", { name: /Secretary Desk|^Desk$/ })).not.toBeInTheDocument();
   });
 
+  it("shows a councillor their committees and motions", async () => {
+    const api = new MockApi(localStorage);
+    await api.login("cllr-mulenga");
+    render(
+      <MemoryRouter initialEntries={["/profile"]}>
+        <AppProvider api={api} initialUser={await api.me()}>
+          <ToastProvider>
+            <App />
+          </ToastProvider>
+        </AppProvider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole("heading", { name: "Cllr. Grace Mulenga" })).toBeInTheDocument();
+    expect(screen.getByText("Finance and General Purposes Committee")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Motions I proposed" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Rehabilitation of Chisokone Market stalls/ }).length).toBeGreaterThan(0);
+  });
+
   it("shows the Secretary Desk to the Council Secretary", async () => {
     const user = userEvent.setup();
     renderApp("/");

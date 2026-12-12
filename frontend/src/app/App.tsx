@@ -13,6 +13,7 @@ import { MeetingDetailPage } from "../pages/MeetingDetailPage";
 import { MeetingPackPage } from "../pages/MeetingPackPage";
 import { MeetingsPage } from "../pages/MeetingsPage";
 import { AgendaItemPage, DocumentPage, NotFoundPage, SearchPage } from "../pages/RecordPages";
+import { ProfilePage } from "../pages/ProfilePage";
 import { ResolutionDetailPage, ResolutionsPage } from "../pages/ResolutionsPages";
 import { EmptyState, ButtonLink } from "../components/ui";
 import type { Role } from "../types";
@@ -66,6 +67,8 @@ export function App() {
         <Route path="documents/:documentId" element={<DocumentPage />} />
         <Route path="resolutions" element={<ResolutionsPage />} />
         <Route path="resolutions/:resolutionId" element={<ResolutionDetailPage />} />
+        <Route path="profile" element={<ProfilePage />} />
+        <Route path="councillors/:councillorId" element={<ProfilePage />} />
         <Route path="budgets" element={<BudgetsPage />} />
         <Route path="search" element={<SearchPage />} />
         <Route

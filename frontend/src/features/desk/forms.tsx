@@ -5,7 +5,8 @@ import { Button, Dialog, Field } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { useApp } from "../../app/AppContext";
 import { ApiError } from "../../services";
-import { errorText } from "../../lib/useAsync";
+import { errorText, useAsync } from "../../lib/useAsync";
+import { CouncillorSelect } from "../shared";
 import {
   AGENDA_STATUSES,
   DEPARTMENTS,
@@ -278,7 +279,10 @@ export function ResolutionDialog({
     department: "Office of the Town Clerk",
     targetDate: null,
     recordStatus: "Draft",
+    proposedBy: null,
+    secondedBy: null,
   });
+  const councillors = useAsync(() => api.councillors(), [api]).data ?? [];
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof ResolutionInput>(key: K, value: ResolutionInput[K]) => setForm((f) => ({ ...f, [key]: value }));
@@ -348,6 +352,12 @@ export function ResolutionDialog({
         </Field>
         <Field label="Target completion date" htmlFor="rf-target" hint="Optional">
           <input id="rf-target" type="date" className="field" value={form.targetDate ?? ""} onChange={(e) => set("targetDate", e.target.value || null)} />
+        </Field>
+        <Field label="Proposed by" htmlFor="rf-proposed" hint="Optional">
+          <CouncillorSelect id="rf-proposed" value={form.proposedBy} exclude={form.secondedBy} councillors={councillors} onChange={(v) => set("proposedBy", v)} />
+        </Field>
+        <Field label="Seconded by" htmlFor="rf-seconded" hint="Optional">
+          <CouncillorSelect id="rf-seconded" value={form.secondedBy} exclude={form.proposedBy} councillors={councillors} onChange={(v) => set("secondedBy", v)} />
         </Field>
         <fieldset>
           <legend className="label">Record status</legend>

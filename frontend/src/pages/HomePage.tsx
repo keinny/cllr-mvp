@@ -16,6 +16,7 @@ import {
   ListOrdered,
   MapPin,
   Search,
+  UserRound,
   Wallet,
 } from "lucide-react";
 import { useApp, useUser } from "../app/AppContext";
@@ -80,7 +81,7 @@ export function HomePage() {
                 <h2 id="shortcuts" className="mb-3 text-xl font-bold text-navy-900">
                   Go to
                 </h2>
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <Shortcut to="/meetings" icon={<CalendarDays className="size-7" />} title="Meetings" text="All meetings and minutes" />
                   <Shortcut
                     to="/resolutions"
@@ -90,6 +91,9 @@ export function HomePage() {
                     flag={late > 0 ? `${late} late` : undefined}
                   />
                   <Shortcut to="/budgets" icon={<Wallet className="size-7" />} title="Budgets" text="Budget and money reports" />
+                  {user.councillorId && (
+                    <Shortcut to="/profile" icon={<UserRound className="size-7" />} title="My profile" text="My committees and motions" />
+                  )}
                   {can("secretary", "admin") && (
                     <Shortcut to="/desk" icon={<FolderKanban className="size-7" />} title="Secretary Desk" text="Add meetings and papers" />
                   )}
