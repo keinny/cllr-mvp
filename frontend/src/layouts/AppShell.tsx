@@ -7,12 +7,10 @@ import {
   Home,
   Landmark,
   LogOut,
-  Menu,
   Search,
   Settings2,
   UserRound,
   Wallet,
-  X,
 } from "lucide-react";
 import { ROLE_LABELS, useApp, useUser } from "../app/AppContext";
 import { Button } from "../components/ui";
@@ -42,14 +40,12 @@ export function AppShell() {
   const user = useUser();
   const navigate = useNavigate();
   const location = useLocation();
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [q, setQ] = useState("");
   const mainRef = useRef<HTMLElement>(null);
 
-  // Close the drawer and move focus to the page on navigation (helps screen readers).
+  // Close the user menu and move focus to the page on navigation (helps screen readers).
   useEffect(() => {
-    setDrawerOpen(false);
     setMenuOpen(false);
     mainRef.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -111,33 +107,17 @@ export function AppShell() {
   );
 
   return (
-    <div className="min-h-dvh lg:pl-64">
+    <div className="min-h-dvh side:pl-64">
       <a href="#main" className="sr-only z-50 rounded bg-white px-4 py-2 focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
         Skip to content
       </a>
 
-      {/* Desktop / tablet-landscape sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-navy-900 lg:flex">
+      {/* Sidebar: computers only. Phones and tablets use the bottom bar. */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-navy-900 side:flex">
         {brand}
         {nav}
         <p className="px-4 pb-4 text-xs text-white/55">Demonstration MVP · sample data only</p>
       </aside>
-
-      {/* Drawer for tablet portrait and phones */}
-      {drawerOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <button type="button" aria-label="Close menu" className="absolute inset-0 bg-navy-950/50" onClick={() => setDrawerOpen(false)} />
-          <aside className="relative flex h-full w-72 max-w-[85%] flex-col bg-navy-900 shadow-xl">
-            <div className="flex items-center justify-between pr-2">
-              {brand}
-              <button type="button" aria-label="Close menu" onClick={() => setDrawerOpen(false)} className="tap flex items-center justify-center rounded-lg text-white hover:bg-white/10">
-                <X className="size-6" />
-              </button>
-            </div>
-            {nav}
-          </aside>
-        </div>
-      )}
 
       <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
         {api.mode === "mock" && (
@@ -146,14 +126,9 @@ export function AppShell() {
           </div>
         )}
         <div className="flex items-center gap-2 px-3 py-2 sm:px-5">
-          <button
-            type="button"
-            aria-label="Open menu"
-            onClick={() => setDrawerOpen(true)}
-            className="tap flex items-center justify-center rounded-lg text-navy-900 hover:bg-navy-50 lg:hidden"
-          >
-            <Menu className="size-6" />
-          </button>
+          <Link to="/" aria-label="CouncilConnect home" className="tap flex shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white side:hidden">
+            <Landmark aria-hidden className="size-6" />
+          </Link>
           <form role="search" onSubmit={onSearch} className="relative min-w-0 flex-1 sm:max-w-lg">
             <label htmlFor="global-search" className="sr-only">
               Search meetings, papers, agenda items and resolutions
@@ -194,6 +169,11 @@ export function AppShell() {
                     <UserRound aria-hidden className="size-5" /> My profile
                   </Link>
                 )}
+                {can("admin") && (
+                  <Link role="menuitem" to="/admin" onClick={() => setMenuOpen(false)} className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 hover:bg-navy-50">
+                    <Settings2 aria-hidden className="size-5" /> System overview
+                  </Link>
+                )}
                 <button role="menuitem" type="button" onClick={onSignOut} className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 text-left hover:bg-navy-50">
                   <LogOut aria-hidden className="size-5" /> Sign out or switch role
                 </button>
@@ -203,14 +183,14 @@ export function AppShell() {
         </div>
       </header>
 
-      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 outline-none sm:px-6 lg:px-8 lg:pb-6">
+      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 outline-none sm:px-6 lg:px-8 side:pb-6">
         <Outlet />
       </main>
 
-      {/* Phone and tablet-portrait bar: the main sections always one tap away. */}
+      {/* Phones and tablets: the main sections always one tap away. */}
       <nav
         aria-label="Sections"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_8px_rgba(15,41,66,0.06)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_8px_rgba(15,41,66,0.06)] side:hidden"
       >
         <ul className="mx-auto flex max-w-xl">
           {NAV.filter((n) => !n.roles || can(...n.roles)).map((n) => (

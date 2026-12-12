@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* side: shows the side panel. Wide screens with a mouse only, so phones and
+   tablets never get it, even in landscape or "desktop site" mode. */
+@custom-variant side (@media (min-width: 64rem) and (hover: hover) and (pointer: fine));
+
 /* CouncilConnect design tokens: restrained public-sector palette. */
 @theme {
   --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
