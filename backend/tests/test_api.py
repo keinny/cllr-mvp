@@ -332,7 +332,7 @@ def test_resolution_create_draft_then_record(login) -> None:
     updated = client.patch(f"/api/v1/resolutions/{res['id']}", json={"recordStatus": "Recorded", "status": "In progress",
                                                                       "progressNote": "Budget submitted to the Ministry."}).json()
     assert updated["dateAdopted"] == "2026-12-17"
-    assert updated["progressNotes"][-1]["author"] == "Mrs. Chileshe Mwale"
+    assert updated["progressNotes"][-1]["author"] == "Mrs. Blue"
     agenda = client.get(f"/api/v1/meetings/{FC}/agenda").json()
     assert res["id"] in next(a for a in agenda if a["id"] == f"{FC}-a05")["relatedResolutionIds"]
 
@@ -346,7 +346,7 @@ def test_councillor_profile(login) -> None:
     assert profile["proposed"] and all(r["proposedBy"] == "c04" for r in profile["proposed"])
     assert profile["seconded"] and all(r["secondedBy"] == "c04" for r in profile["seconded"])
     assert profile["decisions"] and all(r["recordStatus"] == "Recorded" for r in profile["decisions"])
-    # Cllr. Nkonde (c12) was absent in October 2026, so that meeting's decisions are not listed.
+    # Cllr. Indigo (c12) was absent in October 2026, so that meeting's decisions are not listed.
     absent = client.get("/api/v1/councillors/c12/profile").json()
     assert absent["decisions"] and all(r["meetingId"] != "m-2026-10-fc" for r in absent["decisions"])
     assert client.get("/api/v1/councillors/nobody/profile").status_code == 404

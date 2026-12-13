@@ -7,3 +7,4 @@
 | 10 December 2026 | GitHub Pages demo deploy (workflow, sub-path support) | Kenneth Nondo | Delete `.github/workflows/pages.yml`, or turn Pages off in Settings |
 | 12 December 2026 | Councillor profile (committees, motions proposed and seconded, resolutions of meetings attended); proposer and seconder on resolutions | Kenneth Nondo | `git revert` this commit |
 | 12 December 2026 | No side panel on phones and tablets; the bottom bar is the only menu there | Kenneth Nondo | `git revert` this commit |
+| 13 December 2026 | Sample people renamed to colours (Cllr. Yellow, Mrs. Blue) and wards to fruits (Banana Ward); positions and meetings unchanged. Saved demo data in browsers restarts from the new sample | Kenneth Nondo | `git revert` this commit |

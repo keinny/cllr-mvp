@@ -31,7 +31,9 @@ import type {
   UploadInput,
 } from "../types";
 
-const STORE_KEY = "councilconnect.demo.store.v1";
+// Bump the version when the sample data changes: browsers then start again from the new seed.
+const STORE_KEY = "councilconnect.demo.store.v2";
+const OLD_STORE_KEYS = ["councilconnect.demo.store.v1"];
 const SESSION_KEY = "councilconnect.demo.session.v1";
 const SAMPLE_DOCS = `${import.meta.env.BASE_URL}sample-docs/`;
 
@@ -47,21 +49,6 @@ const seed = seedJson as SeedData;
 
 function fresh(): StoredState {
   return { ...structuredClone(seed), uploadedIds: [] };
-}
-
-/** Demo data saved by an earlier release lacks committees and movers: fill them in, keep the visitor's own changes. */
-function upgrade(saved: StoredState): StoredState {
-  const original = new Map(seed.resolutions.map((r) => [r.id, r]));
-  return {
-    ...saved,
-    demoUsers: structuredClone(seed.demoUsers),
-    councillors: structuredClone(seed.councillors),
-    resolutions: saved.resolutions.map((r) => ({
-      ...r,
-      proposedBy: r.proposedBy === undefined ? (original.get(r.id)?.proposedBy ?? null) : r.proposedBy,
-      secondedBy: r.secondedBy === undefined ? (original.get(r.id)?.secondedBy ?? null) : r.secondedBy,
-    })),
-  };
 }
 
 function newId(prefix: string): string {
@@ -84,6 +71,7 @@ export class MockApi implements CouncilApi {
   private state: StoredState;
 
   constructor(private readonly storage: Storage = window.localStorage) {
+    OLD_STORE_KEYS.forEach((key) => storage.removeItem(key));
     this.state = this.load();
   }
 
@@ -92,7 +80,7 @@ export class MockApi implements CouncilApi {
   private load(): StoredState {
     try {
       const raw = this.storage.getItem(STORE_KEY);
-      if (raw) return upgrade(JSON.parse(raw) as StoredState);
+      if (raw) return JSON.parse(raw) as StoredState;
     } catch {
       /* corrupted: start again from the seed */
     }
