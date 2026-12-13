@@ -28,7 +28,7 @@ describe("app", () => {
   it("signs in as a councillor and shows the next meeting, without the Secretary Desk", async () => {
     const user = userEvent.setup();
     renderApp("/");
-    await user.click(await screen.findByRole("button", { name: /Cllr\. Grace Mulenga/ }));
+    await user.click(await screen.findByRole("button", { name: /Cllr\. Yellow/ }));
     expect(await screen.findByRole("heading", { name: "Fourth Quarter Full Council Meeting" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Read the papers/ })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /new papers to read/ })).toBeInTheDocument();
@@ -47,7 +47,7 @@ describe("app", () => {
         </AppProvider>
       </MemoryRouter>,
     );
-    expect(await screen.findByRole("heading", { name: "Cllr. Grace Mulenga" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Cllr. Yellow" })).toBeInTheDocument();
     expect(screen.getByText("Finance and General Purposes Committee")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Motions I proposed" })).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /Rehabilitation of Chisokone Market stalls/ }).length).toBeGreaterThan(0);
@@ -56,7 +56,7 @@ describe("app", () => {
   it("shows the Secretary Desk to the Council Secretary", async () => {
     const user = userEvent.setup();
     renderApp("/");
-    await user.click(await screen.findByRole("button", { name: /Mrs\. Chileshe Mwale/ }));
+    await user.click(await screen.findByRole("button", { name: /Mrs\. Blue/ }));
     expect(await screen.findByRole("link", { name: "Secretary Desk" })).toBeInTheDocument();
   });
 

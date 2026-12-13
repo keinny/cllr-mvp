@@ -84,10 +84,10 @@ Pick a person on the sign-in screen. No passwords.
 
 | Person | Role | Can |
 |---|---|---|
-| Cllr. Grace Mulenga | Councillor | Read published meetings, papers, minutes, resolutions, budgets; private notes |
-| Mrs. Chileshe Mwale | Council Secretary | All of the above + Secretary Desk |
-| Mr. Daniel Siame | Management | Read meetings, packs, reports, resolution progress |
-| Mr. Brian Kalaba | System Administrator | Everything + System overview |
+| Cllr. Yellow | Councillor | Read published meetings, papers, minutes, resolutions, budgets; private notes |
+| Mrs. Blue | Council Secretary | All of the above + Secretary Desk |
+| Mr. Brown | Management | Read meetings, packs, reports, resolution progress |
+| Mr. White | System Administrator | Everything + System overview |
 
 Use the name menu at the top right to sign out and switch role.
 

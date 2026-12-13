@@ -14,11 +14,11 @@ CHAMBER = "Council Chamber, Civic Centre"
 COMMITTEE_ROOM = "Committee Room 2, Civic Centre"
 
 DEMO_USERS: list[dict[str, Any]] = [
-    {"id": "cllr-mulenga", "name": "Cllr. Grace Mulenga", "role": "councillor", "title": "Councillor, Ward 4 (Kabanana)",
+    {"id": "cllr-mulenga", "name": "Cllr. Yellow", "role": "councillor", "title": "Councillor, Banana Ward",
      "councillorId": "c04"},
-    {"id": "sec-mwale", "name": "Mrs. Chileshe Mwale", "role": "secretary", "title": "Council Secretary", "councillorId": None},
-    {"id": "mgmt-siame", "name": "Mr. Daniel Siame", "role": "management", "title": "Director of Finance", "councillorId": None},
-    {"id": "admin-kalaba", "name": "Mr. Brian Kalaba", "role": "admin", "title": "ICT Officer (System Administrator)", "councillorId": None},
+    {"id": "sec-mwale", "name": "Mrs. Blue", "role": "secretary", "title": "Council Secretary", "councillorId": None},
+    {"id": "mgmt-siame", "name": "Mr. Brown", "role": "management", "title": "Director of Finance", "councillorId": None},
+    {"id": "admin-kalaba", "name": "Mr. White", "role": "admin", "title": "ICT Officer (System Administrator)", "councillorId": None},
 ]
 
 # Standing committees.
@@ -32,34 +32,34 @@ def _seat(committee: str, role: str) -> dict[str, str]:
 
 
 COUNCILLORS: list[dict[str, Any]] = [
-    {"id": "c01", "name": "Cllr. Mwila Chanda (Mayor)", "ward": "Ward 1 (Central)",
+    {"id": "c01", "name": "Cllr. Green (Mayor)", "ward": "Apple Ward",
      "committees": []},
-    {"id": "c02", "name": "Cllr. Joseph Banda (Deputy Mayor)", "ward": "Ward 2 (Chimwemwe)",
+    {"id": "c02", "name": "Cllr. Red (Deputy Mayor)", "ward": "Mango Ward",
      "committees": [_seat(FGP, "Chairperson")]},
-    {"id": "c03", "name": "Cllr. Ruth Phiri", "ward": "Ward 3 (Kawama)",
+    {"id": "c03", "name": "Cllr. Orange", "ward": "Guava Ward",
      "committees": [_seat(PWD, "Member"), _seat(SOC, "Member")]},
-    {"id": "c04", "name": "Cllr. Grace Mulenga", "ward": "Ward 4 (Kabanana)",
+    {"id": "c04", "name": "Cllr. Yellow", "ward": "Banana Ward",
      "committees": [_seat(SOC, "Chairperson"), _seat(FGP, "Member")]},
-    {"id": "c05", "name": "Cllr. Emmanuel Tembo", "ward": "Ward 5 (Mutende)",
+    {"id": "c05", "name": "Cllr. Black", "ward": "Pineapple Ward",
      "committees": [_seat(PWD, "Chairperson")]},
-    {"id": "c06", "name": "Cllr. Natasha Zulu", "ward": "Ward 6 (Lubuto)",
+    {"id": "c06", "name": "Cllr. Pink", "ward": "Lemon Ward",
      "committees": [_seat(FGP, "Vice Chairperson"), _seat(SOC, "Member")]},
-    {"id": "c07", "name": "Cllr. Patrick Musonda", "ward": "Ward 7 (Mukuba)",
+    {"id": "c07", "name": "Cllr. Grey", "ward": "Peach Ward",
      "committees": [_seat(PWD, "Vice Chairperson")]},
-    {"id": "c08", "name": "Cllr. Agnes Lungu", "ward": "Ward 8 (Nkana)",
+    {"id": "c08", "name": "Cllr. Purple", "ward": "Pawpaw Ward",
      "committees": [_seat(SOC, "Vice Chairperson")]},
-    {"id": "c09", "name": "Cllr. Collins Mwansa", "ward": "Ward 9 (Chiwala)",
+    {"id": "c09", "name": "Cllr. Silver", "ward": "Grape Ward",
      "committees": [_seat(PWD, "Member"), _seat(FGP, "Member")]},
-    {"id": "c10", "name": "Cllr. Beatrice Kabwe", "ward": "Ward 10 (Kamitondo)",
+    {"id": "c10", "name": "Cllr. Gold", "ward": "Avocado Ward",
      "committees": [_seat(FGP, "Member")]},
-    {"id": "c11", "name": "Cllr. Kelvin Sakala", "ward": "Ward 11 (Twatasha)",
+    {"id": "c11", "name": "Cllr. Violet", "ward": "Cherry Ward",
      "committees": [_seat(PWD, "Member")]},
-    {"id": "c12", "name": "Cllr. Memory Nkonde", "ward": "Ward 12 (Riverside)",
+    {"id": "c12", "name": "Cllr. Indigo", "ward": "Plum Ward",
      "committees": [_seat(SOC, "Member")]},
 ]
 
 
-def _meeting(id_, ref, title, type_, date, time, venue, status, description, chair="Cllr. Mwila Chanda (Mayor)"):
+def _meeting(id_, ref, title, type_, date, time, venue, status, description, chair="Cllr. Green (Mayor)"):
     return {
         "id": id_,
         "reference": ref,
@@ -87,15 +87,15 @@ MEETINGS: list[dict[str, Any]] = [
     _meeting("m-2026-12-pwd", "MMC/PWD/06/2026", "Plans, Works and Development Committee", "Committee Meeting",
              "2026-12-15", "10:00", COMMITTEE_ROOM, "Published",
              "Committee meeting to consider planning applications, road works progress and the drainage programme.",
-             chair="Cllr. Emmanuel Tembo"),
+             chair="Cllr. Black"),
     _meeting("m-2026-12-mgmt", "MMC/MGT/23/2026", "Management Meeting", "Management Meeting",
              "2026-12-21", "14:00", "Town Clerk's Boardroom", "Draft",
              "Internal management meeting to review implementation of council resolutions (draft, not yet circulated).",
-             chair="Mr. Kennedy Mumba (Town Clerk)"),
+             chair="Mr. Teal (Town Clerk)"),
     _meeting("m-2026-12-fgp", "MMC/FGP/06/2026", "Finance and General Purposes Committee", "Committee Meeting",
              "2026-12-03", "09:30", COMMITTEE_ROOM, "Completed",
              "Committee meeting to consider the 2027 draft budget estimates and the third quarter financial performance report.",
-             chair="Cllr. Joseph Banda (Deputy Mayor)"),
+             chair="Cllr. Red (Deputy Mayor)"),
     _meeting("m-2026-10-fc", "MMC/FC/03/2026", "Third Quarter Ordinary Council Meeting", "Ordinary Council Meeting",
              "2026-10-29", "09:00", CHAMBER, "Completed",
              "Ordinary meeting of Council to consider committee reports and departmental reports for the third quarter."),
@@ -140,7 +140,7 @@ AGENDA: list[dict[str, Any]] = [
     _item(FC, 5, "Finance and budget matters: 2027 draft budget estimates", "Presentation of the 2027 draft revenue and expenditure estimates for consideration.", "Finance", "Director of Finance"),
     _item(FC, 6, "Departmental reports", "Quarterly reports from Engineering Services and Public Health.", "Engineering Services", "Director of Engineering Services"),
     _item(FC, 7, "Planning and development matters", "Planning applications recommended by the Plans, Works and Development Committee.", "Planning and Development", "Director of Planning"),
-    _item(FC, 8, "Motions and notices of motion", "Notice of motion on extending market trading hours (Cllr. Natasha Zulu).", "Legal Services", "Cllr. Natasha Zulu"),
+    _item(FC, 8, "Motions and notices of motion", "Notice of motion on extending market trading hours (Cllr. Pink).", "Legal Services", "Cllr. Pink"),
     _item(FC, 9, "Any other business", "Matters admitted by the Chair.", "Office of the Town Clerk", "His Worship the Mayor"),
     _item(FC, 10, "Closing", "Closing remarks and prayer.", "Office of the Town Clerk", "His Worship the Mayor"),
     # Plans, Works and Development Committee (upcoming)
@@ -159,7 +159,7 @@ AGENDA: list[dict[str, Any]] = [
     _item("m-2026-10-fc", 3, "Solid waste management", "Report on refuse collection coverage and the proposed new collection schedule.", "Public Health", "Director of Public Health", status="Discussed", related=["r-2026-10-02"]),
     _item("m-2026-10-fc", 4, "Staff establishment", "Filling of vacant positions in the Engineering Services department.", "Human Resources and Administration", "Director of Human Resources", status="Deferred", related=["r-2026-10-03"]),
     # Special Council, August 2026
-    _item("m-2026-08-sp", 1, "2026 supplementary budget for emergency drainage works", "Consideration of a supplementary budget following flooding in Wards 3 and 9.", "Finance", "Director of Finance", status="Discussed", related=["r-2026-08-01"]),
+    _item("m-2026-08-sp", 1, "2026 supplementary budget for emergency drainage works", "Consideration of a supplementary budget following flooding in Guava and Grape Wards.", "Finance", "Director of Finance", status="Discussed", related=["r-2026-08-01"]),
     # Ordinary Council, July 2026
     _item("m-2026-07-fc", 1, "Street lighting", "Report on the installation of solar street lights on the main township roads.", "Engineering Services", "Director of Engineering Services", status="Discussed", related=["r-2026-07-01"]),
     _item("m-2026-07-fc", 2, "Revenue enhancement", "Measures to improve the collection of property rates.", "Finance", "Director of Finance", status="Discussed", related=["r-2026-07-02"]),
@@ -219,10 +219,10 @@ RESOLUTIONS: list[dict[str, Any]] = [
          "Human Resources and Administration", "2026-10-29", None, "Deferred", proposed="c05", seconded="c07"),
     _res("r-2026-08-01", "SP/01/2026/01", "m-2026-08-sp", "m-2026-08-sp-a01",
          "2026 supplementary budget for emergency drainage works",
-         "That Council APPROVES a supplementary budget for emergency drainage works in Wards 3 and 9, and DIRECTS the Director of Engineering Services to complete the works before the onset of the 2026/2027 rains.",
+         "That Council APPROVES a supplementary budget for emergency drainage works in Guava and Grape Wards, and DIRECTS the Director of Engineering Services to complete the works before the onset of the 2026/2027 rains.",
          "Engineering Services", "2026-08-14", "2026-11-30", "In progress", proposed="c03", seconded="c09",
-         notes=[_note("2026-09-15", "Contractor mobilised in Ward 3.", "Engineering Services"),
-                _note("2026-11-25", "Ward 3 works 90% complete; Ward 9 works 55% complete.", "Engineering Services")]),
+         notes=[_note("2026-09-15", "Contractor mobilised in Guava Ward.", "Engineering Services"),
+                _note("2026-11-25", "Guava Ward works 90% complete; Grape Ward works 55% complete.", "Engineering Services")]),
     _res("r-2026-07-01", "FC/02/2026/01", "m-2026-07-fc", "m-2026-07-fc-a01",
          "Solar street lights on main township roads",
          "That Council APPROVES the installation of solar street lights along Independence Avenue and Freedom Way.",
@@ -256,7 +256,7 @@ RESOLUTIONS: list[dict[str, Any]] = [
 
 def _doc(id_, meeting_id, agenda_item_id, title, category, file_name, *, status="Published", version=1,
          group=None, department=None, description="", uploaded="2026-12-08T10:00:00+02:00",
-         by="Mrs. Chileshe Mwale", budget_year=None, budget_type=None, figure=None):
+         by="Mrs. Blue", budget_year=None, budget_type=None, figure=None):
     kind = file_name.rsplit(".", 1)[-1].lower()
     return {
         "id": id_,

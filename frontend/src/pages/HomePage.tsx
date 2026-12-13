@@ -47,13 +47,12 @@ export function HomePage() {
   }, []);
 
   const today = todayIso();
-  const firstName = user.name.replace(/^(Cllr\.|Mr\.|Mrs\.|Ms\.|Dr\.)\s*/, "").split(" ")[0];
 
   return (
     <div className="mx-auto max-w-3xl">
       <header className="mb-5">
         <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">
-          {greeting()}, {firstName}
+          {greeting()}, {user.name}
         </h1>
         <p className="mt-1 text-lg text-muted">
           {formatWeekday(today)}, {formatDate(today)}

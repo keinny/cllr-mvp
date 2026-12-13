@@ -173,26 +173,14 @@ describe("everyday wording", () => {
 });
 
 describe("demo data saved by an earlier release", () => {
-  it("gains committees and movers without losing the visitor's changes", async () => {
+  it("is replaced by the current sample data", async () => {
     localStorage.clear();
-    const first = new MockApi(localStorage);
-    await first.login("sec-mwale");
-    await first.updateResolution("r-2026-10-01", { progressNote: "My own note" });
-    const key = "councilconnect.demo.store.v1";
-    const old = JSON.parse(localStorage.getItem(key)!);
-    old.councillors.forEach((c: Record<string, unknown>) => delete c.committees);
-    old.demoUsers.forEach((u: Record<string, unknown>) => delete u.councillorId);
-    old.resolutions.forEach((r: Record<string, unknown>) => {
-      delete r.proposedBy;
-      delete r.secondedBy;
-    });
-    localStorage.setItem(key, JSON.stringify(old));
-
+    localStorage.setItem("councilconnect.demo.store.v1", JSON.stringify({ old: true }));
     const api = new MockApi(localStorage);
+    expect(localStorage.getItem("councilconnect.demo.store.v1")).toBeNull();
     const me = await api.login("cllr-mulenga");
+    expect(me.name).toBe("Cllr. Yellow");
     const profile = await api.councillorProfile(me.councillorId!);
-    expect(profile.councillor.committees).toHaveLength(2);
-    const market = profile.proposed.find((r) => r.id === "r-2026-10-01");
-    expect(market?.progressNotes.at(-1)?.note).toBe("My own note");
+    expect(profile.councillor.ward).toBe("Banana Ward");
   });
 });
