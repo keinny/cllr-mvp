@@ -11,6 +11,18 @@ export const MEETING_TYPES = [
 ] as const;
 export type MeetingType = (typeof MEETING_TYPES)[number];
 
+/** The council's committees. The backend keeps the same list (app/schemas/models.py). */
+export const COMMITTEES = [
+  { name: "Finance Committee", code: "FIN", kind: "Standing" },
+  { name: "Planning Committee", code: "PLN", kind: "Standing" },
+  { name: "Human Resource Management Committee", code: "HRM", kind: "Standing" },
+  { name: "Audit Committee", code: "AUD", kind: "Standing" },
+  { name: "Engineering Committee", code: "ENG", kind: "Standing" },
+  { name: "Constituency Development Fund Committee (CDFC)", code: "CDF", kind: "Special" },
+  { name: "Disaster Management Committee", code: "DMC", kind: "Special" },
+] as const;
+export type CommitteeName = (typeof COMMITTEES)[number]["name"];
+
 export const MEETING_STATUSES = [
   "Draft",
   "Awaiting approval",
@@ -89,6 +101,7 @@ export interface Meeting {
   reference: string;
   title: string;
   type: MeetingType;
+  committee: CommitteeName | null;
   date: string; // ISO date, Africa/Lusaka
   startTime: string; // HH:MM
   venue: string;
@@ -226,6 +239,7 @@ export interface MeetingInput {
   description: string;
   notice: string;
   chair: string;
+  committee: CommitteeName | null;
 }
 export type MeetingPatch = Partial<Omit<MeetingInput, "status">> & { status?: MeetingStatus };
 
@@ -281,6 +295,7 @@ export interface MeetingFilters {
   type?: MeetingType | "";
   year?: number | "";
   status?: MeetingStatus | "";
+  committee?: CommitteeName | "";
 }
 
 export interface DocumentFilters {

@@ -30,12 +30,54 @@
       "councillorId": null
     }
   ],
+  "committees": [
+    {
+      "name": "Finance Committee",
+      "code": "FIN",
+      "kind": "Standing"
+    },
+    {
+      "name": "Planning Committee",
+      "code": "PLN",
+      "kind": "Standing"
+    },
+    {
+      "name": "Human Resource Management Committee",
+      "code": "HRM",
+      "kind": "Standing"
+    },
+    {
+      "name": "Audit Committee",
+      "code": "AUD",
+      "kind": "Standing"
+    },
+    {
+      "name": "Engineering Committee",
+      "code": "ENG",
+      "kind": "Standing"
+    },
+    {
+      "name": "Constituency Development Fund Committee (CDFC)",
+      "code": "CDF",
+      "kind": "Special"
+    },
+    {
+      "name": "Disaster Management Committee",
+      "code": "DMC",
+      "kind": "Special"
+    }
+  ],
   "councillors": [
     {
       "id": "c01",
       "name": "Cllr. Green (Mayor)",
       "ward": "Apple Ward",
-      "committees": []
+      "committees": [
+        {
+          "name": "Disaster Management Committee",
+          "role": "Member"
+        }
+      ]
     },
     {
       "id": "c02",
@@ -43,7 +85,11 @@
       "ward": "Mango Ward",
       "committees": [
         {
-          "name": "Finance and General Purposes Committee",
+          "name": "Finance Committee",
+          "role": "Chairperson"
+        },
+        {
+          "name": "Disaster Management Committee",
           "role": "Chairperson"
         }
       ]
@@ -54,11 +100,15 @@
       "ward": "Guava Ward",
       "committees": [
         {
-          "name": "Plans, Works and Development Committee",
+          "name": "Planning Committee",
+          "role": "Vice Chairperson"
+        },
+        {
+          "name": "Audit Committee",
           "role": "Member"
         },
         {
-          "name": "Public Health and Social Services Committee",
+          "name": "Engineering Committee",
           "role": "Member"
         }
       ]
@@ -69,11 +119,15 @@
       "ward": "Banana Ward",
       "committees": [
         {
-          "name": "Public Health and Social Services Committee",
+          "name": "Human Resource Management Committee",
           "role": "Chairperson"
         },
         {
-          "name": "Finance and General Purposes Committee",
+          "name": "Finance Committee",
+          "role": "Member"
+        },
+        {
+          "name": "Constituency Development Fund Committee (CDFC)",
           "role": "Member"
         }
       ]
@@ -84,8 +138,16 @@
       "ward": "Pineapple Ward",
       "committees": [
         {
-          "name": "Plans, Works and Development Committee",
+          "name": "Engineering Committee",
           "role": "Chairperson"
+        },
+        {
+          "name": "Constituency Development Fund Committee (CDFC)",
+          "role": "Member"
+        },
+        {
+          "name": "Disaster Management Committee",
+          "role": "Member"
         }
       ]
     },
@@ -95,11 +157,11 @@
       "ward": "Lemon Ward",
       "committees": [
         {
-          "name": "Finance and General Purposes Committee",
+          "name": "Finance Committee",
           "role": "Vice Chairperson"
         },
         {
-          "name": "Public Health and Social Services Committee",
+          "name": "Human Resource Management Committee",
           "role": "Member"
         }
       ]
@@ -110,7 +172,11 @@
       "ward": "Peach Ward",
       "committees": [
         {
-          "name": "Plans, Works and Development Committee",
+          "name": "Planning Committee",
+          "role": "Chairperson"
+        },
+        {
+          "name": "Engineering Committee",
           "role": "Vice Chairperson"
         }
       ]
@@ -121,7 +187,11 @@
       "ward": "Pawpaw Ward",
       "committees": [
         {
-          "name": "Public Health and Social Services Committee",
+          "name": "Human Resource Management Committee",
+          "role": "Vice Chairperson"
+        },
+        {
+          "name": "Disaster Management Committee",
           "role": "Vice Chairperson"
         }
       ]
@@ -132,11 +202,15 @@
       "ward": "Grape Ward",
       "committees": [
         {
-          "name": "Plans, Works and Development Committee",
+          "name": "Audit Committee",
+          "role": "Chairperson"
+        },
+        {
+          "name": "Finance Committee",
           "role": "Member"
         },
         {
-          "name": "Finance and General Purposes Committee",
+          "name": "Planning Committee",
           "role": "Member"
         }
       ]
@@ -147,7 +221,15 @@
       "ward": "Avocado Ward",
       "committees": [
         {
-          "name": "Finance and General Purposes Committee",
+          "name": "Constituency Development Fund Committee (CDFC)",
+          "role": "Chairperson"
+        },
+        {
+          "name": "Audit Committee",
+          "role": "Vice Chairperson"
+        },
+        {
+          "name": "Finance Committee",
           "role": "Member"
         }
       ]
@@ -158,7 +240,11 @@
       "ward": "Cherry Ward",
       "committees": [
         {
-          "name": "Plans, Works and Development Committee",
+          "name": "Planning Committee",
+          "role": "Member"
+        },
+        {
+          "name": "Engineering Committee",
           "role": "Member"
         }
       ]
@@ -169,8 +255,16 @@
       "ward": "Plum Ward",
       "committees": [
         {
-          "name": "Public Health and Social Services Committee",
+          "name": "Human Resource Management Committee",
           "role": "Member"
+        },
+        {
+          "name": "Audit Committee",
+          "role": "Member"
+        },
+        {
+          "name": "Constituency Development Fund Committee (CDFC)",
+          "role": "Vice Chairperson"
         }
       ]
     }
@@ -181,6 +275,7 @@
       "reference": "MMC/FC/04/2026",
       "title": "Fourth Quarter Full Council Meeting",
       "type": "Full Council Meeting",
+      "committee": null,
       "date": "2026-12-17",
       "startTime": "09:00",
       "venue": "Council Chamber, Civic Centre",
@@ -193,24 +288,58 @@
     },
     {
       "id": "m-2026-12-pwd",
-      "reference": "MMC/PWD/06/2026",
-      "title": "Plans, Works and Development Committee",
+      "reference": "MMC/PLN/06/2026",
+      "title": "Planning Committee",
       "type": "Committee Meeting",
+      "committee": "Planning Committee",
       "date": "2026-12-15",
       "startTime": "10:00",
       "venue": "Committee Room 2, Civic Centre",
       "status": "Published",
-      "description": "Committee meeting to consider planning applications, road works progress and the drainage programme.",
-      "notice": "NOTICE is hereby given that the Plans, Works and Development Committee of Mwamba Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
-      "chair": "Cllr. Black",
+      "description": "Committee meeting to consider planning applications, building plans and encroachments on road reserves.",
+      "notice": "NOTICE is hereby given that the Planning Committee of Mwamba Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Grey",
       "createdAt": "2026-12-15T08:00:00+02:00",
       "updatedAt": "2026-12-15T08:00:00+02:00"
+    },
+    {
+      "id": "m-2026-12-eng",
+      "reference": "MMC/ENG/05/2026",
+      "title": "Engineering Committee",
+      "type": "Committee Meeting",
+      "committee": "Engineering Committee",
+      "date": "2026-12-16",
+      "startTime": "10:00",
+      "venue": "Committee Room 2, Civic Centre",
+      "status": "Published",
+      "description": "Committee meeting to consider road works progress, the drainage programme and street light maintenance.",
+      "notice": "NOTICE is hereby given that the Engineering Committee of Mwamba Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Black",
+      "createdAt": "2026-12-16T08:00:00+02:00",
+      "updatedAt": "2026-12-16T08:00:00+02:00"
+    },
+    {
+      "id": "m-2027-01-cdf",
+      "reference": "MMC/CDF/01/2027",
+      "title": "Constituency Development Fund Committee (CDFC)",
+      "type": "Committee Meeting",
+      "committee": "Constituency Development Fund Committee (CDFC)",
+      "date": "2027-01-14",
+      "startTime": "09:30",
+      "venue": "Committee Room 2, Civic Centre",
+      "status": "Published",
+      "description": "Special committee meeting to consider 2027 CDF community project proposals, bursaries and empowerment grants.",
+      "notice": "NOTICE is hereby given that the Constituency Development Fund Committee (CDFC) of Mwamba Municipal Council will be held in the Committee Room 2, Civic Centre at 09:30 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Gold",
+      "createdAt": "2027-01-14T08:00:00+02:00",
+      "updatedAt": "2027-01-14T08:00:00+02:00"
     },
     {
       "id": "m-2026-12-mgmt",
       "reference": "MMC/MGT/23/2026",
       "title": "Management Meeting",
       "type": "Management Meeting",
+      "committee": null,
       "date": "2026-12-21",
       "startTime": "14:00",
       "venue": "Town Clerk's Boardroom",
@@ -223,24 +352,74 @@
     },
     {
       "id": "m-2026-12-fgp",
-      "reference": "MMC/FGP/06/2026",
-      "title": "Finance and General Purposes Committee",
+      "reference": "MMC/FIN/06/2026",
+      "title": "Finance Committee",
       "type": "Committee Meeting",
+      "committee": "Finance Committee",
       "date": "2026-12-03",
       "startTime": "09:30",
       "venue": "Committee Room 2, Civic Centre",
       "status": "Completed",
       "description": "Committee meeting to consider the 2027 draft budget estimates and the third quarter financial performance report.",
-      "notice": "NOTICE is hereby given that the Finance and General Purposes Committee of Mwamba Municipal Council will be held in the Committee Room 2, Civic Centre at 09:30 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "notice": "NOTICE is hereby given that the Finance Committee of Mwamba Municipal Council will be held in the Committee Room 2, Civic Centre at 09:30 hours. Members are requested to attend. (Sample notice: fictional data.)",
       "chair": "Cllr. Red (Deputy Mayor)",
       "createdAt": "2026-12-03T08:00:00+02:00",
       "updatedAt": "2026-12-03T08:00:00+02:00"
+    },
+    {
+      "id": "m-2026-11-aud",
+      "reference": "MMC/AUD/03/2026",
+      "title": "Audit Committee",
+      "type": "Committee Meeting",
+      "committee": "Audit Committee",
+      "date": "2026-11-26",
+      "startTime": "09:30",
+      "venue": "Committee Room 2, Civic Centre",
+      "status": "Completed",
+      "description": "Committee meeting to consider the third quarter internal audit report and follow-up on audit queries.",
+      "notice": "NOTICE is hereby given that the Audit Committee of Mwamba Municipal Council will be held in the Committee Room 2, Civic Centre at 09:30 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Silver",
+      "createdAt": "2026-11-26T08:00:00+02:00",
+      "updatedAt": "2026-11-26T08:00:00+02:00"
+    },
+    {
+      "id": "m-2026-11-hrm",
+      "reference": "MMC/HRM/04/2026",
+      "title": "Human Resource Management Committee",
+      "type": "Committee Meeting",
+      "committee": "Human Resource Management Committee",
+      "date": "2026-11-19",
+      "startTime": "10:00",
+      "venue": "Committee Room 2, Civic Centre",
+      "status": "Completed",
+      "description": "Committee meeting to consider the staff establishment, the 2027 training plan and staff welfare.",
+      "notice": "NOTICE is hereby given that the Human Resource Management Committee of Mwamba Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Yellow",
+      "createdAt": "2026-11-19T08:00:00+02:00",
+      "updatedAt": "2026-11-19T08:00:00+02:00"
+    },
+    {
+      "id": "m-2026-11-dmc",
+      "reference": "MMC/DMC/02/2026",
+      "title": "Disaster Management Committee",
+      "type": "Committee Meeting",
+      "committee": "Disaster Management Committee",
+      "date": "2026-11-12",
+      "startTime": "14:00",
+      "venue": "Committee Room 2, Civic Centre",
+      "status": "Completed",
+      "description": "Special committee meeting on preparations for the 2026/2027 rainy season.",
+      "notice": "NOTICE is hereby given that the Disaster Management Committee of Mwamba Municipal Council will be held in the Committee Room 2, Civic Centre at 14:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Red (Deputy Mayor)",
+      "createdAt": "2026-11-12T08:00:00+02:00",
+      "updatedAt": "2026-11-12T08:00:00+02:00"
     },
     {
       "id": "m-2026-10-fc",
       "reference": "MMC/FC/03/2026",
       "title": "Third Quarter Ordinary Council Meeting",
       "type": "Ordinary Council Meeting",
+      "committee": null,
       "date": "2026-10-29",
       "startTime": "09:00",
       "venue": "Council Chamber, Civic Centre",
@@ -256,6 +435,7 @@
       "reference": "MMC/SP/01/2026",
       "title": "Special Council Meeting on the 2026 Supplementary Budget",
       "type": "Special Council Meeting",
+      "committee": null,
       "date": "2026-08-14",
       "startTime": "10:00",
       "venue": "Council Chamber, Civic Centre",
@@ -271,6 +451,7 @@
       "reference": "MMC/FC/02/2026",
       "title": "Second Quarter Ordinary Council Meeting",
       "type": "Ordinary Council Meeting",
+      "committee": null,
       "date": "2026-07-30",
       "startTime": "09:00",
       "venue": "Council Chamber, Civic Centre",
@@ -286,6 +467,7 @@
       "reference": "MMC/FC/01/2026",
       "title": "First Quarter Full Council Meeting",
       "type": "Full Council Meeting",
+      "committee": null,
       "date": "2026-04-29",
       "startTime": "09:00",
       "venue": "Council Chamber, Civic Centre",
@@ -301,6 +483,7 @@
       "reference": "MMC/FC/04/2025",
       "title": "Budget Full Council Meeting 2026",
       "type": "Full Council Meeting",
+      "committee": null,
       "date": "2025-12-18",
       "startTime": "09:00",
       "venue": "Council Chamber, Civic Centre",
@@ -316,6 +499,7 @@
       "reference": "MMC/FC/03/2025",
       "title": "Third Quarter Ordinary Council Meeting 2025",
       "type": "Ordinary Council Meeting",
+      "committee": null,
       "date": "2025-10-30",
       "startTime": "09:00",
       "venue": "Council Chamber, Civic Centre",
@@ -371,9 +555,9 @@
       "meetingId": "m-2026-12-fc",
       "number": 4,
       "title": "Reports from committees",
-      "description": "Report of the Finance and General Purposes Committee held on 03 December 2026.",
+      "description": "Report of the Finance Committee held on 03 December 2026.",
       "department": "Finance",
-      "presenter": "Chairperson, Finance and General Purposes Committee",
+      "presenter": "Chairperson, Finance Committee",
       "status": "Published",
       "relatedResolutionIds": [
         "r-2026-12-fgp-01"
@@ -406,7 +590,7 @@
       "meetingId": "m-2026-12-fc",
       "number": 7,
       "title": "Planning and development matters",
-      "description": "Planning applications recommended by the Plans, Works and Development Committee.",
+      "description": "Planning applications recommended by the Planning Committee.",
       "department": "Planning and Development",
       "presenter": "Director of Planning",
       "status": "Published",
@@ -460,6 +644,28 @@
       "id": "m-2026-12-pwd-a02",
       "meetingId": "m-2026-12-pwd",
       "number": 2,
+      "title": "Building plan approvals",
+      "description": "Building plans recommended for approval since the last meeting.",
+      "department": "Planning and Development",
+      "presenter": "Director of Planning",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-12-pwd-a03",
+      "meetingId": "m-2026-12-pwd",
+      "number": 3,
+      "title": "Encroachments on road reserves",
+      "description": "Structures built on road reserves in Peach and Cherry Wards.",
+      "department": "Planning and Development",
+      "presenter": "Director of Planning",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-12-eng-a01",
+      "meetingId": "m-2026-12-eng",
+      "number": 1,
       "title": "Township roads programme progress",
       "description": "Progress on the 2026 township roads rehabilitation programme.",
       "department": "Engineering Services",
@@ -470,9 +676,9 @@
       ]
     },
     {
-      "id": "m-2026-12-pwd-a03",
-      "meetingId": "m-2026-12-pwd",
-      "number": 3,
+      "id": "m-2026-12-eng-a02",
+      "meetingId": "m-2026-12-eng",
+      "number": 2,
       "title": "Drainage works update",
       "description": "Update on emergency drainage works funded by the supplementary budget.",
       "department": "Engineering Services",
@@ -481,6 +687,146 @@
       "relatedResolutionIds": [
         "r-2026-08-01"
       ]
+    },
+    {
+      "id": "m-2026-12-eng-a03",
+      "meetingId": "m-2026-12-eng",
+      "number": 3,
+      "title": "Street light maintenance",
+      "description": "Maintenance plan for the solar street lights on the main township roads.",
+      "department": "Engineering Services",
+      "presenter": "Director of Engineering Services",
+      "status": "Published",
+      "relatedResolutionIds": [
+        "r-2026-07-01"
+      ]
+    },
+    {
+      "id": "m-2027-01-cdf-a01",
+      "meetingId": "m-2027-01-cdf",
+      "number": 1,
+      "title": "2027 CDF community project proposals",
+      "description": "Proposals from Banana, Mango and Plum Wards, including boreholes and a market shelter.",
+      "department": "Planning and Development",
+      "presenter": "District Planning Officer",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2027-01-cdf-a02",
+      "meetingId": "m-2027-01-cdf",
+      "number": 2,
+      "title": "Secondary school bursaries",
+      "description": "Applications for CDF bursaries for the 2027 school year.",
+      "department": "Housing and Social Services",
+      "presenter": "Director of Housing and Social Services",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2027-01-cdf-a03",
+      "meetingId": "m-2027-01-cdf",
+      "number": 3,
+      "title": "Empowerment grants and loans",
+      "description": "Applications from youth and women's groups.",
+      "department": "Housing and Social Services",
+      "presenter": "Director of Housing and Social Services",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-11-aud-a01",
+      "meetingId": "m-2026-11-aud",
+      "number": 1,
+      "title": "Third quarter internal audit report",
+      "description": "Findings of the internal audit for July to September 2026.",
+      "department": "Finance",
+      "presenter": "Chief Internal Auditor",
+      "status": "Discussed",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-11-aud-a02",
+      "meetingId": "m-2026-11-aud",
+      "number": 2,
+      "title": "Follow-up on audit queries",
+      "description": "Progress on queries raised in the last external audit.",
+      "department": "Finance",
+      "presenter": "Director of Finance",
+      "status": "Discussed",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-11-aud-a03",
+      "meetingId": "m-2026-11-aud",
+      "number": 3,
+      "title": "Fixed asset register",
+      "description": "Verification of council vehicles, plant and buildings.",
+      "department": "Finance",
+      "presenter": "Director of Finance",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2026-11-aud-01"
+      ]
+    },
+    {
+      "id": "m-2026-11-hrm-a01",
+      "meetingId": "m-2026-11-hrm",
+      "number": 1,
+      "title": "Staff establishment",
+      "description": "Vacant and frozen positions across departments.",
+      "department": "Human Resources and Administration",
+      "presenter": "Director of Human Resources",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2026-11-hrm-01"
+      ]
+    },
+    {
+      "id": "m-2026-11-hrm-a02",
+      "meetingId": "m-2026-11-hrm",
+      "number": 2,
+      "title": "2027 staff training plan",
+      "description": "Proposed training for council staff in 2027.",
+      "department": "Human Resources and Administration",
+      "presenter": "Director of Human Resources",
+      "status": "Discussed",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-11-hrm-a03",
+      "meetingId": "m-2026-11-hrm",
+      "number": 3,
+      "title": "Staff welfare",
+      "description": "Report on the staff medical scheme and housing allowance arrears.",
+      "department": "Human Resources and Administration",
+      "presenter": "Director of Human Resources",
+      "status": "Deferred",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-11-dmc-a01",
+      "meetingId": "m-2026-11-dmc",
+      "number": 1,
+      "title": "Rainy season preparedness",
+      "description": "Readiness of drains, culverts and evacuation centres.",
+      "department": "Engineering Services",
+      "presenter": "Director of Engineering Services",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2026-11-dmc-01"
+      ]
+    },
+    {
+      "id": "m-2026-11-dmc-a02",
+      "meetingId": "m-2026-11-dmc",
+      "number": 2,
+      "title": "Flood-prone areas",
+      "description": "Households at risk in Guava and Grape Wards.",
+      "department": "Public Health",
+      "presenter": "Director of Public Health",
+      "status": "Discussed",
+      "relatedResolutionIds": []
     },
     {
       "id": "m-2026-12-mgmt-a01",
@@ -757,12 +1103,12 @@
       "version": 1,
       "meetingId": "m-2026-12-fc",
       "agendaItemId": "m-2026-12-fc-a04",
-      "title": "Report of the Finance and General Purposes Committee",
+      "title": "Report of the Finance Committee",
       "category": "Committee report",
       "status": "Superseded",
       "fileKind": "pdf",
       "fileName": "fgp-report-dec-2026-v1.pdf",
-      "sizeBytes": 2767,
+      "sizeBytes": 2746,
       "department": "Finance",
       "description": "First issue. Superseded by version 2.",
       "uploadedAt": "2026-12-05T15:00:00+02:00",
@@ -777,12 +1123,12 @@
       "version": 2,
       "meetingId": "m-2026-12-fc",
       "agendaItemId": "m-2026-12-fc-a04",
-      "title": "Report of the Finance and General Purposes Committee",
+      "title": "Report of the Finance Committee",
       "category": "Committee report",
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "fgp-report-dec-2026-v2.pdf",
-      "sizeBytes": 2974,
+      "sizeBytes": 2953,
       "department": "Finance",
       "description": "Revised: corrected the revenue table on page 2.",
       "uploadedAt": "2026-12-09T08:30:00+02:00",
@@ -937,12 +1283,12 @@
       "version": 1,
       "meetingId": "m-2026-12-pwd",
       "agendaItemId": null,
-      "title": "Agenda: Plans, Works and Development Committee",
+      "title": "Agenda: Planning Committee",
       "category": "Agenda",
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "pwd-dec-2026-agenda.pdf",
-      "sizeBytes": 2662,
+      "sizeBytes": 2622,
       "department": "Planning and Development",
       "description": "",
       "uploadedAt": "2026-12-08T09:00:00+02:00",
@@ -955,17 +1301,237 @@
       "id": "d-pwd-roads",
       "versionGroupId": "d-pwd-roads",
       "version": 1,
-      "meetingId": "m-2026-12-pwd",
-      "agendaItemId": "m-2026-12-pwd-a02",
+      "meetingId": "m-2026-12-eng",
+      "agendaItemId": "m-2026-12-eng-a01",
       "title": "Township Roads Programme Progress Report",
       "category": "Project report",
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "roads-progress-dec-2026.pdf",
-      "sizeBytes": 2668,
+      "sizeBytes": 2651,
       "department": "Engineering Services",
       "description": "",
       "uploadedAt": "2026-12-09T10:00:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-eng-agenda",
+      "versionGroupId": "d-eng-agenda",
+      "version": 1,
+      "meetingId": "m-2026-12-eng",
+      "agendaItemId": null,
+      "title": "Agenda: Engineering Committee",
+      "category": "Agenda",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "eng-dec-2026-agenda.pdf",
+      "sizeBytes": 2624,
+      "department": "Engineering Services",
+      "description": "",
+      "uploadedAt": "2026-12-09T11:00:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-cdf-agenda",
+      "versionGroupId": "d-cdf-agenda",
+      "version": 1,
+      "meetingId": "m-2027-01-cdf",
+      "agendaItemId": null,
+      "title": "Agenda: Constituency Development Fund Committee (CDFC)",
+      "category": "Agenda",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "cdf-jan-2027-agenda.pdf",
+      "sizeBytes": 2682,
+      "department": "Planning and Development",
+      "description": "",
+      "uploadedAt": "2026-12-10T09:00:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-cdf-projects",
+      "versionGroupId": "d-cdf-projects",
+      "version": 1,
+      "meetingId": "m-2027-01-cdf",
+      "agendaItemId": "m-2027-01-cdf-a01",
+      "title": "2027 CDF Community Project Proposals",
+      "category": "Project report",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "cdf-projects-2027.pdf",
+      "sizeBytes": 2800,
+      "department": "Planning and Development",
+      "description": "Community projects proposed by wards for 2027 CDF funding.",
+      "uploadedAt": "2026-12-10T09:10:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-aud-agenda",
+      "versionGroupId": "d-aud-agenda",
+      "version": 1,
+      "meetingId": "m-2026-11-aud",
+      "agendaItemId": null,
+      "title": "Agenda: Audit Committee",
+      "category": "Agenda",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "aud-nov-2026-agenda.pdf",
+      "sizeBytes": 2599,
+      "department": "Finance",
+      "description": "",
+      "uploadedAt": "2026-11-19T09:00:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-aud-report",
+      "versionGroupId": "d-aud-report",
+      "version": 1,
+      "meetingId": "m-2026-11-aud",
+      "agendaItemId": "m-2026-11-aud-a01",
+      "title": "Third Quarter 2026 Internal Audit Report",
+      "category": "Departmental report",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "internal-audit-q3-2026.pdf",
+      "sizeBytes": 2642,
+      "department": "Finance",
+      "description": "",
+      "uploadedAt": "2026-11-19T09:10:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-aud-minutes",
+      "versionGroupId": "d-aud-minutes",
+      "version": 1,
+      "meetingId": "m-2026-11-aud",
+      "agendaItemId": null,
+      "title": "Draft minutes: Audit Committee, 26 November 2026",
+      "category": "Draft minutes",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "aud-minutes-nov-2026.pdf",
+      "sizeBytes": 2638,
+      "department": "Finance",
+      "description": "",
+      "uploadedAt": "2026-12-01T09:00:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-hrm-agenda",
+      "versionGroupId": "d-hrm-agenda",
+      "version": 1,
+      "meetingId": "m-2026-11-hrm",
+      "agendaItemId": null,
+      "title": "Agenda: Human Resource Management Committee",
+      "category": "Agenda",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "hrm-nov-2026-agenda.pdf",
+      "sizeBytes": 2666,
+      "department": "Human Resources and Administration",
+      "description": "",
+      "uploadedAt": "2026-11-12T09:00:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-hrm-establishment",
+      "versionGroupId": "d-hrm-establishment",
+      "version": 1,
+      "meetingId": "m-2026-11-hrm",
+      "agendaItemId": "m-2026-11-hrm-a01",
+      "title": "Staff Establishment Report, November 2026",
+      "category": "Departmental report",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "staff-establishment-nov-2026.pdf",
+      "sizeBytes": 2721,
+      "department": "Human Resources and Administration",
+      "description": "",
+      "uploadedAt": "2026-11-12T09:10:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-hrm-minutes",
+      "versionGroupId": "d-hrm-minutes",
+      "version": 1,
+      "meetingId": "m-2026-11-hrm",
+      "agendaItemId": null,
+      "title": "Draft minutes: Human Resource Management Committee, 19 November 2026",
+      "category": "Draft minutes",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "hrm-minutes-nov-2026.pdf",
+      "sizeBytes": 2705,
+      "department": "Human Resources and Administration",
+      "description": "",
+      "uploadedAt": "2026-11-24T09:00:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-dmc-agenda",
+      "versionGroupId": "d-dmc-agenda",
+      "version": 1,
+      "meetingId": "m-2026-11-dmc",
+      "agendaItemId": null,
+      "title": "Agenda: Disaster Management Committee",
+      "category": "Agenda",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "dmc-nov-2026-agenda.pdf",
+      "sizeBytes": 2644,
+      "department": "Office of the Town Clerk",
+      "description": "",
+      "uploadedAt": "2026-11-05T09:00:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-dmc-plan",
+      "versionGroupId": "d-dmc-plan",
+      "version": 1,
+      "meetingId": "m-2026-11-dmc",
+      "agendaItemId": "m-2026-11-dmc-a01",
+      "title": "2026/2027 Rainy Season Preparedness Plan",
+      "category": "Departmental report",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "rainy-season-plan-2026.pdf",
+      "sizeBytes": 2669,
+      "department": "Engineering Services",
+      "description": "",
+      "uploadedAt": "2026-11-05T09:10:00+02:00",
       "uploadedBy": "Mrs. Blue",
       "budgetYear": null,
       "budgetType": null,
@@ -997,12 +1563,12 @@
       "version": 1,
       "meetingId": "m-2026-12-fgp",
       "agendaItemId": null,
-      "title": "Draft minutes: Finance and General Purposes Committee, 03 December 2026",
+      "title": "Draft minutes: Finance Committee, 03 December 2026",
       "category": "Draft minutes",
       "status": "Awaiting review",
       "fileKind": "pdf",
       "fileName": "fgp-minutes-dec-2026.pdf",
-      "sizeBytes": 2683,
+      "sizeBytes": 2642,
       "department": "Finance",
       "description": "",
       "uploadedAt": "2026-12-05T12:00:00+02:00",
@@ -1022,7 +1588,7 @@
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "financial-performance-q3-2026.pdf",
-      "sizeBytes": 2806,
+      "sizeBytes": 2785,
       "department": "Finance",
       "description": "",
       "uploadedAt": "2026-11-28T09:00:00+02:00",
@@ -1042,7 +1608,7 @@
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "expenditure-q3-2026.pdf",
-      "sizeBytes": 2801,
+      "sizeBytes": 2780,
       "department": "Finance",
       "description": "",
       "uploadedAt": "2026-11-28T09:10:00+02:00",
@@ -1295,7 +1861,7 @@
   "resolutions": [
     {
       "id": "r-2026-12-fgp-01",
-      "reference": "FGP/06/2026/01",
+      "reference": "FIN/06/2026/01",
       "meetingId": "m-2026-12-fgp",
       "agendaItemId": "m-2026-12-fgp-a01",
       "subject": "Recommendation on the 2027 draft budget estimates",
@@ -1518,6 +2084,66 @@
         {
           "date": "2026-06-20",
           "note": "Phase 1 completed.",
+          "author": "Engineering Services"
+        }
+      ]
+    },
+    {
+      "id": "r-2026-11-aud-01",
+      "reference": "AUD/03/2026/01",
+      "meetingId": "m-2026-11-aud",
+      "agendaItemId": "m-2026-11-aud-a03",
+      "subject": "Update of the fixed asset register",
+      "wording": "That the Committee DIRECTS the Director of Finance to complete the verification of council assets and update the fixed asset register.",
+      "department": "Finance",
+      "dateAdopted": "2026-11-26",
+      "targetDate": "2027-03-31",
+      "status": "In progress",
+      "recordStatus": "Recorded",
+      "proposedBy": "c12",
+      "secondedBy": "c03",
+      "progressNotes": [
+        {
+          "date": "2026-12-08",
+          "note": "Vehicles and plant verified; buildings in progress.",
+          "author": "Finance"
+        }
+      ]
+    },
+    {
+      "id": "r-2026-11-hrm-01",
+      "reference": "HRM/04/2026/01",
+      "meetingId": "m-2026-11-hrm",
+      "agendaItemId": "m-2026-11-hrm-a01",
+      "subject": "Filling of critical vacant positions",
+      "wording": "That the Committee RECOMMENDS to Council the filling of six critical vacant positions in Engineering Services and Public Health, subject to Treasury authority.",
+      "department": "Human Resources and Administration",
+      "dateAdopted": "2026-11-19",
+      "targetDate": "2027-02-28",
+      "status": "Pending",
+      "recordStatus": "Recorded",
+      "proposedBy": "c06",
+      "secondedBy": "c04",
+      "progressNotes": []
+    },
+    {
+      "id": "r-2026-11-dmc-01",
+      "reference": "DMC/02/2026/01",
+      "meetingId": "m-2026-11-dmc",
+      "agendaItemId": "m-2026-11-dmc-a01",
+      "subject": "Clearing of drains before the rains",
+      "wording": "That the Committee DIRECTS the Director of Engineering Services to clear all primary drains in Guava and Grape Wards before 15 December 2026.",
+      "department": "Engineering Services",
+      "dateAdopted": "2026-11-12",
+      "targetDate": "2026-12-15",
+      "status": "In progress",
+      "recordStatus": "Recorded",
+      "proposedBy": "c05",
+      "secondedBy": "c08",
+      "progressNotes": [
+        {
+          "date": "2026-12-05",
+          "note": "Guava Ward drains cleared; Grape Ward 60% done.",
           "author": "Engineering Services"
         }
       ]
@@ -1826,15 +2452,7 @@
     ],
     "m-2026-12-fgp": [
       {
-        "councillorId": "c01",
-        "status": "Present"
-      },
-      {
         "councillorId": "c02",
-        "status": "Present"
-      },
-      {
-        "councillorId": "c03",
         "status": "Present"
       },
       {
@@ -1842,19 +2460,21 @@
         "status": "Present"
       },
       {
-        "councillorId": "c05",
-        "status": "Present"
-      },
-      {
         "councillorId": "c06",
         "status": "Present"
       },
       {
-        "councillorId": "c07",
+        "councillorId": "c09",
         "status": "Present"
       },
       {
-        "councillorId": "c08",
+        "councillorId": "c10",
+        "status": "Present"
+      }
+    ],
+    "m-2026-11-aud": [
+      {
+        "councillorId": "c03",
         "status": "Present"
       },
       {
@@ -1866,11 +2486,43 @@
         "status": "Present"
       },
       {
-        "councillorId": "c11",
+        "councillorId": "c12",
+        "status": "Present"
+      }
+    ],
+    "m-2026-11-hrm": [
+      {
+        "councillorId": "c04",
         "status": "Present"
       },
       {
+        "councillorId": "c06",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c08",
+        "status": "Apology received"
+      },
+      {
         "councillorId": "c12",
+        "status": "Present"
+      }
+    ],
+    "m-2026-11-dmc": [
+      {
+        "councillorId": "c01",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c02",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c05",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c08",
         "status": "Present"
       }
     ]
@@ -1880,7 +2532,7 @@
       "id": "n1",
       "date": "2026-12-09",
       "title": "Revised committee report uploaded",
-      "body": "Version 2 of the Finance and General Purposes Committee report has been published for the 17 December Full Council Meeting."
+      "body": "Version 2 of the Finance Committee report has been published for the 17 December Full Council Meeting."
     },
     {
       "id": "n2",

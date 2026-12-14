@@ -1,4 +1,5 @@
 import { describe, expect, it, beforeEach } from "vitest";
+import { COMMITTEES } from "../types";
 import { formatDate, formatZmw, greeting, isOverdue, whenFromToday } from "../lib/format";
 import { checkFile, sniffKind } from "../lib/files";
 import { MockApi } from "../services/mockApi";
@@ -76,7 +77,7 @@ describe("demo-mode store", () => {
   it("blocks councillors from editing", async () => {
     await api.login("cllr-mulenga");
     await expect(
-      api.createMeeting({ title: "X", type: "Committee Meeting", date: "2027-01-10", startTime: "09:00", venue: "Room", status: "Draft", description: "", notice: "", chair: "" }),
+      api.createMeeting({ title: "X", type: "Committee Meeting", date: "2027-01-10", startTime: "09:00", venue: "Room", status: "Draft", description: "", notice: "", chair: "", committee: null }),
     ).rejects.toMatchObject({ status: 403 });
   });
 
@@ -101,6 +102,7 @@ describe("demo-mode store", () => {
       description: "",
       notice: "",
       chair: "",
+      committee: null,
     });
     const a = await api.addAgendaItem(meeting.id, { title: "Opening", description: "", department: "Office of the Town Clerk", presenter: "", status: "Published" });
     const b = await api.addAgendaItem(meeting.id, { title: "Housing report", description: "", department: "Housing and Social Services", presenter: "", status: "Published" });
@@ -119,7 +121,7 @@ describe("demo-mode store", () => {
 
     const v3 = await api.uploadDocument({
       file: file(PDF_BYTES, "report.pdf"),
-      title: "Report of the Finance and General Purposes Committee",
+      title: "Report of the Finance Committee",
       category: "Committee report",
       status: "Published",
       meetingId: "m-2026-12-fc",
@@ -182,5 +184,29 @@ describe("demo data saved by an earlier release", () => {
     expect(me.name).toBe("Cllr. Yellow");
     const profile = await api.councillorProfile(me.councillorId!);
     expect(profile.councillor.ward).toBe("Banana Ward");
+  });
+});
+
+describe("committees", () => {
+  it("match the sample data and every committee has a meeting", async () => {
+    const { default: seedData } = await import("../data/seed.json");
+    expect(seedData.committees).toEqual(COMMITTEES.map((c) => ({ ...c })));
+    localStorage.clear();
+    const api = new MockApi(localStorage);
+    await api.login("sec-mwale");
+    for (const c of COMMITTEES) {
+      expect((await api.listMeetings({ committee: c.name })).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("number committee meetings with the committee's code", async () => {
+    localStorage.clear();
+    const api = new MockApi(localStorage);
+    await api.login("sec-mwale");
+    const m = await api.createMeeting({
+      title: "Audit Committee", type: "Committee Meeting", committee: "Audit Committee", date: "2027-02-11",
+      startTime: "09:30", venue: "Room", status: "Draft", description: "", notice: "", chair: "",
+    });
+    expect(m.reference).toBe("MMC/AUD/01/2027");
   });
 });

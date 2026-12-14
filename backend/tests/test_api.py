@@ -282,7 +282,7 @@ def test_agenda_item_must_belong_to_meeting(login) -> None:
 
 def test_replacing_a_document_creates_new_version(login) -> None:
     client = login(SECRETARY)
-    response = upload(client, title="Report of the Finance and General Purposes Committee", category="Committee report",
+    response = upload(client, title="Report of the Finance Committee", category="Committee report",
                       replacesId="d-fc-fgp-report-v2")
     assert response.status_code == 201
     new = response.json()
@@ -342,7 +342,7 @@ def test_councillor_profile(login) -> None:
     me = client.get("/api/v1/auth/me").json()
     profile = client.get(f"/api/v1/councillors/{me['councillorId']}/profile").json()
     assert {c["name"] for c in profile["councillor"]["committees"]} == {
-        "Finance and General Purposes Committee", "Public Health and Social Services Committee"}
+        "Finance Committee", "Human Resource Management Committee", "Constituency Development Fund Committee (CDFC)"}
     assert profile["proposed"] and all(r["proposedBy"] == "c04" for r in profile["proposed"])
     assert profile["seconded"] and all(r["secondedBy"] == "c04" for r in profile["seconded"])
     assert profile["decisions"] and all(r["recordStatus"] == "Recorded" for r in profile["decisions"])
@@ -371,6 +371,35 @@ def test_movers_are_validated(login) -> None:
     res = client.post("/api/v1/resolutions", json={**body, "proposedBy": "c04", "secondedBy": "c05"}).json()
     assert client.patch(f"/api/v1/resolutions/{res['id']}", json={"secondedBy": "c04"}).status_code == 409
     assert client.patch(f"/api/v1/resolutions/{res['id']}", json={"secondedBy": "c06"}).json()["secondedBy"] == "c06"
+
+
+def test_meetings_filter_by_committee(login) -> None:
+    client = login("cllr-mulenga")
+    audit = client.get("/api/v1/meetings", params={"committee": "Audit Committee"}).json()
+    assert [m["id"] for m in audit] == ["m-2026-11-aud"]
+    assert client.get("/api/v1/meetings", params={"committee": "No such committee"}).status_code == 422
+
+
+def test_every_committee_has_a_meeting_and_members(login) -> None:
+    from app.schemas.models import COMMITTEES
+
+    client = login("sec-mwale")
+    councillors = client.get("/api/v1/councillors").json()
+    for name, _, _ in COMMITTEES:
+        assert client.get("/api/v1/meetings", params={"committee": name}).json(), name
+        assert any(seat["name"] == name for c in councillors for seat in c["committees"]), name
+
+
+def test_committee_meeting_reference_uses_committee_code(login) -> None:
+    client = login("sec-mwale")
+    body = {"title": "Audit Committee", "type": "Committee Meeting", "committee": "Audit Committee",
+            "date": "2027-02-11", "startTime": "09:30", "venue": "Committee Room 2"}
+    meeting = client.post("/api/v1/meetings", json=body).json()
+    assert meeting["reference"] == "MMC/AUD/01/2027" and meeting["committee"] == "Audit Committee"
+    wrong = client.post("/api/v1/meetings", json={**body, "type": "Full Council Meeting"})
+    assert wrong.status_code == 422
+    changed = client.patch(f"/api/v1/meetings/{meeting['id']}", json={"type": "Special Council Meeting"}).json()
+    assert changed["committee"] is None
 
 
 def test_archive_search_covers_metadata(login) -> None:
@@ -407,6 +436,6 @@ def test_seed_matches_frontend_copy() -> None:
     front = Path(__file__).resolve().parents[2] / "frontend" / "src" / "data" / "seed.json"
     exported = json.loads(front.read_text(encoding="utf-8"))
     ours = seed()
-    for key in ("meetings", "agenda", "resolutions", "councillors", "demoUsers", "announcements"):
+    for key in ("meetings", "agenda", "resolutions", "councillors", "demoUsers", "announcements", "committees"):
         assert exported[key] == ours[key], f"{key} differs: run python scripts/build_sample_data.py"
     assert [d["id"] for d in exported["documents"]] == [d["id"] for d in ours["documents"]]

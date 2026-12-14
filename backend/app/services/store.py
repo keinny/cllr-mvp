@@ -20,6 +20,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from app.sample_data import seed as seed_module
+from app.schemas.models import COMMITTEES
 
 LUSAKA = ZoneInfo("Africa/Lusaka")
 SAMPLE_FILES = Path(seed_module.__file__).resolve().parent / "files"
@@ -43,6 +44,9 @@ class NotFound(Exception):
 
 class Conflict(Exception):
     pass
+
+
+COMMITTEE_CODES = {name: code for name, code, _ in COMMITTEES}
 
 
 class Store:
@@ -103,7 +107,7 @@ class Store:
     # ------------------------------------------------------------ meetings
 
     def list_meetings(self, role: str, *, q: str = "", type_: str | None = None, year: int | None = None,
-                      status: str | None = None) -> list[dict[str, Any]]:
+                      status: str | None = None, committee: str | None = None) -> list[dict[str, Any]]:
         q = q.strip().lower()
         with self._lock:
             result = [m for m in self.meetings if self._meeting_visible(m, role)]
@@ -115,6 +119,8 @@ class Store:
             result = [m for m in result if str(m["date"]).startswith(str(year))]
         if status:
             result = [m for m in result if m["status"] == status]
+        if committee:
+            result = [m for m in result if m.get("committee") == committee]
         return sorted(result, key=lambda m: str(m["date"]), reverse=True)
 
     def get_meeting(self, meeting_id: str, role: str) -> dict[str, Any]:
@@ -140,6 +146,7 @@ class Store:
                 "Full Council Meeting": "FC", "Ordinary Council Meeting": "FC", "Special Council Meeting": "SP",
                 "Committee Meeting": "CM", "Management Meeting": "MGT",
             }[data["type"]]
+            prefix = COMMITTEE_CODES.get(data.get("committee") or "", prefix)
             count = sum(1 for m in self.meetings if m["reference"].startswith(f"MMC/{prefix}/") and m["reference"].endswith(year)) + 1
             stamp = now_iso()
             meeting = {
@@ -161,6 +168,9 @@ class Store:
             meeting = self._find(self.meetings, meeting_id)
             if meeting is None:
                 raise NotFound
+            new_type = changes.get("type", meeting["type"])
+            if new_type != "Committee Meeting":
+                changes["committee"] = None  # only committee meetings belong to a committee
             for key, value in changes.items():
                 meeting[key] = str(value) if key == "date" else value
             meeting["updatedAt"] = now_iso()

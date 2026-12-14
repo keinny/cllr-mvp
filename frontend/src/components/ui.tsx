@@ -348,7 +348,7 @@ export function Tabs<T extends string>({
           aria-selected={active === t.id}
           aria-controls={`panel-${t.id}`}
           onClick={() => onChange(t.id)}
-          className={`tap -mb-px whitespace-nowrap border-b-[3px] px-4 font-semibold transition-colors ${
+          className={`tap -mb-px shrink-0 whitespace-nowrap border-b-[3px] px-4 font-semibold transition-colors ${
             active === t.id ? "border-navy-900 text-navy-900" : "border-transparent text-muted hover:text-navy-900"
           }`}
         >

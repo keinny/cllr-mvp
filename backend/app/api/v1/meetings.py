@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from app.api.deps import store_errors
 from app.core.security import any_signed_in, csrf_guard, editors
 from app.schemas.models import (
+    CommitteeName,
     AgendaItem,
     AgendaItemCreate,
     AgendaItemUpdate,
@@ -33,10 +34,11 @@ def list_meetings(
     type: MeetingType | None = None,
     year: int | None = Query(None, ge=2000, le=2100),
     status_: MeetingStatus | None = Query(None, alias="status"),
+    committee: CommitteeName | None = None,
     user: User = Depends(any_signed_in),
     store: Store = Depends(get_store),
 ) -> list[dict[str, Any]]:
-    return store.list_meetings(user["role"], q=q, type_=type, year=year, status=status_)
+    return store.list_meetings(user["role"], q=q, type_=type, year=year, status=status_, committee=committee)
 
 
 @router.post("", response_model=Meeting, status_code=status.HTTP_201_CREATED)
