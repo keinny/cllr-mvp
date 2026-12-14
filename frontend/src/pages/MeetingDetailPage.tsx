@@ -102,7 +102,7 @@ export function MeetingDetailPage() {
           ) : (
             <EmptyState icon={<Gavel />} title="No resolutions recorded for this meeting" />
           ))}
-        {tab === "attendance" && <AttendancePanel attendance={attendance} councillors={councillors} />}
+        {tab === "attendance" && <AttendancePanel attendance={attendance} councillors={meeting.committee ? councillors.filter((c) => c.committees.some((s) => s.name === meeting.committee)) : councillors} />}
       </div>
     </>
   );

@@ -8,3 +8,4 @@
 | 12 December 2026 | Councillor profile (committees, motions proposed and seconded, resolutions of meetings attended); proposer and seconder on resolutions | Claude for Ken | `git revert` this commit |
 | 12 December 2026 | No side panel on phones and tablets; the bottom bar is the only menu there | Claude for Ken | `git revert` this commit |
 | 13 December 2026 | Sample people renamed to colours (Cllr. Yellow, Mrs. Blue) and wards to fruits (Banana Ward); positions and meetings unchanged. Saved demo data in browsers restarts from the new sample | Claude for Ken | `git revert` this commit |
+| 14 December 2026 | Committees: Finance, Planning, Human Resource Management, Audit, Engineering, plus special CDFC and Disaster Management, each with sample meetings, members, papers and resolutions; committee filter on Meetings; committee choice for the Secretary | Claude for Ken | `git revert` this commit |

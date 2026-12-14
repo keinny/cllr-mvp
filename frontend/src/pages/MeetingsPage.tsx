@@ -5,7 +5,7 @@ import { Button, EmptyState, ErrorBlock, LoadingBlock, PageHeader } from "../com
 import { MeetingRow } from "../features/shared";
 import { todayIso } from "../lib/format";
 import { useAsync, useDebouncedInput } from "../lib/useAsync";
-import { MEETING_STATUSES, MEETING_TYPES, type MeetingStatus, type MeetingType } from "../types";
+import { COMMITTEES, MEETING_STATUSES, MEETING_TYPES, type CommitteeName, type MeetingStatus, type MeetingType } from "../types";
 
 const YEARS = [2027, 2026, 2025];
 
@@ -16,8 +16,9 @@ export function MeetingsPage() {
   const type = (params.get("type") ?? "") as MeetingType | "";
   const year = params.get("year") ? Number(params.get("year")) : "";
   const status = (params.get("status") ?? "") as MeetingStatus | "";
+  const committee = (params.get("committee") ?? "") as CommitteeName | "";
 
-  const state = useAsync(() => api.listMeetings({ q, type, year, status }), [api, q, type, year, status]);
+  const state = useAsync(() => api.listMeetings({ q, type, year, status, committee }), [api, q, type, year, status, committee]);
 
   const setFilter = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -30,7 +31,7 @@ export function MeetingsPage() {
   const today = todayIso();
   const upcoming = (state.data ?? []).filter((m) => m.date >= today).sort((a, b) => a.date.localeCompare(b.date));
   const past = (state.data ?? []).filter((m) => m.date < today);
-  const filtered = Boolean(q || type || year || status);
+  const filtered = Boolean(q || type || year || status || committee);
 
   return (
     <>
@@ -40,12 +41,27 @@ export function MeetingsPage() {
         description="Upcoming, current and past meetings. Open a meeting to see its agenda, papers, minutes, resolutions and attendance."
       />
 
-      <section aria-label="Filters" className="card mb-6 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1.4fr_1fr_1.2fr_auto]">
+      <section aria-label="Filters" className="card mb-6 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1.6fr_1.6fr_1.3fr_0.9fr_1.1fr_auto]">
         <div>
           <label htmlFor="mq" className="label">
             Search
           </label>
           <input id="mq" type="search" className="field" placeholder="Title, reference or venue" value={qText} onChange={(e) => setQText(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="mcommittee" className="label">
+            Committee
+          </label>
+          <select id="mcommittee" className="field" value={committee} onChange={(e) => setFilter("committee", e.target.value)}>
+            <option value="">All committees</option>
+            {(["Standing", "Special"] as const).map((kind) => (
+              <optgroup key={kind} label={`${kind} committees`}>
+                {COMMITTEES.filter((c) => c.kind === kind).map((c) => (
+                  <option key={c.name}>{c.name}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
         </div>
         <div>
           <label htmlFor="mtype" className="label">

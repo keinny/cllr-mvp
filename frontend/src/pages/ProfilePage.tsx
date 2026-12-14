@@ -55,9 +55,17 @@ function Profile({ id, own }: { id: string; own: boolean }) {
           {councillor.committees.length ? (
             <ul className="space-y-2">
               {councillor.committees.map((c) => (
-                <li key={c.name} className="card p-4">
-                  <p className="text-lg font-semibold text-navy-900">{c.name}</p>
-                  <p className="text-base text-muted">{c.role}</p>
+                <li key={c.name}>
+                  <Link
+                    to={`/meetings?committee=${encodeURIComponent(c.name)}`}
+                    className="card flex min-h-16 items-center gap-3 p-4 transition hover:border-navy-700 active:bg-navy-50"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-lg font-semibold text-navy-900">{c.name}</span>
+                      <span className="block text-base text-muted">{c.role} · See meetings</span>
+                    </span>
+                    <ChevronRight aria-hidden className="size-6 shrink-0 text-muted" />
+                  </Link>
                 </li>
               ))}
             </ul>

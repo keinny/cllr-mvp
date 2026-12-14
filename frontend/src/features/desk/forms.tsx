@@ -9,6 +9,7 @@ import { errorText, useAsync } from "../../lib/useAsync";
 import { CouncillorSelect } from "../shared";
 import {
   AGENDA_STATUSES,
+  COMMITTEES,
   DEPARTMENTS,
   MEETING_TYPES,
   type AgendaItem,
@@ -38,6 +39,7 @@ const EMPTY_MEETING: MeetingInput = {
   description: "",
   notice: "",
   chair: "",
+  committee: null,
 };
 
 export function MeetingFormDialog({
@@ -65,6 +67,7 @@ export function MeetingFormDialog({
           description: meeting.description,
           notice: meeting.notice,
           chair: meeting.chair,
+          committee: meeting.committee,
         }
       : EMPTY_MEETING,
   );
@@ -118,12 +121,42 @@ export function MeetingFormDialog({
           </Field>
         </div>
         <Field label="Type of meeting" htmlFor="mf-type" error={errors.type}>
-          <select id="mf-type" className="field" value={form.type} onChange={(e) => set("type", e.target.value as MeetingInput["type"])}>
+          <select
+            id="mf-type"
+            className="field"
+            value={form.type}
+            onChange={(e) => {
+              const type = e.target.value as MeetingInput["type"];
+              setForm((f) => ({ ...f, type, committee: type === "Committee Meeting" ? f.committee : null }));
+            }}
+          >
             {MEETING_TYPES.map((t) => (
               <option key={t}>{t}</option>
             ))}
           </select>
         </Field>
+        {form.type === "Committee Meeting" && (
+          <Field label="Committee" htmlFor="mf-committee" hint="The reference number uses the committee's code">
+            <select
+              id="mf-committee"
+              className="field"
+              value={form.committee ?? ""}
+              onChange={(e) => {
+                const committee = (e.target.value || null) as MeetingInput["committee"];
+                setForm((f) => ({ ...f, committee, title: f.title.trim() ? f.title : (committee ?? "") }));
+              }}
+            >
+              <option value="">Choose a committee</option>
+              {(["Standing", "Special"] as const).map((kind) => (
+                <optgroup key={kind} label={`${kind} committees`}>
+                  {COMMITTEES.filter((c) => c.kind === kind).map((c) => (
+                    <option key={c.name}>{c.name}</option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </Field>
+        )}
         <Field label="Chairperson" htmlFor="mf-chair" hint="Optional">
           <input id="mf-chair" className="field" value={form.chair} maxLength={120} onChange={(e) => set("chair", e.target.value)} />
         </Field>

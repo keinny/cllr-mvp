@@ -48,7 +48,7 @@ describe("app", () => {
       </MemoryRouter>,
     );
     expect(await screen.findByRole("heading", { name: "Cllr. Yellow" })).toBeInTheDocument();
-    expect(screen.getByText("Finance and General Purposes Committee")).toBeInTheDocument();
+    expect(screen.getByText("Human Resource Management Committee")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Motions I proposed" })).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /Rehabilitation of Chisokone Market stalls/ }).length).toBeGreaterThan(0);
   });

@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import date as Date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
 
 Role = Literal["councillor", "secretary", "management", "admin"]
@@ -20,6 +20,25 @@ MeetingType = Literal[
     "Full Council Meeting",
     "Committee Meeting",
     "Management Meeting",
+]
+# The council's committees: (name, reference code, kind). The frontend keeps the same list.
+COMMITTEES: list[tuple[str, str, str]] = [
+    ("Finance Committee", "FIN", "Standing"),
+    ("Planning Committee", "PLN", "Standing"),
+    ("Human Resource Management Committee", "HRM", "Standing"),
+    ("Audit Committee", "AUD", "Standing"),
+    ("Engineering Committee", "ENG", "Standing"),
+    ("Constituency Development Fund Committee (CDFC)", "CDF", "Special"),
+    ("Disaster Management Committee", "DMC", "Special"),
+]
+CommitteeName = Literal[
+    "Finance Committee",
+    "Planning Committee",
+    "Human Resource Management Committee",
+    "Audit Committee",
+    "Engineering Committee",
+    "Constituency Development Fund Committee (CDFC)",
+    "Disaster Management Committee",
 ]
 MeetingStatus = Literal[
     "Draft", "Awaiting approval", "Published", "In progress", "Adjourned", "Completed", "Archived"
@@ -95,6 +114,7 @@ class Meeting(CamelModel):
     reference: str
     title: str
     type: MeetingType
+    committee: CommitteeName | None = None
     date: Date
     start_time: str
     venue: str
@@ -116,6 +136,13 @@ class MeetingCreate(CamelModel):
     description: str = Field(default="", max_length=2000)
     notice: str = Field(default="", max_length=4000)
     chair: str = Field(default="", max_length=120)
+    committee: CommitteeName | None = None
+
+    @model_validator(mode="after")
+    def committee_needs_committee_type(self) -> "MeetingCreate":
+        if self.committee and self.type != "Committee Meeting":
+            raise ValueError("Choose a committee only for a committee meeting.")
+        return self
 
 
 class MeetingUpdate(CamelModel):
@@ -128,6 +155,7 @@ class MeetingUpdate(CamelModel):
     description: str | None = Field(default=None, max_length=2000)
     notice: str | None = Field(default=None, max_length=4000)
     chair: str | None = Field(default=None, max_length=120)
+    committee: CommitteeName | None = None
 
 
 class AgendaItem(CamelModel):

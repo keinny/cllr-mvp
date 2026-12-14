@@ -46,6 +46,10 @@ Tap **Profile** at the bottom of the screen (or your name at the top right, then
 
 Tap any motion or resolution to read it. On a resolution, tap the proposer's or seconder's name to see that councillor's profile.
 
+### Committees
+
+On **Meetings & Archive**, choose a committee in the **Committee** box to see only its meetings: Finance, Planning, Human Resource Management, Audit and Engineering, and the special committees (CDFC and Disaster Management). On your profile, tap one of your committees to see its meetings.
+
 ### Finding older minutes and decisions
 
 - **Meetings & Archive** lists all meetings. Use the filters for meeting type, year or status. Open a meeting, then the **Minutes** tab.
@@ -65,7 +69,7 @@ You keep preparing minutes and reports in **Microsoft Word**, as you do now. Cou
 ### Step 1: Create the meeting
 
 1. Go to **Secretary Desk** and tap **New meeting**.
-2. Fill in the title, type, date, start time and venue.
+2. Fill in the title, type, date, start time and venue. For a committee meeting, choose the type **Committee Meeting** and then the **Committee**. The reference number then uses the committee's code, for example MMC/AUD/01/2027.
 3. Choose **Draft** if you are still preparing it (councillors cannot see it), or **Published**.
 4. Tap **Create meeting**.
 

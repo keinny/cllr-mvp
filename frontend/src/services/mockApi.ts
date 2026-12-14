@@ -30,10 +30,11 @@ import type {
   SeedData,
   UploadInput,
 } from "../types";
+import { COMMITTEES } from "../types";
 
 // Bump the version when the sample data changes: browsers then start again from the new seed.
-const STORE_KEY = "councilconnect.demo.store.v2";
-const OLD_STORE_KEYS = ["councilconnect.demo.store.v1"];
+const STORE_KEY = "councilconnect.demo.store.v3";
+const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2"];
 const SESSION_KEY = "councilconnect.demo.session.v1";
 const SAMPLE_DOCS = `${import.meta.env.BASE_URL}sample-docs/`;
 
@@ -183,6 +184,7 @@ export class MockApi implements CouncilApi {
         .filter((m) => !filters.type || m.type === filters.type)
         .filter((m) => !filters.year || m.date.startsWith(String(filters.year)))
         .filter((m) => !filters.status || m.status === filters.status)
+        .filter((m) => !filters.committee || m.committee === filters.committee)
         .sort((a, b) => b.date.localeCompare(a.date)),
     );
   }
@@ -211,11 +213,13 @@ export class MockApi implements CouncilApi {
       "Committee Meeting": "CM",
       "Management Meeting": "MGT",
     }[input.type];
-    const count = this.state.meetings.filter((m) => m.reference.startsWith(`MMC/${prefix}/`) && m.reference.endsWith(year)).length + 1;
+    if (input.committee && input.type !== "Committee Meeting") throw new ApiError(422, "Choose a committee only for a committee meeting.");
+    const code = COMMITTEES.find((c) => c.name === input.committee)?.code ?? prefix;
+    const count = this.state.meetings.filter((m) => m.reference.startsWith(`MMC/${code}/`) && m.reference.endsWith(year)).length + 1;
     const stamp = nowIso();
     const meeting: Meeting = {
       id: newId("m"),
-      reference: `MMC/${prefix}/${String(count).padStart(2, "0")}/${year}`,
+      reference: `MMC/${code}/${String(count).padStart(2, "0")}/${year}`,
       createdAt: stamp,
       updatedAt: stamp,
       ...input,
@@ -233,6 +237,7 @@ export class MockApi implements CouncilApi {
     const meeting = this.state.meetings.find((m) => m.id === id);
     if (!meeting) throw notFound();
     Object.assign(meeting, patch, { updatedAt: nowIso() });
+    if (meeting.type !== "Committee Meeting") meeting.committee = null;
     this.save();
     return structuredClone(meeting);
   }
