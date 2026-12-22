@@ -260,6 +260,7 @@ class ResolutionCreate(CamelModel):
 
 
 class ResolutionUpdate(CamelModel):
+    wording: str | None = Field(default=None, min_length=1, max_length=4000)
     status: ResolutionStatus | None = None
     record_status: RecordStatus | None = None
     target_date: Date | None = None

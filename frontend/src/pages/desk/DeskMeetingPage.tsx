@@ -7,6 +7,7 @@ import { useApp } from "../../app/AppContext";
 import { Badge, Button, ButtonLink, ConfirmDialog, EmptyState, ErrorBlock, FileIcon, LoadingBlock, PageHeader, StatusBadge, Tabs } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { AgendaItemDialog, MeetingFormDialog, ResolutionDialog } from "../../features/desk/forms";
+import { CommitteeRegister } from "../../features/committee";
 import { MeetingMeta, ResolutionRow } from "../../features/shared";
 import { formatBytes, formatShortDate } from "../../lib/format";
 import { errorText, useAsync } from "../../lib/useAsync";
@@ -31,6 +32,7 @@ export function DeskMeetingPage() {
   if (state.error || !state.data) return <ErrorBlock message={state.error ?? ""} onRetry={state.reload} />;
   const { detail, councillors } = state.data;
   const { meeting } = detail;
+  const isCommittee = meeting.type === "Committee Meeting";
 
   const setStatus = async (status: MeetingStatus) => {
     setStatusBusy(true);
@@ -108,14 +110,19 @@ export function DeskMeetingPage() {
         tabs={[
           { id: "agenda", label: "Agenda", count: detail.agenda.length },
           { id: "papers", label: "Papers & minutes", count: detail.documents.filter((d) => d.status !== "Superseded").length },
-          { id: "resolutions", label: "Resolutions", count: detail.resolutions.length },
+          { id: "resolutions", label: isCommittee ? "Items & Resolutions" : "Resolutions", count: detail.resolutions.length },
           { id: "attendance", label: "Attendance" },
         ]}
       />
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === "agenda" && <AgendaManager detail={detail} reload={state.reload} />}
         {tab === "papers" && <PapersManager detail={detail} reload={state.reload} />}
-        {tab === "resolutions" && <ResolutionsManager detail={detail} reload={state.reload} />}
+        {tab === "resolutions" &&
+          (isCommittee ? (
+            <CommitteeRegister detail={detail} councillors={councillors} reload={state.reload} />
+          ) : (
+            <ResolutionsManager detail={detail} reload={state.reload} />
+          ))}
         {tab === "attendance" && <AttendanceEditor detail={detail} councillors={councillors} reload={state.reload} />}
       </div>
 

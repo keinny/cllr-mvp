@@ -490,7 +490,7 @@ export class MockApi implements CouncilApi {
     if (input.agendaItemId && (!item || item.meetingId !== meeting.id)) {
       throw conflict("The agenda item does not belong to the selected meeting.");
     }
-    this.checkMovers(input.proposedBy, input.secondedBy);
+    this.checkMovers(meeting, input.proposedBy, input.secondedBy);
     const count = this.state.resolutions.filter((r) => r.meetingId === meeting.id).length + 1;
     const res: Resolution = {
       id: newId("r"),
@@ -512,9 +512,12 @@ export class MockApi implements CouncilApi {
     const res = this.state.resolutions.find((r) => r.id === id);
     if (!res) throw notFound();
     const { progressNote, ...changes } = patch;
+    if (changes.wording !== undefined && changes.wording !== res.wording && res.recordStatus === "Recorded") {
+      throw conflict("The wording of a recorded decision cannot be changed.");
+    }
     if (changes.proposedBy !== undefined || changes.secondedBy !== undefined) {
       const next = { ...res, ...changes };
-      this.checkMovers(next.proposedBy, next.secondedBy);
+      this.checkMovers(this.state.meetings.find((m) => m.id === res.meetingId), next.proposedBy, next.secondedBy);
     }
     if (changes.recordStatus === "Recorded" && !res.dateAdopted) {
       res.dateAdopted = this.state.meetings.find((m) => m.id === res.meetingId)?.date ?? todayIso();
@@ -525,9 +528,15 @@ export class MockApi implements CouncilApi {
     return structuredClone(res);
   }
 
-  private checkMovers(proposedBy: string | null, secondedBy: string | null) {
+  private checkMovers(meeting: Meeting | undefined, proposedBy: string | null, secondedBy: string | null) {
+    const committee = meeting?.committee;
     for (const id of [proposedBy, secondedBy]) {
-      if (id && !this.state.councillors.some((c) => c.id === id)) throw conflict("Unknown councillor.");
+      if (!id) continue;
+      const councillor = this.state.councillors.find((c) => c.id === id);
+      if (!councillor) throw conflict("Unknown councillor.");
+      if (committee && !councillor.committees.some((s) => s.name === committee)) {
+        throw conflict(`${councillor.name} is not a member of the ${committee}.`);
+      }
     }
     if (proposedBy && proposedBy === secondedBy) throw conflict("The proposer and the seconder must be different councillors.");
   }
