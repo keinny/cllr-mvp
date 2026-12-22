@@ -9,7 +9,7 @@ import type { FileKind } from "../types";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-navy-900 text-white hover:bg-navy-800 disabled:bg-navy-900/50",
+  primary: "bg-brand text-white hover:bg-navy-700 disabled:bg-brand/50",
   secondary: "border border-line bg-white text-navy-900 hover:bg-navy-50 disabled:text-muted",
   ghost: "text-navy-900 hover:bg-navy-50 disabled:text-muted",
   danger: "bg-danger-700 text-white hover:bg-danger-700/90 disabled:opacity-60",
@@ -158,7 +158,7 @@ export function PageHeader({
       )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-navy-900 sm:text-[1.75rem]">{title}</h1>
+          <h1 className="text-2xl font-semibold text-navy-900 sm:text-3xl">{title}</h1>
           {description && <div className="mt-1 max-w-3xl text-muted">{description}</div>}
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -349,7 +349,7 @@ export function Tabs<T extends string>({
           aria-controls={`panel-${t.id}`}
           onClick={() => onChange(t.id)}
           className={`tap -mb-px shrink-0 whitespace-nowrap border-b-[3px] px-4 font-semibold transition-colors ${
-            active === t.id ? "border-navy-900 text-navy-900" : "border-transparent text-muted hover:text-navy-900"
+            active === t.id ? "border-brand text-navy-900" : "border-transparent text-muted hover:text-navy-900"
           }`}
         >
           {t.label}

@@ -60,7 +60,7 @@ export function DocumentActions({ doc, viewUrl, downloadUrl }: { doc: CouncilDoc
         <a
           href={downloadUrl}
           download={doc.fileName}
-          className="tap inline-flex items-center gap-2 rounded-lg bg-navy-900 px-3 py-2 font-semibold text-white hover:bg-navy-800"
+          className="tap inline-flex items-center gap-2 rounded-lg bg-brand px-3 py-2 font-semibold text-white hover:bg-navy-700"
         >
           <Download aria-hidden className="size-5" />
           <span>Download</span>
@@ -139,7 +139,7 @@ export function DocumentViewer({ doc }: { doc: CouncilDocument }) {
         <a
           href={download}
           download={doc.fileName}
-          className="tap mt-4 inline-flex items-center gap-2 rounded-lg bg-navy-900 px-5 py-3 font-semibold text-white hover:bg-navy-800"
+          className="tap mt-4 inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-3 font-semibold text-white hover:bg-navy-700"
         >
           <Download aria-hidden className="size-5" /> Download / Open
         </a>

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
@@ -19,10 +19,24 @@ function renderApp(path: string, api = new MockApi(localStorage)) {
   );
 }
 
+// The sample meetings have fixed dates, so fix "today" too: before the 17 December meeting.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-14T09:00:00+02:00") });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("app", () => {
+  it("shows the council name on the sign-in page and says the data is made up", async () => {
+    renderApp("/login");
+    expect(screen.getByRole("heading", { level: 1, name: "Mansa Municipal Council" })).toBeInTheDocument();
+    expect(screen.getByText(/made-up samples, not records of Mansa Municipal Council/)).toBeInTheDocument();
+  });
+
   it("sends signed-out users to the demo sign-in", async () => {
     renderApp("/resolutions");
-    expect(await screen.findByText("Demonstration sign-in")).toBeInTheDocument();
+    expect(await screen.findByText(/Demonstration sign-in/)).toBeInTheDocument();
   });
 
   it("signs in as a councillor and shows the next meeting, without the Secretary Desk", async () => {
