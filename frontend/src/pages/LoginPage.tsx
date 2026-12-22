@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
-import { Briefcase, FolderKanban, Landmark, Settings2, UserRound } from "lucide-react";
+import { Briefcase, FolderKanban, Settings2, UserRound } from "lucide-react";
 import { ROLE_LABELS, useApp } from "../app/AppContext";
+import { APP_NAME, COUNCIL_NAME, CouncilEmblem } from "../components/brand";
 import { ErrorBlock, LoadingBlock } from "../components/ui";
 import { errorText, useAsync } from "../lib/useAsync";
 import type { Role } from "../types";
@@ -49,37 +50,19 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-navy-900 lg:flex-row">
-      <section className="flex flex-col justify-between px-6 py-8 text-white sm:px-10 lg:w-[42%] lg:py-12">
-        <div className="flex items-center gap-3">
-          <span className="flex size-12 items-center justify-center rounded-xl bg-white/10">
-            <Landmark aria-hidden className="size-7" />
-          </span>
-          <div>
-            <p className="text-xl font-bold">CouncilConnect</p>
-            <p className="text-sm text-white/75">Mwamba Municipal Council</p>
-          </div>
-        </div>
-        <div className="my-10 max-w-md lg:my-0">
-          <h1 className="text-3xl font-bold leading-tight sm:text-4xl">Council papers, on your tablet.</h1>
-          <p className="mt-4 text-lg text-white/80">
-            Meeting packs, agendas, minutes, resolutions and budget papers in one place, instead of printed bundles.
-          </p>
-        </div>
-        <p className="text-sm text-white/60">
-          Mwamba Municipal Council is a fictional council. All records in this demonstration are sample data.
+      <section className="flex flex-col items-center justify-center px-6 py-10 text-center text-white sm:px-10 lg:w-[42%] lg:py-12">
+        <CouncilEmblem className="size-24 lg:size-40" />
+        <h1 className="mt-6 text-3xl font-semibold leading-tight lg:text-4xl">{COUNCIL_NAME}</h1>
+        <p className="mt-2 text-lg text-white/85 lg:text-xl">{APP_NAME}: councillors’ meeting portal</p>
+        <p className="mt-6 hidden max-w-sm text-white/75 sm:block">
+          Agendas, meeting papers, minutes, resolutions and budgets for councillors and council staff.
         </p>
       </section>
 
-      <section className="flex flex-1 items-start justify-center rounded-t-3xl bg-canvas px-4 py-8 sm:px-8 lg:items-center lg:rounded-none lg:rounded-l-3xl">
+      <section className="flex flex-1 items-start justify-center bg-canvas px-4 py-8 sm:px-8 lg:items-center">
         <div className="w-full max-w-xl">
-          <div className="mb-5 rounded-xl border border-warn-800/25 bg-warn-50 p-4 text-[0.95rem] text-ink">
-            <p className="font-semibold">Demonstration sign-in</p>
-            <p>
-              Choose a sample person to see CouncilConnect from their role. There are no passwords in this MVP; a real deployment
-              needs individual accounts with strong passwords and two-step verification.
-            </p>
-          </div>
-          <h2 className="mb-3 text-xl font-bold text-navy-900">Sign in as</h2>
+          <h2 className="text-2xl font-semibold text-navy-900">Sign in</h2>
+          <p className="mb-5 mt-1 text-muted">Demonstration sign-in: choose a sample person. No password is needed.</p>
           {users.loading && <LoadingBlock rows={4} />}
           {users.error && <ErrorBlock message={users.error} onRetry={users.reload} />}
           {error && (
@@ -96,10 +79,10 @@ export function LoginPage() {
                     type="button"
                     onClick={() => choose(u.id)}
                     disabled={busy !== null}
-                    className="card flex h-full w-full flex-col items-start gap-2 p-4 text-left transition hover:border-navy-700 hover:shadow-md disabled:opacity-60"
+                    className="card flex h-full w-full flex-col items-start gap-2 p-4 text-left transition hover:border-brand hover:bg-navy-50 disabled:opacity-60"
                   >
                     <span className="flex items-center gap-2 font-semibold text-navy-900">
-                      <Icon aria-hidden className="size-5" /> {ROLE_LABELS[u.role]}
+                      <Icon aria-hidden className="size-5 text-brand" /> {ROLE_LABELS[u.role]}
                     </span>
                     <span className="font-medium">{u.name}</span>
                     <span className="text-sm text-muted">{u.title}</span>
@@ -110,10 +93,9 @@ export function LoginPage() {
               );
             })}
           </ul>
-          <p className="mt-5 text-sm text-muted">
-            {api.mode === "mock"
-              ? "Running in demo mode: no server is connected, and data stays in this browser."
-              : "Connected to the CouncilConnect API."}
+          <p className="mt-5 border-t border-line pt-4 text-sm text-muted">
+            The people, meetings and figures in this demonstration are made-up samples, not records of {COUNCIL_NAME}.
+            {api.mode === "mock" && " Anything you change stays in this browser."}
           </p>
         </div>
       </section>

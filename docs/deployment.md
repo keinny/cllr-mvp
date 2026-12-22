@@ -18,7 +18,7 @@ Create the GitHub repository as **private** first. Check that no `.env` file and
 
 1. Netlify → **Add new site → Import an existing project → GitHub** → choose the repository.
 2. Netlify reads `netlify.toml`: base directory `frontend`, build command `npm ci && npm run build`, publish directory `dist`, Node 24, SPA fallback (`/* → /index.html 200`) so nested routes work after a refresh, and security headers.
-3. Deploy. With no backend connected, the site runs in **demo mode** (yellow banner; data stays in each visitor's browser).
+3. Deploy. With no backend connected, the site runs in **demo mode** (banner at the top; data stays in each visitor's browser).
 
 Environment variables (Site settings → Environment variables), all optional:
 
@@ -78,7 +78,7 @@ In `netlify.toml`, uncomment the proxy block and set your backend URL:
   force = true
 ```
 
-Keep it **above** the SPA fallback. Commit, push, and Netlify redeploys. The site now detects the API automatically (no yellow banner). Because the browser only ever talks to the Netlify domain, the session cookie is first-party and works on iPad/Safari too.
+Keep it **above** the SPA fallback. Commit, push, and Netlify redeploys. The site now detects the API automatically (no demo banner). Because the browser only ever talks to the Netlify domain, the session cookie is first-party and works on iPad/Safari too.
 
 ## 5. After deploying
 

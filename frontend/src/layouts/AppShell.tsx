@@ -1,18 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import {
-  CalendarDays,
-  FolderKanban,
-  Gavel,
-  Home,
-  Landmark,
-  LogOut,
-  Search,
-  Settings2,
-  UserRound,
-  Wallet,
-} from "lucide-react";
+import { CalendarDays, FolderKanban, Gavel, Home, LogOut, Search, Settings2, UserRound, Wallet } from "lucide-react";
 import { ROLE_LABELS, useApp, useUser } from "../app/AppContext";
+import { APP_NAME, COUNCIL_NAME, CouncilEmblem } from "../components/brand";
 import { Button } from "../components/ui";
 import type { Role } from "../types";
 
@@ -71,7 +61,7 @@ export function AppShell() {
           end={n.end}
           className={({ isActive }) =>
             `tap flex items-center gap-3 rounded-lg px-3 py-2.5 font-semibold transition-colors ${
-              isActive ? "bg-white text-navy-900" : "text-white/85 hover:bg-white/10 hover:text-white"
+              isActive ? "bg-brand text-white" : "text-white/85 hover:bg-white/10 hover:text-white"
             }`
           }
         >
@@ -84,7 +74,7 @@ export function AppShell() {
           to="/admin"
           className={({ isActive }) =>
             `tap mt-auto flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold ${
-              isActive ? "bg-white text-navy-900" : "text-white/75 hover:bg-white/10 hover:text-white"
+              isActive ? "bg-brand text-white" : "text-white/75 hover:bg-white/10 hover:text-white"
             }`
           }
         >
@@ -95,15 +85,13 @@ export function AppShell() {
   );
 
   const brand = (
-    <div className="flex items-center gap-3 px-4 py-4">
-      <span className="flex size-10 items-center justify-center rounded-lg bg-white/10">
-        <Landmark aria-hidden className="size-6 text-white" />
+    <Link to="/" className="flex items-center gap-3 border-b border-white/15 px-4 py-4 text-white">
+      <CouncilEmblem className="size-12" />
+      <span className="leading-tight">
+        <span className="block font-heading font-semibold">{COUNCIL_NAME}</span>
+        <span className="mt-0.5 block text-sm text-white/75">{APP_NAME}</span>
       </span>
-      <div className="leading-tight">
-        <p className="font-bold text-white">CouncilConnect</p>
-        <p className="text-xs text-white/70">Mwamba Municipal Council</p>
-      </div>
-    </div>
+    </Link>
   );
 
   return (
@@ -116,18 +104,22 @@ export function AppShell() {
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-navy-900 side:flex">
         {brand}
         {nav}
-        <p className="px-4 pb-4 text-xs text-white/55">Demonstration MVP · sample data only</p>
+        <p className="px-4 pb-4 text-xs text-white/70">Demonstration · sample data only</p>
       </aside>
 
-      <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-line bg-white">
         {api.mode === "mock" && (
-          <div className="bg-warn-50 px-4 py-1.5 text-center text-sm text-warn-800">
-            Demo mode: data is stored only in this browser. Role checks here are for demonstration; the FastAPI server enforces them in a real deployment.
+          <div className="border-b border-line bg-navy-50 px-4 py-1 text-center text-sm text-muted">
+            Demonstration with sample data. Changes are saved only in this browser.
           </div>
         )}
-        <div className="flex items-center gap-2 px-3 py-2 sm:px-5">
-          <Link to="/" aria-label="CouncilConnect home" className="tap flex shrink-0 items-center justify-center rounded-lg bg-navy-900 text-white side:hidden">
-            <Landmark aria-hidden className="size-6" />
+        <div className="flex items-center gap-2 px-3 py-2 sm:px-5 md:gap-4">
+          <Link to="/" aria-label={`${COUNCIL_NAME}, ${APP_NAME} home`} className="tap flex shrink-0 items-center gap-3 rounded-lg text-navy-900 side:hidden">
+            <CouncilEmblem className="size-11" />
+            <span className="hidden leading-tight md:block">
+              <span className="block font-heading font-semibold">{COUNCIL_NAME}</span>
+              <span className="block text-sm text-muted">{APP_NAME}</span>
+            </span>
           </Link>
           <form role="search" onSubmit={onSearch} className="relative min-w-0 flex-1 sm:max-w-lg">
             <label htmlFor="global-search" className="sr-only">
@@ -165,16 +157,31 @@ export function AppShell() {
                   <p className="text-sm text-muted">{user.title}</p>
                 </div>
                 {user.councillorId && (
-                  <Link role="menuitem" to="/profile" onClick={() => setMenuOpen(false)} className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 hover:bg-navy-50">
+                  <Link
+                    role="menuitem"
+                    to="/profile"
+                    onClick={() => setMenuOpen(false)}
+                    className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 hover:bg-navy-50"
+                  >
                     <UserRound aria-hidden className="size-5" /> My profile
                   </Link>
                 )}
                 {can("admin") && (
-                  <Link role="menuitem" to="/admin" onClick={() => setMenuOpen(false)} className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 hover:bg-navy-50">
+                  <Link
+                    role="menuitem"
+                    to="/admin"
+                    onClick={() => setMenuOpen(false)}
+                    className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 hover:bg-navy-50"
+                  >
                     <Settings2 aria-hidden className="size-5" /> System overview
                   </Link>
                 )}
-                <button role="menuitem" type="button" onClick={onSignOut} className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 text-left hover:bg-navy-50">
+                <button
+                  role="menuitem"
+                  type="button"
+                  onClick={onSignOut}
+                  className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 text-left hover:bg-navy-50"
+                >
                   <LogOut aria-hidden className="size-5" /> Sign out or switch role
                 </button>
               </div>
@@ -188,10 +195,7 @@ export function AppShell() {
       </main>
 
       {/* Phones and tablets: the main sections always one tap away. */}
-      <nav
-        aria-label="Sections"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_8px_rgba(15,41,66,0.06)] side:hidden"
-      >
+      <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] side:hidden">
         <ul className="mx-auto flex max-w-xl">
           {NAV.filter((n) => !n.roles || can(...n.roles)).map((n) => (
             <li key={n.to} className="min-w-0 flex-1">
@@ -199,14 +203,14 @@ export function AppShell() {
                 to={n.to}
                 end={n.end}
                 className={({ isActive }) =>
-                  `flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[0.8rem] font-semibold ${
-                    isActive ? "text-navy-900" : "text-muted hover:text-navy-900"
+                  `flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold sm:text-[0.8rem] ${
+                    isActive ? "text-navy-700" : "text-muted hover:text-navy-900"
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
-                    <span className={`flex h-8 w-14 items-center justify-center rounded-full ${isActive ? "bg-navy-100" : ""}`}>
+                    <span className={`flex h-8 w-14 items-center justify-center rounded-lg ${isActive ? "bg-navy-100" : ""}`}>
                       <n.icon aria-hidden className="size-6" />
                     </span>
                     <span className="max-w-full truncate">{n.short}</span>

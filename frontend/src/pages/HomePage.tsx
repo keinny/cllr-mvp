@@ -49,9 +49,9 @@ export function HomePage() {
   const today = todayIso();
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl lg:max-w-none">
       <header className="mb-5">
-        <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">
+        <h1 className="text-2xl font-semibold text-navy-900 sm:text-3xl">
           {greeting()}, {user.name}
         </h1>
         <p className="mt-1 text-lg text-muted">
@@ -72,51 +72,54 @@ export function HomePage() {
           const late = resolutions.filter((r) => r.recordStatus === "Recorded" && isOverdue(r.targetDate, r.status, today)).length;
 
           return (
-            <div className="space-y-6">
-              <NextMeetingCard meeting={next} today={today} />
-              <UnreadPapers docs={unread} />
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+              <div className="space-y-6">
+                <NextMeetingCard meeting={next} today={today} />
+                <UnreadPapers docs={unread} />
 
-              <section aria-labelledby="shortcuts">
-                <h2 id="shortcuts" className="mb-3 text-xl font-bold text-navy-900">
-                  Go to
-                </h2>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Shortcut to="/meetings" icon={<CalendarDays className="size-7" />} title="Meetings" text="All meetings and minutes" />
-                  <Shortcut
-                    to="/resolutions"
-                    icon={<Gavel className="size-7" />}
-                    title="Resolutions"
-                    text="What the Council decided"
-                    flag={late > 0 ? `${late} late` : undefined}
-                  />
-                  <Shortcut to="/budgets" icon={<Wallet className="size-7" />} title="Budgets" text="Budget and money reports" />
-                  {user.councillorId && (
-                    <Shortcut to="/profile" icon={<UserRound className="size-7" />} title="My profile" text="My committees and motions" />
-                  )}
-                  {can("secretary", "admin") && (
-                    <Shortcut to="/desk" icon={<FolderKanban className="size-7" />} title="Secretary Desk" text="Add meetings and papers" />
-                  )}
-                </div>
-              </section>
-
-              <SearchBox />
-
-              {announcements.length > 0 && (
-                <section aria-labelledby="notices" className="card p-5">
-                  <h2 id="notices" className="mb-1 flex items-center gap-2 text-xl font-bold text-navy-900">
-                    <Bell aria-hidden className="size-6" /> Notices
+                <section aria-labelledby="shortcuts">
+                  <h2 id="shortcuts" className="mb-3 text-xl font-semibold text-navy-900">
+                    Go to
                   </h2>
-                  <ul className="divide-y divide-line">
-                    {announcements.slice(0, MAX_NOTICES_SHOWN).map((n) => (
-                      <li key={n.id} className="py-3">
-                        <p className="text-lg font-semibold">{n.title}</p>
-                        <p className="mt-0.5 text-base leading-relaxed text-ink">{n.body}</p>
-                        <p className="mt-1 text-sm text-muted">{formatDate(n.date)}</p>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Shortcut to="/meetings" icon={<CalendarDays className="size-7" />} title="Meetings" text="All meetings and minutes" />
+                    <Shortcut
+                      to="/resolutions"
+                      icon={<Gavel className="size-7" />}
+                      title="Resolutions"
+                      text="What the Council decided"
+                      flag={late > 0 ? `${late} late` : undefined}
+                    />
+                    <Shortcut to="/budgets" icon={<Wallet className="size-7" />} title="Budgets" text="Budget and money reports" />
+                    {user.councillorId && (
+                      <Shortcut to="/profile" icon={<UserRound className="size-7" />} title="My profile" text="My committees and motions" />
+                    )}
+                    {can("secretary", "admin") && (
+                      <Shortcut to="/desk" icon={<FolderKanban className="size-7" />} title="Secretary Desk" text="Add meetings and papers" />
+                    )}
+                  </div>
                 </section>
-              )}
+              </div>
+              <div className="space-y-6">
+                <SearchBox />
+
+                {announcements.length > 0 && (
+                  <section aria-labelledby="notices" className="card p-5">
+                    <h2 id="notices" className="mb-1 flex items-center gap-2 text-xl font-semibold text-navy-900">
+                      <Bell aria-hidden className="size-5 text-brand" /> Notices
+                    </h2>
+                    <ul className="divide-y divide-line">
+                      {announcements.slice(0, MAX_NOTICES_SHOWN).map((n) => (
+                        <li key={n.id} className="py-3">
+                          <p className="text-lg font-semibold">{n.title}</p>
+                          <p className="mt-0.5 text-base leading-relaxed text-ink">{n.body}</p>
+                          <p className="mt-1 text-sm text-muted">{formatDate(n.date)}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+              </div>
             </div>
           );
         })()}
@@ -137,15 +140,15 @@ function NextMeetingCard({ meeting, today }: { meeting: Meeting | undefined; tod
     return (
       <section className="card p-6 text-center">
         <CalendarDays aria-hidden className="mx-auto size-10 text-muted" />
-        <h2 className="mt-2 text-xl font-bold text-navy-900">No meeting coming up</h2>
+        <h2 className="mt-2 text-xl font-semibold text-navy-900">No meeting coming up</h2>
         <p className="mt-1 text-lg text-muted">The next meeting will show here when the Council Secretary adds it.</p>
       </section>
     );
   }
   return (
-    <section aria-labelledby="next-meeting" className="rounded-2xl bg-navy-900 p-5 text-white shadow-sm sm:p-6">
-      <p className="inline-flex rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">Next meeting · {whenFromToday(meeting.date, today)}</p>
-      <h2 id="next-meeting" className="mt-3 text-2xl font-bold leading-snug">
+    <section aria-labelledby="next-meeting" className="rounded-lg bg-navy-900 p-5 text-white sm:p-6">
+      <p className="text-base font-semibold text-white/80">Next meeting · {whenFromToday(meeting.date, today)}</p>
+      <h2 id="next-meeting" className="mt-1 text-2xl font-semibold leading-snug">
         {meeting.title}
       </h2>
       <ul className="mt-3 space-y-1.5 text-lg text-white/90">
@@ -197,7 +200,7 @@ function UnreadPapers({ docs }: { docs: CouncilDocument[] }) {
   const shown = docs.slice(0, MAX_UNREAD_SHOWN);
   return (
     <section aria-labelledby="unread" className="card p-5">
-      <h2 id="unread" className="text-xl font-bold text-navy-900">
+      <h2 id="unread" className="text-xl font-semibold text-navy-900">
         {docs.length === 1 ? "1 new paper to read" : `${docs.length} new papers to read`}
       </h2>
       <ul className="mt-3 space-y-2">
@@ -205,7 +208,7 @@ function UnreadPapers({ docs }: { docs: CouncilDocument[] }) {
           <li key={d.id}>
             <Link
               to={d.meetingId ? `/meetings/${d.meetingId}/pack?doc=${d.id}` : `/documents/${d.id}`}
-              className="flex min-h-16 items-center gap-3 rounded-xl border border-line bg-white p-3 transition hover:border-navy-700 active:bg-navy-50"
+              className="flex min-h-16 items-center gap-3 rounded-lg border border-line bg-white p-3 transition hover:border-brand active:bg-navy-50"
             >
               <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-info-50 text-info-700">
                 <FileIcon kind={d.fileKind} />
@@ -230,16 +233,13 @@ function UnreadPapers({ docs }: { docs: CouncilDocument[] }) {
 
 function Shortcut({ to, icon, title, text, flag }: { to: string; icon: ReactNode; title: string; text: string; flag?: string }) {
   return (
-    <Link
-      to={to}
-      className="card flex min-h-20 items-center gap-4 p-4 transition hover:border-navy-700 hover:shadow-sm active:bg-navy-50 sm:flex-col sm:items-start sm:gap-2"
-    >
-      <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-900">
+    <Link to={to} className="card flex min-h-20 items-center gap-4 p-4 transition hover:border-brand active:bg-navy-50 sm:flex-col sm:items-start sm:gap-2">
+      <span aria-hidden className="flex shrink-0 items-center text-brand">
         {icon}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
-          <span className="text-lg font-bold text-navy-900">{title}</span>
+          <span className="font-heading text-lg font-semibold text-navy-900">{title}</span>
           {flag && <span className="rounded-full bg-danger-50 px-2 py-0.5 text-sm font-semibold text-danger-700">{flag}</span>}
         </span>
         <span className="block text-base text-muted">{text}</span>
@@ -259,11 +259,11 @@ function SearchBox() {
   };
   return (
     <section aria-labelledby="find" className="card p-5">
-      <h2 id="find" className="text-xl font-bold text-navy-900">
+      <h2 id="find" className="text-xl font-semibold text-navy-900">
         Find a paper
       </h2>
       <p className="mt-0.5 text-base text-muted">Type a word, for example “roads” or “budget”.</p>
-      <form role="search" onSubmit={onSubmit} className="mt-3 flex flex-col gap-3 sm:flex-row">
+      <form role="search" onSubmit={onSubmit} className="mt-3 flex flex-col gap-3 sm:flex-row lg:flex-col">
         <label htmlFor="home-search" className="sr-only">
           Word to search for
         </label>
@@ -272,7 +272,7 @@ function SearchBox() {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          className="field min-h-14 flex-1 text-lg"
+          className="field min-h-14 flex-1 text-lg lg:flex-none"
           minLength={2}
           enterKeyHint="search"
         />
