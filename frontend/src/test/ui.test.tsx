@@ -172,6 +172,18 @@ describe("app", () => {
     expect(screen.queryByRole("button", { name: "Unlock Attend meeting" })).not.toBeInTheDocument();
   });
 
+  it("shows the Secretary who attended, with ward, phone number and email", async () => {
+    const { api } = await renderAs("sec-mwale", "/desk/meetings/m-2026-11-hrm?tab=register");
+    const row = (await screen.findByText("Cllr. Yellow")).closest("tr")!;
+    expect(within(row).getByText("Banana Ward")).toBeInTheDocument();
+    expect(within(row).getByRole("link", { name: "0900 000 004" })).toBeInTheDocument();
+    expect(within(row).getByRole("link", { name: "yellow@example.com" })).toBeInTheDocument();
+    expect(screen.queryByText("Cllr. Purple")).not.toBeInTheDocument(); // absent
+    await api.login("cllr-mulenga");
+    await expect(api.attendanceRegister("m-2026-11-hrm")).rejects.toThrow("role");
+    expect(JSON.stringify(await api.councillors())).not.toContain("example.com");
+  });
+
   it("filters the resolutions register", async () => {
     const api = new MockApi(localStorage);
     await api.login("cllr-mulenga");

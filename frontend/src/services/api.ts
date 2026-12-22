@@ -22,6 +22,7 @@ import type {
   MeetingFilters,
   MeetingInput,
   MeetingPatch,
+  RegisterEntry,
   Resolution,
   ResolutionFilters,
   ResolutionInput,
@@ -51,6 +52,8 @@ export interface CouncilApi {
   deleteAgendaItem(meetingId: string, itemId: string): Promise<void>;
   reorderAgenda(meetingId: string, itemIds: string[]): Promise<AgendaItem[]>;
   setAttendance(meetingId: string, records: AttendanceEntry[]): Promise<AttendanceRecord[]>;
+  /** Who attended, with contact details. Secretary and Administrator only. */
+  attendanceRegister(meetingId: string): Promise<RegisterEntry[]>;
   /** ICT only: unlock "Attend meeting" once the meeting has started, or lock it again. */
   setAttendanceOpen(meetingId: string, open: boolean): Promise<MeetingDetail>;
   /** Mark the signed-in councillor present, with their signature. Returns the meeting with its resolutions. */

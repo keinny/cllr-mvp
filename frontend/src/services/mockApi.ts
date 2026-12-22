@@ -23,6 +23,7 @@ import type {
   MeetingFilters,
   MeetingInput,
   MeetingPatch,
+  RegisterEntry,
   Resolution,
   ResolutionFilters,
   ResolutionInput,
@@ -357,6 +358,19 @@ export class MockApi implements CouncilApi {
     return this.attendanceFor(meetingId).map(({ signature, ...record }) =>
       signature && (this.canEdit(viewer) || record.councillorId === viewer.councillorId) ? { ...record, signature } : record,
     );
+  }
+
+  async attendanceRegister(meetingId: string): Promise<RegisterEntry[]> {
+    await delay();
+    this.findMeeting(meetingId, this.requireEditor());
+    const records = new Map(this.attendanceFor(meetingId).map((r) => [r.councillorId, r]));
+    return this.state.councillors
+      .filter((c) => records.get(c.id)?.status === "Present")
+      .map((c) => {
+        const { signedAt = null, signature = null } = records.get(c.id)!;
+        const contact = seed.councillorContacts[c.id];
+        return structuredClone({ councillorId: c.id, name: c.name, ward: c.ward, phone: contact?.phone ?? null, email: contact?.email ?? null, signedAt, signature });
+      });
   }
 
   async setAttendanceOpen(meetingId: string, open: boolean) {

@@ -69,6 +69,7 @@ class Store:
         self.council_name: str = data["councilName"]
         self.demo_users: list[dict[str, Any]] = data["demoUsers"]
         self.councillors: list[dict[str, Any]] = data["councillors"]
+        self.councillor_contacts: dict[str, dict[str, str]] = data["councillorContacts"]
         self.meetings: list[dict[str, Any]] = data["meetings"]
         self.agenda: list[dict[str, Any]] = data["agenda"]
         self.documents: list[dict[str, Any]] = data["documents"]
@@ -551,6 +552,19 @@ class Store:
                 if record["councillorId"] != viewer.get("councillorId"):
                     record.pop("signature", None)
         return records
+
+    def attendance_register(self, meeting_id: str) -> list[dict[str, Any]]:
+        """Who attended, with contact details from their accounts. For the Secretary and Admin only."""
+        records = {r["councillorId"]: r for r in self.get_attendance(meeting_id, SYSTEM)}
+        return [
+            {
+                "councillorId": c["id"], "name": c["name"], "ward": c["ward"],
+                "phone": None, "email": None, **self.councillor_contacts.get(c["id"], {}),
+                "signedAt": records[c["id"]].get("signedAt"), "signature": records[c["id"]].get("signature"),
+            }
+            for c in self.councillors
+            if records.get(c["id"], {}).get("status") == "Present"
+        ]
 
     def set_attendance(self, meeting_id: str, records: list[dict[str, str]]) -> list[dict[str, Any]]:
         with self._lock:
