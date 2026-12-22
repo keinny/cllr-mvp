@@ -325,6 +325,18 @@ class AttendanceRecord(CamelModel):
     signature: Signature | None = None
 
 
+class RegisterEntry(CamelModel):
+    """One councillor who attended. Holds contact details, so only editors may read it."""
+
+    councillor_id: str
+    name: str
+    ward: str
+    phone: str | None
+    email: str | None
+    signed_at: datetime | None
+    signature: Signature | None
+
+
 class AttendanceEntry(CamelModel):
     """What the Secretary may set. Signatures come only from the councillor's own sign-in."""
 

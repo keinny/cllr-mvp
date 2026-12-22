@@ -137,6 +137,7 @@ You can publish or unpublish a paper later from the **Papers & minutes** tab, an
 - For other meetings, in the **Resolutions** tab, tap **Add resolution**. Save it as a **Draft** until the minutes are confirmed, then open it and tap **Mark as recorded decision**. Departments' progress can be added as notes with a new status.
 - When you add a resolution, choose who **proposed** and who **seconded** it. It then shows on those councillors' profiles. You can correct the names later on the resolution's page.
 - Members of a committee mark themselves present with **Attend meeting**. Only the **ICT officer** can unlock it: from the meeting's start time, open the meeting and tap **Unlock Attend meeting**. If the meeting starts early, correct the start time under **Edit details** first. Signatures appear in the **Attendance** tab. If a member cannot sign, choose *Present* for them there so that they can propose and second.
+- The **Register** tab lists everyone who attended, with name, ward, phone number, email and signature. The details come from each councillor's account. Only the Secretary and the ICT Officer can see it.
 - In the **Attendance** tab, choose *Present*, *Absent*, *Apology received* or *Not yet recorded* for each councillor and tap **Save attendance**. CouncilConnect does not calculate a quorum; that depends on the Standing Orders.
 
 ### Publishing the meeting

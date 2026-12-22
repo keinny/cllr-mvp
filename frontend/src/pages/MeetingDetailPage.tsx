@@ -2,6 +2,7 @@ import { useParams, useSearchParams, Link } from "react-router";
 import { BookOpenText, FileText, FolderKanban, Gavel, Info, LockKeyhole, PenLine, Users } from "lucide-react";
 import { useApp, useUser } from "../app/AppContext";
 import { Badge, Button, ButtonLink, EmptyState, ErrorBlock, LoadingBlock, Notice, PageHeader, StatusBadge, Tabs } from "../components/ui";
+import { AttendanceRegister } from "../features/attendanceRegister";
 import { CommitteeRegister, meetingMembers } from "../features/committee";
 import { AttendanceLockCard, SignInForm, useWaitForUnlock } from "../features/signIn";
 import { DocumentRow, MeetingMeta, ResolutionRow } from "../features/shared";
@@ -160,7 +161,12 @@ export function MeetingDetailPage() {
           ) : (
             <EmptyState icon={<Gavel />} title="No resolutions recorded for this meeting" />
           ))}
-        {tab === "attendance" && <AttendancePanel attendance={attendance} councillors={meetingMembers(meeting, councillors)} />}
+        {tab === "attendance" && (
+          <div className="space-y-6">
+            {can("secretary", "admin") && <AttendanceRegister detail={detail} />}
+            <AttendancePanel attendance={attendance} councillors={meetingMembers(meeting, councillors)} />
+          </div>
+        )}
       </div>
     </>
   );

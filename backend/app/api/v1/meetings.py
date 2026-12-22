@@ -21,6 +21,7 @@ from app.schemas.models import (
     MeetingStatus,
     MeetingType,
     MeetingUpdate,
+    RegisterEntry,
     SignInRequest,
 )
 from app.services.store import Store, get_store
@@ -108,6 +109,12 @@ def get_attendance(meeting_id: str, user: User = Depends(any_signed_in), store: 
 def set_attendance(meeting_id: str, body: AttendanceUpdate, _: User = Depends(editors), store: Store = Depends(get_store)) -> list[dict[str, Any]]:
     with store_errors():
         return store.set_attendance(meeting_id, [r.model_dump(by_alias=True) for r in body.records])
+
+
+@router.get("/{meeting_id}/register", response_model=list[RegisterEntry])
+def attendance_register(meeting_id: str, _: User = Depends(editors), store: Store = Depends(get_store)) -> list[dict[str, Any]]:
+    with store_errors():
+        return store.attendance_register(meeting_id)
 
 
 @router.put("/{meeting_id}/attendance/lock", response_model=MeetingDetail)

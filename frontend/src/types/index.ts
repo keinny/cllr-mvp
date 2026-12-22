@@ -208,6 +208,17 @@ export interface AttendanceRecord extends AttendanceEntry {
   signature?: Signature | null;
 }
 
+/** One councillor who attended, with contact details. For the Secretary and Administrator only. */
+export interface RegisterEntry {
+  councillorId: string;
+  name: string;
+  ward: string;
+  phone: string | null;
+  email: string | null;
+  signedAt: string | null;
+  signature: Signature | null;
+}
+
 export interface MeetingAccess {
   /** closed until ICT unlocks "Attend meeting", then open for signing, then finished. */
   stage: "closed" | "open" | "finished";
@@ -346,6 +357,7 @@ export interface SeedData {
   councilName: string;
   demoUsers: DemoUser[];
   councillors: Councillor[];
+  councillorContacts: Record<string, { phone: string; email: string }>;
   meetings: Meeting[];
   agenda: AgendaItem[];
   documents: CouncilDocument[];

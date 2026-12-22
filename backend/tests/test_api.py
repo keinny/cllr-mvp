@@ -519,6 +519,24 @@ def test_signatures_are_private_and_cannot_be_forged(login, clock) -> None:
     assert access(login(COUNCILLOR))["locked"]
 
 
+def test_register_lists_who_attended_with_contacts(login, clock) -> None:
+    unlock(login)
+    sign(login(COUNCILLOR))
+    records = [{"councillorId": "c10", "status": "Present"}, {"councillorId": "c05", "status": "Absent"}]
+    login(SECRETARY).put(f"/api/v1/meetings/{CDFC}/attendance", json={"records": records})
+    url = f"/api/v1/meetings/{CDFC}/register"
+    for user in (SECRETARY, ADMIN):
+        yellow, gold = login(user).get(url).json()
+        assert (yellow["name"], yellow["ward"]) == ("Cllr. Yellow", "Banana Ward")
+        assert (yellow["phone"], yellow["email"]) == ("0900 000 004", "yellow@example.com")
+        assert yellow["signedAt"] and yellow["signature"]
+        assert gold["councillorId"] == "c10" and gold["signedAt"] is None
+    for user in (COUNCILLOR, MANAGEMENT):
+        client = login(user)
+        assert client.get(url).status_code == 403
+        assert "example.com" not in client.get("/api/v1/councillors").text + client.get(f"/api/v1/meetings/{CDFC}").text
+
+
 def test_wording_is_locked_once_recorded(login) -> None:
     client = login(SECRETARY)
     url = "/api/v1/resolutions/r-2026-12-fgp-01"

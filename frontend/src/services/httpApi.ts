@@ -17,6 +17,7 @@ import type {
   MeetingFilters,
   MeetingInput,
   MeetingPatch,
+  RegisterEntry,
   Resolution,
   ResolutionFilters,
   ResolutionInput,
@@ -120,6 +121,9 @@ export class HttpApi implements CouncilApi {
   }
   reorderAgenda(meetingId: string, itemIds: string[]) {
     return this.request<AgendaItem[]>(`/meetings/${encodeURIComponent(meetingId)}/agenda`, this.json("PUT", { itemIds }));
+  }
+  attendanceRegister(meetingId: string) {
+    return this.request<RegisterEntry[]>(`/meetings/${encodeURIComponent(meetingId)}/register`);
   }
   setAttendanceOpen(meetingId: string, open: boolean) {
     return this.request<MeetingDetail>(`/meetings/${encodeURIComponent(meetingId)}/attendance/lock`, this.json("PUT", { open }));

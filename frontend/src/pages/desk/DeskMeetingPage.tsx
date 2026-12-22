@@ -7,6 +7,7 @@ import { useApp } from "../../app/AppContext";
 import { Badge, Button, ButtonLink, ConfirmDialog, EmptyState, ErrorBlock, FileIcon, LoadingBlock, PageHeader, StatusBadge, Tabs } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { AgendaItemDialog, MeetingFormDialog, ResolutionDialog } from "../../features/desk/forms";
+import { AttendanceRegister } from "../../features/attendanceRegister";
 import { CommitteeRegister, meetingMembers } from "../../features/committee";
 import { AttendanceLockCard, SignatureImage } from "../../features/signIn";
 import { MeetingMeta, ResolutionRow } from "../../features/shared";
@@ -14,7 +15,7 @@ import { formatBytes, formatDateTime, formatShortDate } from "../../lib/format";
 import { errorText, useAsync } from "../../lib/useAsync";
 import { ATTENDANCE_STATUSES, type AgendaItem, type AttendanceStatus, type CouncilDocument, type MeetingDetail, type MeetingStatus } from "../../types";
 
-type Tab = "agenda" | "papers" | "resolutions" | "attendance";
+type Tab = "agenda" | "papers" | "resolutions" | "attendance" | "register";
 
 export function DeskMeetingPage() {
   const { meetingId = "" } = useParams();
@@ -115,6 +116,7 @@ export function DeskMeetingPage() {
           { id: "papers", label: "Papers & minutes", count: detail.documents.filter((d) => d.status !== "Superseded").length },
           { id: "resolutions", label: isCommittee ? "Items & Resolutions" : "Resolutions", count: detail.resolutions.length },
           { id: "attendance", label: "Attendance" },
+          { id: "register", label: "Register" },
         ]}
       />
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
@@ -126,6 +128,7 @@ export function DeskMeetingPage() {
           ) : (
             <ResolutionsManager detail={detail} reload={state.reload} />
           ))}
+        {tab === "register" && <AttendanceRegister detail={detail} />}
         {tab === "attendance" && <AttendanceEditor detail={detail} councillors={meetingMembers(meeting, councillors)} reload={state.reload} />}
       </div>
 
