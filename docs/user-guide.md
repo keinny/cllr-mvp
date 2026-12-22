@@ -118,7 +118,8 @@ You can publish or unpublish a paper later from the **Papers & minutes** tab, an
 
 ### Resolutions and attendance
 
-- In the **Resolutions** tab, tap **Add resolution**. Save it as a **Draft** until the minutes are confirmed, then open it and tap **Mark as recorded decision**. Departments' progress can be added as notes with a new status.
+- For a **committee meeting**, open **Items & Resolutions**. Tap **Add item** to write an item, the resolution made, and who proposed and seconded it, or tap **Write resolution** on an item already on the agenda. Only members of that committee can be chosen. Tick **Confirmed in the minutes** once the minutes are confirmed; after that the wording is locked.
+- For other meetings, in the **Resolutions** tab, tap **Add resolution**. Save it as a **Draft** until the minutes are confirmed, then open it and tap **Mark as recorded decision**. Departments' progress can be added as notes with a new status.
 - When you add a resolution, choose who **proposed** and who **seconded** it. It then shows on those councillors' profiles. You can correct the names later on the resolution's page.
 - In the **Attendance** tab, choose *Present*, *Absent*, *Apology received* or *Not yet recorded* for each councillor and tap **Save attendance**. CouncilConnect does not calculate a quorum; that depends on the Standing Orders.
 

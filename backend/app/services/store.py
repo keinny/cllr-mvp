@@ -372,7 +372,7 @@ class Store:
                 item = self._find(self.agenda, data["agendaItemId"])
                 if item is None or item["meetingId"] != meeting["id"]:
                     raise Conflict("The agenda item does not belong to the selected meeting.")
-            self._check_movers(data.get("proposedBy"), data.get("secondedBy"))
+            self._check_movers(meeting, data.get("proposedBy"), data.get("secondedBy"))
             prefix = meeting["reference"].split("/", 1)[1]
             count = sum(1 for r in self.resolutions if r["meetingId"] == meeting["id"]) + 1
             recorded = data["recordStatus"] == "Recorded"
@@ -397,8 +397,12 @@ class Store:
             res = self._find(self.resolutions, res_id)
             if res is None:
                 raise NotFound
+            if changes.get("wording") is None:
+                changes.pop("wording", None)
+            elif changes["wording"] != res["wording"] and res["recordStatus"] == "Recorded":
+                raise Conflict("The wording of a recorded decision cannot be changed.")
             if "proposedBy" in changes or "secondedBy" in changes:
-                self._check_movers(changes.get("proposedBy", res["proposedBy"]), changes.get("secondedBy", res["secondedBy"]))
+                self._check_movers(self._find(self.meetings, res["meetingId"]), changes.get("proposedBy", res["proposedBy"]), changes.get("secondedBy", res["secondedBy"]))
             note = changes.pop("progressNote", None)
             if "targetDate" in changes and changes["targetDate"] is not None:
                 changes["targetDate"] = str(changes["targetDate"])
@@ -410,10 +414,17 @@ class Store:
                 res["progressNotes"].append({"date": str(datetime.now(LUSAKA).date()), "note": note, "author": author})
             return res
 
-    def _check_movers(self, proposed_by: str | None, seconded_by: str | None) -> None:
+    def _check_movers(self, meeting: dict[str, Any] | None, proposed_by: str | None, seconded_by: str | None) -> None:
+        """Movers must be different councillors and, at a committee meeting, members of that committee."""
+        committee = meeting["committee"] if meeting else None
         for councillor_id in (proposed_by, seconded_by):
-            if councillor_id and self._find(self.councillors, councillor_id) is None:
+            if not councillor_id:
+                continue
+            councillor = self._find(self.councillors, councillor_id)
+            if councillor is None:
                 raise Conflict("Unknown councillor.")
+            if committee and all(seat["name"] != committee for seat in councillor["committees"]):
+                raise Conflict(f"{councillor['name']} is not a member of the {committee}.")
         if proposed_by and proposed_by == seconded_by:
             raise Conflict("The proposer and the seconder must be different councillors.")
 

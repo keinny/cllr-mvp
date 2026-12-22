@@ -2,6 +2,7 @@ import { useParams, useSearchParams, Link } from "react-router";
 import { BookOpenText, FileText, FolderKanban, Gavel, Info, Users } from "lucide-react";
 import { useApp } from "../app/AppContext";
 import { Badge, ButtonLink, EmptyState, ErrorBlock, LoadingBlock, Notice, PageHeader, StatusBadge, Tabs } from "../components/ui";
+import { CommitteeRegister } from "../features/committee";
 import { DocumentRow, MeetingMeta, ResolutionRow } from "../features/shared";
 import { useAsync } from "../lib/useAsync";
 import { ATTENDANCE_STATUSES, type AgendaItem, type CouncilDocument, type MeetingDetail } from "../types";
@@ -19,7 +20,8 @@ export function MeetingDetailPage() {
     return { detail, councillors };
   }, [api, meetingId]);
 
-  if (state.loading) return <LoadingBlock rows={5} />;
+  // Keep the page while it reloads after a save, but not when a different meeting is opened.
+  if (state.loading && state.data?.detail.meeting.id !== meetingId) return <LoadingBlock rows={5} />;
   if (state.error || !state.data) {
     return (
       <>
@@ -33,6 +35,7 @@ export function MeetingDetailPage() {
   const { meeting, agenda, documents, resolutions, attendance } = detail;
   const minutes = documents.filter((d) => MINUTE_CATEGORIES.has(d.category) && d.status !== "Superseded");
   const current = documents.filter((d) => d.status !== "Superseded");
+  const isCommittee = meeting.type === "Committee Meeting";
 
   return (
     <>
@@ -71,7 +74,7 @@ export function MeetingDetailPage() {
           { id: "overview", label: "Overview" },
           { id: "agenda", label: "Agenda & Papers", count: agenda.length },
           { id: "minutes", label: "Minutes", count: minutes.length },
-          { id: "resolutions", label: "Resolutions", count: resolutions.length },
+          { id: "resolutions", label: isCommittee ? "Items & Resolutions" : "Resolutions", count: resolutions.length },
           { id: "attendance", label: "Attendance" },
         ]}
       />
@@ -92,7 +95,9 @@ export function MeetingDetailPage() {
               Minutes are uploaded by the Council Secretary after the meeting.
             </EmptyState>
           ))}
+        {tab === "resolutions" && isCommittee && <CommitteeRegister detail={detail} councillors={councillors} reload={state.reload} />}
         {tab === "resolutions" &&
+          !isCommittee &&
           (resolutions.length ? (
             <div className="space-y-2">
               {resolutions.map((r) => (

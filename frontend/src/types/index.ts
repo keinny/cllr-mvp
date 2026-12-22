@@ -282,6 +282,8 @@ export interface ResolutionInput {
 }
 
 export interface ResolutionPatch {
+  /** Refused once the resolution is a recorded decision. */
+  wording?: string;
   status?: ResolutionStatus;
   recordStatus?: RecordStatus;
   targetDate?: string | null;

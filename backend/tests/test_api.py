@@ -373,6 +373,24 @@ def test_movers_are_validated(login) -> None:
     assert client.patch(f"/api/v1/resolutions/{res['id']}", json={"secondedBy": "c06"}).json()["secondedBy"] == "c06"
 
 
+def test_committee_movers_must_be_members(login) -> None:
+    client = login(SECRETARY)
+    body = {"meetingId": "m-2026-12-eng", "agendaItemId": "m-2026-12-eng-a02", "subject": "Drainage", "wording": "That X", "department": "Engineering Services"}
+    refused = client.post("/api/v1/resolutions", json={**body, "proposedBy": "c04", "secondedBy": "c05"})
+    assert refused.status_code == 409 and "not a member" in refused.text
+    res = client.post("/api/v1/resolutions", json={**body, "proposedBy": "c05", "secondedBy": "c07"}).json()
+    assert client.patch(f"/api/v1/resolutions/{res['id']}", json={"secondedBy": "c04"}).status_code == 409
+
+
+def test_wording_is_locked_once_recorded(login) -> None:
+    client = login(SECRETARY)
+    url = "/api/v1/resolutions/r-2026-12-fgp-01"
+    assert client.patch(url, json={"wording": "That Y"}).json()["wording"] == "That Y"
+    assert client.patch(url, json={"recordStatus": "Recorded"}).status_code == 200
+    assert client.patch(url, json={"wording": "That Z"}).status_code == 409
+    assert client.patch(url, json={"wording": "That Y", "status": "Completed"}).status_code == 200
+
+
 def test_meetings_filter_by_committee(login) -> None:
     client = login("cllr-mulenga")
     audit = client.get("/api/v1/meetings", params={"committee": "Audit Committee"}).json()
