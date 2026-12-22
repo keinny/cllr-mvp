@@ -29,7 +29,7 @@ def list_documents(
     user: User = Depends(any_signed_in),
     store: Store = Depends(get_store),
 ) -> list[dict[str, Any]]:
-    return store.list_documents(user["role"], meeting_id=meeting_id, category=category, status=status_, q=q,
+    return store.list_documents(user, meeting_id=meeting_id, category=category, status=status_, q=q,
                                 year=year, department=department)
 
 
@@ -78,13 +78,13 @@ async def upload_document(
 @router.get("/{doc_id}", response_model=Document)
 def get_document(doc_id: str, user: User = Depends(any_signed_in), store: Store = Depends(get_store)) -> dict[str, Any]:
     with store_errors():
-        return store.get_document(doc_id, user["role"])
+        return store.get_document(doc_id, user)
 
 
 @router.get("/{doc_id}/versions", response_model=list[Document])
 def document_versions(doc_id: str, user: User = Depends(any_signed_in), store: Store = Depends(get_store)) -> list[dict[str, Any]]:
     with store_errors():
-        return store.document_versions(doc_id, user["role"])
+        return store.document_versions(doc_id, user)
 
 
 @router.patch("/{doc_id}", response_model=Document)
@@ -101,7 +101,7 @@ def download_document(
     store: Store = Depends(get_store),
 ) -> FileResponse:
     with store_errors():
-        doc = store.get_document(doc_id, user["role"])
+        doc = store.get_document(doc_id, user)
     path = store.file_path(doc_id)
     if not path.is_file():
         raise HTTPException(status.HTTP_404_NOT_FOUND, "The file is no longer available (uploads reset when the server restarts).")

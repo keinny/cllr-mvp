@@ -8,7 +8,7 @@ text field has a length limit.
 from __future__ import annotations
 
 from datetime import date as Date, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pydantic.alias_generators import to_camel
@@ -122,6 +122,7 @@ class Meeting(CamelModel):
     description: str
     notice: str
     chair: str
+    attendance_opened_at: datetime | None = None  # when ICT unlocked "Attend meeting"
     created_at: datetime
     updated_at: datetime
 
@@ -292,13 +293,55 @@ class CouncillorProfile(CamelModel):
     decisions: list[Resolution]
 
 
+class Signature(CamelModel):
+    """Drawn with a finger (lines of x, y, x, y... on a 600 by 200 pad) or typed as a name."""
+
+    strokes: list[Annotated[list[Annotated[int, Field(ge=0, le=600)]], Field(min_length=2, max_length=4000)]] = Field(default=[], max_length=60)
+    typed_name: str | None = Field(default=None, min_length=2, max_length=120)
+
+    @model_validator(mode="after")
+    def must_be_signed(self) -> "Signature":
+        points = sum(len(line) for line in self.strokes) // 2
+        if any(len(line) % 2 for line in self.strokes) or points > 4000:
+            raise ValueError("The signature could not be read. Clear it and sign again.")
+        if points < 5 and not (self.typed_name or "").strip():
+            raise ValueError("Sign in the box or type your full name.")
+        return self
+
+
+class SignInRequest(CamelModel):
+    present: Literal[True]
+    signature: Signature
+
+
+class AttendanceLock(CamelModel):
+    open: bool
+
+
 class AttendanceRecord(CamelModel):
+    councillor_id: str
+    status: AttendanceStatus
+    signed_at: datetime | None = None
+    signature: Signature | None = None
+
+
+class AttendanceEntry(CamelModel):
+    """What the Secretary may set. Signatures come only from the councillor's own sign-in."""
+
     councillor_id: str
     status: AttendanceStatus
 
 
+class MeetingAccess(CamelModel):
+    stage: Literal["closed", "open", "finished"]
+    locked: bool  # the resolutions are withheld until the viewer signs in as present
+    can_sign: bool
+    can_unlock: bool
+    signed_at: datetime | None
+
+
 class AttendanceUpdate(CamelModel):
-    records: list[AttendanceRecord] = Field(max_length=200)
+    records: list[AttendanceEntry] = Field(max_length=200)
 
 
 class Announcement(CamelModel):
@@ -314,6 +357,7 @@ class MeetingDetail(CamelModel):
     documents: list[Document]
     resolutions: list[Resolution]
     attendance: list[AttendanceRecord]
+    access: MeetingAccess
 
 
 class SearchHit(CamelModel):

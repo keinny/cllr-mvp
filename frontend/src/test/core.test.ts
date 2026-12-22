@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { COMMITTEES } from "../types";
 import { formatDate, formatZmw, greeting, isOverdue, whenFromToday } from "../lib/format";
 import { checkFile, sniffKind } from "../lib/files";
@@ -208,5 +208,55 @@ describe("committees", () => {
       startTime: "09:30", venue: "Room", status: "Draft", description: "", notice: "", chair: "",
     });
     expect(m.reference).toBe("MMC/AUD/01/2027");
+  });
+});
+
+describe("attending a committee meeting", () => {
+  const signature = { strokes: [[10, 10, 20, 30, 40, 50, 60, 40, 80, 20]], typedName: null };
+  const CDFC = "m-2027-01-cdf";
+  let api: MockApi;
+
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-10T09:00:00+02:00") });
+    localStorage.clear();
+    api = new MockApi(localStorage);
+    await api.login("cllr-mulenga");
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("is readable before, and opens for signing only when ICT unlocks it at the start", async () => {
+    const before = await api.getMeeting(CDFC);
+    expect(before.agenda).toHaveLength(3);
+    expect(before).toMatchObject({ resolutions: [], access: { stage: "closed", locked: true, canSign: false } });
+    expect((await api.getDocument("d-cdf-projects")).id).toBe("d-cdf-projects");
+    await expect(api.setAttendanceOpen(CDFC, true)).rejects.toThrow("role");
+    await api.login("admin-kalaba");
+    await expect(api.setAttendanceOpen(CDFC, true)).rejects.toThrow("can be unlocked from");
+    vi.setSystemTime(new Date("2027-01-14T18:00:00+02:00"));
+    expect((await api.setAttendanceOpen(CDFC, true)).access.stage).toBe("open");
+    await api.login("cllr-mulenga");
+    expect((await api.signIn(CDFC, signature)).access.locked).toBe(false);
+    await expect(api.signIn(CDFC, signature)).rejects.toThrow("already signed in");
+  });
+
+  it("refuses non-members and keeps signatures private", async () => {
+    vi.setSystemTime(new Date("2026-12-16T18:00:00+02:00"));
+    await api.login("admin-kalaba");
+    await api.setAttendanceOpen("m-2026-12-eng", true);
+    vi.setSystemTime(new Date("2027-01-14T18:00:00+02:00"));
+    await api.setAttendanceOpen(CDFC, true);
+    await api.login("cllr-mulenga");
+    await api.signIn(CDFC, signature);
+    await expect(api.signIn("m-2026-12-eng", signature)).rejects.toThrow("Only members");
+    const signed = async () => (await api.getMeeting(CDFC)).attendance.find((a) => a.councillorId === "c04");
+    await api.login("mgmt-siame");
+    expect((await signed())?.signedAt).toBeTruthy();
+    expect((await signed())?.signature).toBeUndefined();
+    await api.login("sec-mwale");
+    expect((await signed())?.signature).toEqual(signature);
+    await api.setAttendance(CDFC, [{ councillorId: "c04", status: "Absent" }]);
+    expect((await signed())?.signedAt).toBeUndefined();
   });
 });
