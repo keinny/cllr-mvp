@@ -171,7 +171,7 @@ export function ResolutionDetailPage() {
   if (state.error || !state.data) return <ErrorBlock message={state.error ?? ""} onRetry={state.reload} />;
   const { res, detail, councillors } = state.data;
   const item = detail?.agenda.find((a) => a.id === res.agendaItemId);
-  const movers = eligibleMovers(detail?.meeting, councillors);
+  const movers = eligibleMovers(detail, councillors, [res.proposedBy, res.secondedBy]);
 
   const save = async () => {
     setBusy(true);

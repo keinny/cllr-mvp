@@ -109,6 +109,8 @@ export interface Meeting {
   description: string;
   notice: string;
   chair: string;
+  /** When ICT unlocked "Attend meeting". */
+  attendanceOpenedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -189,9 +191,31 @@ export interface CouncillorProfile {
   decisions: Resolution[];
 }
 
-export interface AttendanceRecord {
+/** Drawn (lines of x, y, x, y... on a 600 by 200 pad) or typed as a name. */
+export interface Signature {
+  strokes: number[][];
+  typedName: string | null;
+}
+
+export interface AttendanceEntry {
   councillorId: string;
   status: AttendanceStatus;
+}
+
+export interface AttendanceRecord extends AttendanceEntry {
+  signedAt?: string | null;
+  /** Sent only to its owner and the Secretariat. */
+  signature?: Signature | null;
+}
+
+export interface MeetingAccess {
+  /** closed until ICT unlocks "Attend meeting", then open for signing, then finished. */
+  stage: "closed" | "open" | "finished";
+  /** The resolutions are withheld until the viewer signs in as present. */
+  locked: boolean;
+  canSign: boolean;
+  canUnlock: boolean;
+  signedAt: string | null;
 }
 
 export interface Announcement {
@@ -207,6 +231,7 @@ export interface MeetingDetail {
   documents: CouncilDocument[];
   resolutions: Resolution[];
   attendance: AttendanceRecord[];
+  access: MeetingAccess;
 }
 
 export interface SearchHit {

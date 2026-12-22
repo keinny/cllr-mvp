@@ -7,6 +7,10 @@ repository later does not touch the API routes.
 Visibility rule (enforced here, server side): councillors and management only
 see published material. Draft meetings, draft agenda items and unpublished
 documents are visible to the Council Secretary and the System Administrator.
+
+Committee meetings have a sign-in register. Until the meeting is over, a
+councillor sees its agenda, papers and resolutions only after signing in as
+present. Council staff are exempt: they prepare and support the meeting.
 """
 
 from __future__ import annotations
@@ -14,6 +18,7 @@ from __future__ import annotations
 import copy
 import threading
 import uuid
+from collections.abc import Collection
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -30,8 +35,16 @@ HIDDEN_MEETING_STATUSES = {"Draft", "Awaiting approval"}
 VISIBLE_DOC_STATUSES = {"Published", "Superseded", "Archived"}
 
 
+Viewer = dict[str, Any]  # the signed-in user: role, and councillorId for councillors
+SYSTEM: Viewer = {"role": "secretary", "councillorId": None}  # for the store's own lookups
+
+
+def now_local() -> datetime:
+    return datetime.now(LUSAKA)
+
+
 def now_iso() -> str:
-    return datetime.now(LUSAKA).isoformat(timespec="seconds")
+    return now_local().isoformat(timespec="seconds")
 
 
 def new_id(prefix: str) -> str:
@@ -60,7 +73,7 @@ class Store:
         self.agenda: list[dict[str, Any]] = data["agenda"]
         self.documents: list[dict[str, Any]] = data["documents"]
         self.resolutions: list[dict[str, Any]] = data["resolutions"]
-        self.attendance: dict[str, list[dict[str, str]]] = data["attendance"]
+        self.attendance: dict[str, list[dict[str, Any]]] = data["attendance"]
         self.announcements: list[dict[str, Any]] = data["announcements"]
         # Where each document's bytes live on disk (never exposed to clients).
         self.file_paths: dict[str, Path] = {}
@@ -72,28 +85,100 @@ class Store:
     # ------------------------------------------------------------ helpers
 
     @staticmethod
-    def can_edit(role: str) -> bool:
-        return role in EDITOR_ROLES
+    def can_edit(viewer: Viewer) -> bool:
+        return viewer["role"] in EDITOR_ROLES
 
-    def _meeting_visible(self, meeting: dict[str, Any], role: str) -> bool:
-        return self.can_edit(role) or meeting["status"] not in HIDDEN_MEETING_STATUSES
+    def _meeting_visible(self, meeting: dict[str, Any], viewer: Viewer) -> bool:
+        return self.can_edit(viewer) or meeting["status"] not in HIDDEN_MEETING_STATUSES
 
-    def _doc_visible(self, doc: dict[str, Any], role: str) -> bool:
-        if self.can_edit(role):
+    def _doc_visible(self, doc: dict[str, Any], viewer: Viewer) -> bool:
+        if self.can_edit(viewer):
             return True
         if doc["status"] not in VISIBLE_DOC_STATUSES:
             return False
         if doc["meetingId"]:
             meeting = self._find(self.meetings, doc["meetingId"])
-            return meeting is not None and self._meeting_visible(meeting, role)
+            return meeting is not None and self._meeting_visible(meeting, viewer)
         return True
 
-    def _agenda_visible(self, item: dict[str, Any], role: str) -> bool:
-        return self.can_edit(role) or item["status"] != "Draft"
+    def _agenda_visible(self, item: dict[str, Any], viewer: Viewer) -> bool:
+        if self.can_edit(viewer):
+            return True
+        meeting = self._find(self.meetings, item["meetingId"])
+        return item["status"] != "Draft" and meeting is not None and self._meeting_visible(meeting, viewer)
 
-    def _resolution_visible(self, res: dict[str, Any], role: str) -> bool:
+    def _resolution_visible(self, res: dict[str, Any], viewer: Viewer) -> bool:
         meeting = self._find(self.meetings, res["meetingId"])
-        return meeting is not None and self._meeting_visible(meeting, role)
+        if meeting is None or not self._meeting_visible(meeting, viewer):
+            return False
+        return not self.meeting_access(meeting, viewer)["locked"]
+
+    # ------------------------------------------------------------ attending a committee meeting
+
+    @staticmethod
+    def _has_started(meeting: dict[str, Any]) -> bool:
+        return now_local().strftime("%Y-%m-%dT%H:%M") >= f"{meeting['date']}T{meeting['startTime']}"
+
+    def _attendance_stage(self, meeting: dict[str, Any]) -> str:
+        """closed until ICT unlocks "Attend meeting", then open (members can sign), then finished."""
+        if meeting["type"] != "Committee Meeting" or meeting["status"] in {"Completed", "Archived"}:
+            return "finished"
+        if str(meeting["date"]) < str(now_local().date()):
+            return "finished"
+        return "open" if meeting.get("attendanceOpenedAt") and self._has_started(meeting) else "closed"
+
+    def meeting_access(self, meeting: dict[str, Any], viewer: Viewer) -> dict[str, Any]:
+        stage = self._attendance_stage(meeting)
+        record = self._attendance_record(meeting["id"], viewer.get("councillorId"))
+        signed_at = record.get("signedAt") if record else None
+        bound = viewer["role"] == "councillor" and stage != "finished" and not signed_at
+        return {
+            "stage": stage,
+            "locked": bound,
+            "canSign": bound and stage == "open" and self._is_member(meeting, viewer.get("councillorId")),
+            "canUnlock": viewer["role"] == "admin" and stage == "closed" and self._has_started(meeting),
+            "signedAt": signed_at,
+        }
+
+    def set_attendance_open(self, meeting_id: str, viewer: Viewer, is_open: bool) -> None:
+        """ICT unlocks "Attend meeting" once the meeting has started, or locks it again."""
+        with self._lock:
+            meeting = self.get_meeting(meeting_id, viewer)
+            stage = self._attendance_stage(meeting)
+            if stage == "finished":
+                raise Conflict("Only a committee meeting that is not over can be unlocked.")
+            if is_open and not self._has_started(meeting):
+                raise Conflict(f"This meeting can be unlocked from {meeting['startTime']} on {meeting['date']}.")
+            if is_open == (stage == "open"):
+                return
+            meeting["attendanceOpenedAt"] = now_iso() if is_open else None
+
+    def _attendance_record(self, meeting_id: str, councillor_id: str | None) -> dict[str, Any] | None:
+        return next((r for r in self.attendance.get(meeting_id, []) if r["councillorId"] == councillor_id), None)
+
+    def _is_member(self, meeting: dict[str, Any], councillor_id: str | None) -> bool:
+        councillor = self._find(self.councillors, councillor_id) if councillor_id else None
+        committee = meeting.get("committee")
+        return councillor is not None and (not committee or any(s["name"] == committee for s in councillor["committees"]))
+
+    def sign_in(self, meeting_id: str, viewer: Viewer, signature: dict[str, Any]) -> None:
+        """A member ticks "present" and signs, for themselves only."""
+        with self._lock:
+            meeting = self.get_meeting(meeting_id, viewer)
+            if meeting["type"] != "Committee Meeting":
+                raise Conflict("Only committee meetings are signed in to.")
+            if not self._is_member(meeting, viewer.get("councillorId")):
+                raise Conflict("Only members of this committee can sign in to the meeting.")
+            access = self.meeting_access(meeting, viewer)
+            if access["signedAt"]:
+                raise Conflict("You have already signed in to this meeting.")
+            if not access["canSign"]:
+                raise Conflict("ICT has not unlocked this meeting yet.")
+            records = {r["councillorId"]: r for r in self.get_attendance(meeting_id, SYSTEM)}
+            records[viewer["councillorId"]] = {
+                "councillorId": viewer["councillorId"], "status": "Present", "signedAt": now_iso(), "signature": signature,
+            }
+            self.attendance[meeting_id] = list(records.values())
 
     @staticmethod
     def _find(items: list[dict[str, Any]], item_id: str) -> dict[str, Any] | None:
@@ -106,11 +191,11 @@ class Store:
 
     # ------------------------------------------------------------ meetings
 
-    def list_meetings(self, role: str, *, q: str = "", type_: str | None = None, year: int | None = None,
+    def list_meetings(self, viewer: Viewer, *, q: str = "", type_: str | None = None, year: int | None = None,
                       status: str | None = None, committee: str | None = None) -> list[dict[str, Any]]:
         q = q.strip().lower()
         with self._lock:
-            result = [m for m in self.meetings if self._meeting_visible(m, role)]
+            result = [m for m in self.meetings if self._meeting_visible(m, viewer)]
         if q:
             result = [m for m in result if q in m["title"].lower() or q in m["reference"].lower() or q in m["venue"].lower()]
         if type_:
@@ -123,20 +208,21 @@ class Store:
             result = [m for m in result if m.get("committee") == committee]
         return sorted(result, key=lambda m: str(m["date"]), reverse=True)
 
-    def get_meeting(self, meeting_id: str, role: str) -> dict[str, Any]:
+    def get_meeting(self, meeting_id: str, viewer: Viewer) -> dict[str, Any]:
         meeting = self._find(self.meetings, meeting_id)
-        if meeting is None or not self._meeting_visible(meeting, role):
+        if meeting is None or not self._meeting_visible(meeting, viewer):
             raise NotFound  # 404, not 403, so hidden drafts are not revealed
         return meeting
 
-    def meeting_detail(self, meeting_id: str, role: str) -> dict[str, Any]:
-        meeting = self.get_meeting(meeting_id, role)
+    def meeting_detail(self, meeting_id: str, viewer: Viewer) -> dict[str, Any]:
+        meeting = self.get_meeting(meeting_id, viewer)
         return {
             "meeting": meeting,
-            "agenda": self.list_agenda(meeting_id, role),
-            "documents": self.list_documents(role, meeting_id=meeting_id, include_superseded=True),
-            "resolutions": self.list_resolutions(role, meeting_id=meeting_id),
-            "attendance": self.get_attendance(meeting_id, role),
+            "agenda": self.list_agenda(meeting_id, viewer),
+            "documents": self.list_documents(viewer, meeting_id=meeting_id, include_superseded=True),
+            "resolutions": self.list_resolutions(viewer, meeting_id=meeting_id),
+            "attendance": self.get_attendance(meeting_id, viewer),
+            "access": self.meeting_access(meeting, viewer),
         }
 
     def create_meeting(self, data: dict[str, Any]) -> dict[str, Any]:
@@ -178,10 +264,10 @@ class Store:
 
     # ------------------------------------------------------------ agenda
 
-    def list_agenda(self, meeting_id: str, role: str) -> list[dict[str, Any]]:
-        self.get_meeting(meeting_id, role)
+    def list_agenda(self, meeting_id: str, viewer: Viewer) -> list[dict[str, Any]]:
+        self.get_meeting(meeting_id, viewer)
         with self._lock:
-            items = [a for a in self.agenda if a["meetingId"] == meeting_id and self._agenda_visible(a, role)]
+            items = [a for a in self.agenda if a["meetingId"] == meeting_id and self._agenda_visible(a, viewer)]
         return sorted(items, key=lambda a: a["number"])
 
     def add_agenda_item(self, meeting_id: str, data: dict[str, Any]) -> dict[str, Any]:
@@ -228,7 +314,7 @@ class Store:
             if set(item_ids) != current or len(item_ids) != len(current):
                 raise Conflict("The new order must list every agenda item of the meeting exactly once.")
             self._renumber(meeting_id, item_ids)
-        return self.list_agenda(meeting_id, "secretary")
+        return self.list_agenda(meeting_id, SYSTEM)
 
     def _renumber(self, meeting_id: str, item_ids: list[str]) -> None:
         for number, item_id in enumerate(item_ids, start=1):
@@ -238,12 +324,12 @@ class Store:
 
     # ------------------------------------------------------------ documents
 
-    def list_documents(self, role: str, *, meeting_id: str | None = None, category: str | None = None,
+    def list_documents(self, viewer: Viewer, *, meeting_id: str | None = None, category: str | None = None,
                        status: str | None = None, q: str = "", year: int | None = None,
                        department: str | None = None, include_superseded: bool = False) -> list[dict[str, Any]]:
         q = q.strip().lower()
         with self._lock:
-            docs = [d for d in self.documents if self._doc_visible(d, role)]
+            docs = [d for d in self.documents if self._doc_visible(d, viewer)]
         if not include_superseded and status != "Superseded":
             docs = [d for d in docs if d["status"] != "Superseded"]
         if meeting_id:
@@ -261,16 +347,16 @@ class Store:
                     or q in (d["description"] or "").lower() or q in (d["department"] or "").lower()]
         return sorted(docs, key=lambda d: str(d["uploadedAt"]), reverse=True)
 
-    def get_document(self, doc_id: str, role: str) -> dict[str, Any]:
+    def get_document(self, doc_id: str, viewer: Viewer) -> dict[str, Any]:
         doc = self._find(self.documents, doc_id)
-        if doc is None or not self._doc_visible(doc, role):
+        if doc is None or not self._doc_visible(doc, viewer):
             raise NotFound
         return doc
 
-    def document_versions(self, doc_id: str, role: str) -> list[dict[str, Any]]:
-        doc = self.get_document(doc_id, role)
+    def document_versions(self, doc_id: str, viewer: Viewer) -> list[dict[str, Any]]:
+        doc = self.get_document(doc_id, viewer)
         with self._lock:
-            versions = [d for d in self.documents if d["versionGroupId"] == doc["versionGroupId"] and self._doc_visible(d, role)]
+            versions = [d for d in self.documents if d["versionGroupId"] == doc["versionGroupId"] and self._doc_visible(d, viewer)]
         return sorted(versions, key=lambda d: d["version"], reverse=True)
 
     def file_path(self, doc_id: str) -> Path:
@@ -334,11 +420,11 @@ class Store:
 
     # ------------------------------------------------------------ resolutions
 
-    def list_resolutions(self, role: str, *, meeting_id: str | None = None, status: str | None = None,
+    def list_resolutions(self, viewer: Viewer, *, meeting_id: str | None = None, status: str | None = None,
                          department: str | None = None, year: int | None = None, q: str = "") -> list[dict[str, Any]]:
         q = q.strip().lower()
         with self._lock:
-            items = [r for r in self.resolutions if self._resolution_visible(r, role)]
+            items = [r for r in self.resolutions if self._resolution_visible(r, viewer)]
         if meeting_id:
             items = [r for r in items if r["meetingId"] == meeting_id]
         if status:
@@ -357,9 +443,9 @@ class Store:
         meeting = self._find(self.meetings, res["meetingId"])
         return int(str(meeting["date"])[:4]) if meeting else None
 
-    def get_resolution(self, res_id: str, role: str) -> dict[str, Any]:
+    def get_resolution(self, res_id: str, viewer: Viewer) -> dict[str, Any]:
         res = self._find(self.resolutions, res_id)
-        if res is None or not self._resolution_visible(res, role):
+        if res is None or not self._resolution_visible(res, viewer):
             raise NotFound
         return res
 
@@ -402,7 +488,8 @@ class Store:
             elif changes["wording"] != res["wording"] and res["recordStatus"] == "Recorded":
                 raise Conflict("The wording of a recorded decision cannot be changed.")
             if "proposedBy" in changes or "secondedBy" in changes:
-                self._check_movers(self._find(self.meetings, res["meetingId"]), changes.get("proposedBy", res["proposedBy"]), changes.get("secondedBy", res["secondedBy"]))
+                self._check_movers(self._find(self.meetings, res["meetingId"]), changes.get("proposedBy", res["proposedBy"]),
+                                   changes.get("secondedBy", res["secondedBy"]), keep={res["proposedBy"], res["secondedBy"]})
             note = changes.pop("progressNote", None)
             if "targetDate" in changes and changes["targetDate"] is not None:
                 changes["targetDate"] = str(changes["targetDate"])
@@ -414,26 +501,32 @@ class Store:
                 res["progressNotes"].append({"date": str(datetime.now(LUSAKA).date()), "note": note, "author": author})
             return res
 
-    def _check_movers(self, meeting: dict[str, Any] | None, proposed_by: str | None, seconded_by: str | None) -> None:
-        """Movers must be different councillors and, at a committee meeting, members of that committee."""
-        committee = meeting["committee"] if meeting else None
+    def _check_movers(self, meeting: dict[str, Any] | None, proposed_by: str | None, seconded_by: str | None,
+                      keep: Collection[str | None] = ()) -> None:
+        """Movers must be different councillors and, at a committee meeting, members who were present.
+        Names already on the record (keep) are not checked again."""
         for councillor_id in (proposed_by, seconded_by):
-            if not councillor_id:
+            if not councillor_id or councillor_id in keep:
                 continue
             councillor = self._find(self.councillors, councillor_id)
             if councillor is None:
                 raise Conflict("Unknown councillor.")
-            if committee and all(seat["name"] != committee for seat in councillor["committees"]):
-                raise Conflict(f"{councillor['name']} is not a member of the {committee}.")
+            if meeting is None or meeting["type"] != "Committee Meeting":
+                continue
+            if not self._is_member(meeting, councillor_id):
+                raise Conflict(f"{councillor['name']} is not a member of the {meeting['committee']}.")
+            record = self._attendance_record(meeting["id"], councillor_id)
+            if record is None or record["status"] != "Present":
+                raise Conflict(f"{councillor['name']} is not marked present at this meeting.")
         if proposed_by and proposed_by == seconded_by:
             raise Conflict("The proposer and the seconder must be different councillors.")
 
-    def councillor_profile(self, councillor_id: str, role: str) -> dict[str, Any]:
+    def councillor_profile(self, councillor_id: str, viewer: Viewer) -> dict[str, Any]:
         with self._lock:
             councillor = self._find(self.councillors, councillor_id)
             if councillor is None:
                 raise NotFound
-            visible = self.list_resolutions(role)
+            visible = self.list_resolutions(viewer)
             attended = {
                 meeting_id for meeting_id, records in self.attendance.items()
                 if any(r["councillorId"] == councillor_id and r["status"] == "Present" for r in records)
@@ -447,48 +540,57 @@ class Store:
 
     # ------------------------------------------------------------ attendance and search
 
-    def get_attendance(self, meeting_id: str, role: str) -> list[dict[str, str]]:
-        self.get_meeting(meeting_id, role)
+    def get_attendance(self, meeting_id: str, viewer: Viewer) -> list[dict[str, Any]]:
+        self.get_meeting(meeting_id, viewer)
         with self._lock:
-            return copy.deepcopy(self.attendance.get(
+            records = copy.deepcopy(self.attendance.get(
                 meeting_id, [{"councillorId": c["id"], "status": "Not yet recorded"} for c in self.councillors]))
+        if not self.can_edit(viewer):
+            # Everyone sees who signed and when; the signature itself only its owner and the Secretariat.
+            for record in records:
+                if record["councillorId"] != viewer.get("councillorId"):
+                    record.pop("signature", None)
+        return records
 
-    def set_attendance(self, meeting_id: str, records: list[dict[str, str]]) -> list[dict[str, str]]:
+    def set_attendance(self, meeting_id: str, records: list[dict[str, str]]) -> list[dict[str, Any]]:
         with self._lock:
             if self._find(self.meetings, meeting_id) is None:
                 raise NotFound
             known = {c["id"] for c in self.councillors}
             if any(r["councillorId"] not in known for r in records):
                 raise Conflict("Unknown councillor in attendance list.")
-            current = {r["councillorId"]: r for r in self.get_attendance(meeting_id, "secretary")}
+            current = {r["councillorId"]: r for r in self.get_attendance(meeting_id, SYSTEM)}
             for record in records:
-                current[record["councillorId"]] = record
+                previous = current.get(record["councillorId"], {})
+                # A signature stands only while its owner is marked present.
+                signed = {k: previous[k] for k in ("signedAt", "signature") if k in previous} if record["status"] == "Present" else {}
+                current[record["councillorId"]] = {**record, **signed}
             self.attendance[meeting_id] = list(current.values())
             return copy.deepcopy(self.attendance[meeting_id])
 
-    def search(self, role: str, q: str, limit: int = 50) -> list[dict[str, Any]]:
+    def search(self, viewer: Viewer, q: str, limit: int = 50) -> list[dict[str, Any]]:
         """Metadata search only: titles, categories, departments, agenda text and resolution wording.
         It does not read the text inside PDF files."""
         q = q.strip().lower()
         if not q:
             return []
         hits: list[dict[str, Any]] = []
-        for m in self.list_meetings(role, q=q):
+        for m in self.list_meetings(viewer, q=q):
             hits.append({"kind": "meeting", "id": m["id"], "title": m["title"], "subtitle": f"{m['type']} · {m['reference']}",
                          "meetingId": m["id"], "date": m["date"]})
-        for d in self.list_documents(role, q=q):
+        for d in self.list_documents(viewer, q=q):
             hits.append({"kind": "document", "id": d["id"], "title": d["title"], "subtitle": f"{d['category']} · v{d['version']}",
                          "meetingId": d["meetingId"], "date": str(d["uploadedAt"])[:10]})
         with self._lock:
-            agenda = [a for a in self.agenda if self._agenda_visible(a, role)
+            agenda = [a for a in self.agenda if self._agenda_visible(a, viewer)
                       and (q in a["title"].lower() or q in a["description"].lower() or q in a["department"].lower())]
         for a in agenda:
             meeting = self._find(self.meetings, a["meetingId"])
-            if meeting is None or not self._meeting_visible(meeting, role):
+            if meeting is None:
                 continue
             hits.append({"kind": "agenda", "id": a["id"], "title": f"Item {a['number']}: {a['title']}",
                          "subtitle": meeting["title"], "meetingId": a["meetingId"], "date": meeting["date"]})
-        for r in self.list_resolutions(role, q=q):
+        for r in self.list_resolutions(viewer, q=q):
             hits.append({"kind": "resolution", "id": r["id"], "title": r["subject"], "subtitle": f"Resolution {r['reference']} · {r['status']}",
                          "meetingId": r["meetingId"], "date": r["dateAdopted"]})
         return hits[:limit]

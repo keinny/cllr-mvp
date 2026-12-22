@@ -11,10 +11,18 @@ import { errorText } from "../lib/useAsync";
 import { DEPARTMENTS, type AgendaItem, type Councillor, type Department, type Meeting, type MeetingDetail, type Resolution } from "../types";
 import { CouncillorSelect } from "./shared";
 
-/** Who may propose or second at this meeting: the committee's own members, or every councillor for other meetings. */
-export function eligibleMovers(meeting: Meeting | undefined, councillors: Councillor[]): Councillor[] {
+/** The councillors a meeting belongs to: the committee's own members, or everyone for other meetings. */
+export function meetingMembers(meeting: Meeting | undefined, councillors: Councillor[]): Councillor[] {
   if (!meeting?.committee) return councillors;
   return councillors.filter((c) => c.committees.some((s) => s.name === meeting.committee));
+}
+
+/** Who may propose or second: at a committee meeting, only members marked present. Names already recorded stay listed. */
+export function eligibleMovers(detail: MeetingDetail | null, councillors: Councillor[], recorded: (string | null)[] = []): Councillor[] {
+  if (detail?.meeting.type !== "Committee Meeting") return councillors;
+  const present = new Set(detail.attendance.filter((a) => a.status === "Present").map((a) => a.councillorId));
+  const members = new Set(meetingMembers(detail.meeting, councillors).map((c) => c.id));
+  return councillors.filter((c) => recorded.includes(c.id) || (members.has(c.id) && present.has(c.id)));
 }
 
 type Entry = { item?: AgendaItem; res?: Resolution };
@@ -85,7 +93,7 @@ export function CommitteeRegister({ detail, councillors, reload }: { detail: Mee
         <CommitteeEntryDialog
           meeting={meeting}
           entry={entry}
-          members={eligibleMovers(meeting, councillors)}
+          movers={eligibleMovers(detail, councillors, [entry.res?.proposedBy ?? null, entry.res?.secondedBy ?? null])}
           onClose={() => setEntry(null)}
           onSaved={() => {
             setEntry(null);
@@ -138,14 +146,14 @@ function ResolutionEntry({ res, councillors, onEdit }: { res: Resolution; counci
 function CommitteeEntryDialog({
   meeting,
   entry,
-  members,
+  movers,
   onClose,
   onSaved,
   onItemAdded,
 }: {
   meeting: Meeting;
   entry: Entry;
-  members: Councillor[];
+  movers: Councillor[];
   onClose: () => void;
   onSaved: () => void;
   onItemAdded: () => void;
@@ -260,12 +268,16 @@ function CommitteeEntryDialog({
           </Field>
         </div>
         <Field label="Proposed by" htmlFor="ce-proposed">
-          <CouncillorSelect id="ce-proposed" value={proposedBy} exclude={secondedBy} councillors={members} onChange={setProposedBy} />
+          <CouncillorSelect id="ce-proposed" value={proposedBy} exclude={secondedBy} councillors={movers} onChange={setProposedBy} />
         </Field>
         <Field label="Seconded by" htmlFor="ce-seconded">
-          <CouncillorSelect id="ce-seconded" value={secondedBy} exclude={proposedBy} councillors={members} onChange={setSecondedBy} />
+          <CouncillorSelect id="ce-seconded" value={secondedBy} exclude={proposedBy} councillors={movers} onChange={setSecondedBy} />
         </Field>
-        {meeting.committee && <p className="text-sm text-muted sm:col-span-2">Only members of the {meeting.committee} are listed.</p>}
+        <p className="text-sm text-muted sm:col-span-2">
+          {movers.length > 0
+            ? "Only members marked present at this meeting are listed."
+            : "No member is marked present yet. Members sign in with Attend meeting on their own tablets, or you can record attendance in the Secretary Desk."}
+        </p>
         {!locked && (
           <label className="tap flex cursor-pointer items-center gap-3 sm:col-span-2">
             <input type="checkbox" className="size-5 shrink-0" checked={recorded} onChange={(e) => setRecorded(e.target.checked)} />

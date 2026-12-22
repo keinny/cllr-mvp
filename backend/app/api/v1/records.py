@@ -37,7 +37,7 @@ def list_resolutions(
     user: User = Depends(any_signed_in),
     store: Store = Depends(get_store),
 ) -> list[dict[str, Any]]:
-    return store.list_resolutions(user["role"], status=status_, department=department, meeting_id=meeting_id, year=year, q=q)
+    return store.list_resolutions(user, status=status_, department=department, meeting_id=meeting_id, year=year, q=q)
 
 
 @router.post("/resolutions", response_model=Resolution, status_code=status.HTTP_201_CREATED, tags=["resolutions"])
@@ -49,7 +49,7 @@ def create_resolution(body: ResolutionCreate, _: User = Depends(editors), store:
 @router.get("/resolutions/{res_id}", response_model=Resolution, tags=["resolutions"])
 def get_resolution(res_id: str, user: User = Depends(any_signed_in), store: Store = Depends(get_store)) -> dict[str, Any]:
     with store_errors():
-        return store.get_resolution(res_id, user["role"])
+        return store.get_resolution(res_id, user)
 
 
 @router.patch("/resolutions/{res_id}", response_model=Resolution, tags=["resolutions"])
@@ -64,7 +64,7 @@ def archive_search(
     user: User = Depends(any_signed_in),
     store: Store = Depends(get_store),
 ) -> list[dict[str, Any]]:
-    return store.search(user["role"], q)
+    return store.search(user, q)
 
 
 @router.get("/councillors", response_model=list[Councillor], tags=["reference"])
@@ -75,7 +75,7 @@ def councillors(_: User = Depends(any_signed_in), store: Store = Depends(get_sto
 @router.get("/councillors/{councillor_id}/profile", response_model=CouncillorProfile, tags=["reference"])
 def councillor_profile(councillor_id: str, user: User = Depends(any_signed_in), store: Store = Depends(get_store)) -> dict[str, Any]:
     with store_errors():
-        return store.councillor_profile(councillor_id, user["role"])
+        return store.councillor_profile(councillor_id, user)
 
 
 @router.get("/announcements", response_model=list[Announcement], tags=["reference"])
