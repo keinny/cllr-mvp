@@ -1,4 +1,4 @@
-"""Fictional demonstration data for "Mwamba Municipal Council".
+"""Fictional demonstration data for "Mansa Municipal Council".
 
 Every name, figure and record here is invented for the demo. None of it is an
 actual council record. The same data is exported to the frontend's mock mode
@@ -11,7 +11,7 @@ from typing import Any
 
 from app.schemas.models import COMMITTEES
 
-COUNCIL_NAME = "Mwamba Municipal Council"
+COUNCIL_NAME = "Mansa Municipal Council"
 CHAMBER = "Council Chamber, Civic Centre"
 COMMITTEE_ROOM = "Committee Room 2, Civic Centre"
 

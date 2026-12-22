@@ -2,7 +2,7 @@
 
 A tablet-first portal for council meetings. Councillors open the **meeting pack** on their tablets instead of receiving printed bundles. The Council Secretary creates meetings, builds agendas, uploads papers from Word/PDF and records resolutions.
 
-> **This is a demonstration MVP.** The portal carries the name of Mansa Municipal Council, but every record is sample data: the notices and papers belong to a fictional "Mwamba Municipal Council". There is no database, sign-in has no passwords, and uploads are not kept permanently. See [MVP limitations](#mvp-limitations) before showing it to anyone as a real system.
+> **This is a demonstration MVP.** The portal carries the name of Mansa Municipal Council, but every record is made-up sample data, not a council record; each sample paper is stamped as such. There is no database, sign-in has no passwords, and uploads are not kept permanently. See [MVP limitations](#mvp-limitations) before showing it to anyone as a real system.
 
 ## What it does
 
