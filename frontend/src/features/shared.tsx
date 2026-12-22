@@ -36,7 +36,7 @@ export function MeetingRow({ meeting, to }: { meeting: Meeting; to?: string }) {
   return (
     <Link
       to={to ?? `/meetings/${meeting.id}`}
-      className="card flex items-center gap-4 p-4 transition hover:border-navy-700 hover:shadow-sm"
+      className="card flex items-center gap-4 p-4 transition hover:border-brand"
     >
       <div className="hidden w-16 shrink-0 flex-col items-center rounded-lg bg-navy-50 py-2 text-navy-900 sm:flex">
         <span className="text-xs font-semibold uppercase">{formatShortDate(meeting.date).split(" ")[1]}</span>
@@ -80,7 +80,7 @@ export function DocumentRow({
   return (
     <Link
       to={to}
-      className={`flex items-center gap-3 rounded-lg border border-line bg-white p-3 transition hover:border-navy-700 ${superseded ? "opacity-75" : ""}`}
+      className={`flex items-center gap-3 rounded-lg border border-line bg-white p-3 transition hover:border-brand ${superseded ? "opacity-75" : ""}`}
     >
       <span className={`flex size-11 shrink-0 items-center justify-center rounded-lg ${doc.fileKind === "pdf" ? "bg-danger-50 text-danger-700" : "bg-info-50 text-info-700"}`}>
         <FileIcon kind={doc.fileKind} />
@@ -116,7 +116,7 @@ export function ResolutionStatusBadges({ res }: { res: Resolution }) {
 
 export function ResolutionRow({ res, meeting }: { res: Resolution; meeting?: Meeting }) {
   return (
-    <Link to={`/resolutions/${res.id}`} className="card block p-4 transition hover:border-navy-700 hover:shadow-sm">
+    <Link to={`/resolutions/${res.id}`} className="card block p-4 transition hover:border-brand">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-semibold text-muted">Resolution {res.reference}</span>
         <ResolutionStatusBadges res={res} />

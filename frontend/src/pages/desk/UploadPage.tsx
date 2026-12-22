@@ -299,7 +299,7 @@ export function UploadPage() {
             {progress !== null && (
               <div>
                 <div className="h-3 w-full overflow-hidden rounded-full bg-navy-100" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Upload progress">
-                  <div className="h-full bg-navy-900 transition-all" style={{ width: `${progress}%` }} />
+                  <div className="h-full bg-brand transition-all" style={{ width: `${progress}%` }} />
                 </div>
                 <p className="mt-1 text-sm text-muted">Uploading… {progress}%</p>
               </div>
