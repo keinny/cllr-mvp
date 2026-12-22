@@ -2,7 +2,7 @@
 
 A tablet-first portal for council meetings. Councillors open the **meeting pack** on their tablets instead of receiving printed bundles. The Council Secretary creates meetings, builds agendas, uploads papers from Word/PDF and records resolutions.
 
-> **This is a demonstration MVP.** "Mwamba Municipal Council" is fictional and every record is sample data. There is no database, sign-in has no passwords, and uploads are not kept permanently. See [MVP limitations](#mvp-limitations) before showing it to anyone as a real system.
+> **This is a demonstration MVP.** The portal carries the name of Mansa Municipal Council, but every record is made-up sample data, not a council record; each sample paper is stamped as such. There is no database, sign-in has no passwords, and uploads are not kept permanently. See [MVP limitations](#mvp-limitations) before showing it to anyone as a real system.
 
 ## What it does
 
@@ -76,7 +76,7 @@ npm run dev
 
 Open http://localhost:5173. The dev server proxies `/api` to `http://127.0.0.1:8000`, so the browser sees one origin.
 
-**Frontend only (no backend):** just run the frontend. It detects that no API is answering and switches to **demo mode**, where data is stored in your browser (a yellow banner says so). Force a mode with `VITE_API_MODE=mock` or `VITE_API_MODE=api` (see `frontend/.env.example`). Start the backend *before* opening the page if you want API mode.
+**Frontend only (no backend):** just run the frontend. It detects that no API is answering and switches to **demo mode**, where data is stored in your browser (a banner says so). Force a mode with `VITE_API_MODE=mock` or `VITE_API_MODE=api` (see `frontend/.env.example`). Start the backend *before* opening the page if you want API mode.
 
 ## Demo sign-in
 

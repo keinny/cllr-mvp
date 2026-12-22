@@ -164,7 +164,7 @@ export function SearchPage() {
         <ul className="space-y-2">
           {state.data.map((hit) => (
             <li key={`${hit.kind}-${hit.id}`}>
-              <Link to={hitLink(hit)} className="card flex flex-wrap items-center gap-3 p-4 hover:border-navy-700">
+              <Link to={hitLink(hit)} className="card flex flex-wrap items-center gap-3 p-4 hover:border-brand">
                 <span className="w-28 shrink-0 text-sm font-semibold text-muted">{KIND_LABEL[hit.kind]}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold text-navy-900">{hit.title}</span>

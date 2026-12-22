@@ -58,7 +58,7 @@ function Profile({ id, own }: { id: string; own: boolean }) {
                 <li key={c.name}>
                   <Link
                     to={`/meetings?committee=${encodeURIComponent(c.name)}`}
-                    className="card flex min-h-16 items-center gap-3 p-4 transition hover:border-navy-700 active:bg-navy-50"
+                    className="card flex min-h-16 items-center gap-3 p-4 transition hover:border-brand active:bg-navy-50"
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block text-lg font-semibold text-navy-900">{c.name}</span>
@@ -91,7 +91,7 @@ function Profile({ id, own }: { id: string; own: boolean }) {
 
 function Count({ href, n, label }: { href: string; n: number; label: string }) {
   return (
-    <a href={href} className="card flex min-h-20 flex-col items-center justify-center p-2 text-center hover:border-navy-700 active:bg-navy-50">
+    <a href={href} className="card flex min-h-20 flex-col items-center justify-center p-2 text-center hover:border-brand active:bg-navy-50">
       <span className="text-2xl font-bold text-navy-900">{n}</span>
       <span className="text-sm font-semibold text-muted sm:text-base">{label}</span>
     </a>
@@ -121,7 +121,7 @@ function ResolutionSection({ id, icon, title, text, items, none }: { id: string;
         <ul className="space-y-2">
           {items.map((r) => (
             <li key={r.id}>
-              <Link to={`/resolutions/${r.id}`} className="card flex min-h-16 items-center gap-3 p-4 transition hover:border-navy-700 active:bg-navy-50">
+              <Link to={`/resolutions/${r.id}`} className="card flex min-h-16 items-center gap-3 p-4 transition hover:border-brand active:bg-navy-50">
                 <span className="min-w-0 flex-1">
                   <span className="block text-lg font-semibold leading-snug text-navy-900">{r.subject}</span>
                   <span className="mb-1.5 block text-base text-muted">{r.dateAdopted ? formatDate(r.dateAdopted) : "Not yet adopted"}</span>
