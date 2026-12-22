@@ -14,17 +14,21 @@ import {
   FolderKanban,
   Gavel,
   ListOrdered,
+  LockKeyhole,
   MapPin,
+  PenLine,
   Search,
   UserRound,
   Wallet,
 } from "lucide-react";
 import { useApp, useUser } from "../app/AppContext";
 import { Button, ButtonLink, ErrorBlock, FileIcon, LoadingBlock } from "../components/ui";
+import { meetingMembers } from "../features/committee";
+import { useWaitForUnlock } from "../features/signIn";
 import { formatDate, formatWeekday, greeting, isOverdue, todayIso, whenFromToday } from "../lib/format";
 import { freshness } from "../lib/personal";
 import { useAsync } from "../lib/useAsync";
-import type { CouncilDocument, Meeting } from "../types";
+import type { CouncilDocument, Meeting, MeetingAccess } from "../types";
 
 const MAX_UNREAD_SHOWN = 3;
 const MAX_NOTICES_SHOWN = 2;
@@ -39,8 +43,14 @@ export function HomePage() {
       api.listResolutions(),
       api.announcements(),
     ]);
-    return { meetings, documents, resolutions, announcements };
-  }, [api]);
+    const next = nextMeeting(meetings, todayIso());
+    const access = next?.type === "Committee Meeting" ? (await api.getMeeting(next.id)).access : null;
+    const member = access?.locked ? meetingMembers(next, await api.councillors()).some((c) => c.id === user.councillorId) : false;
+    return { documents, resolutions, announcements, next, access, member };
+  }, [api, user.councillorId]);
+
+  const waiting = state.data?.member && state.data.access?.stage === "closed" ? (state.data.next?.id ?? null) : null;
+  useWaitForUnlock(waiting, ({ access }) => state.setData((d) => (d ? { ...d, access } : d)));
 
   useEffect(() => {
     document.title = "Home · CouncilConnect";
@@ -63,8 +73,7 @@ export function HomePage() {
       {state.error && <ErrorBlock message={state.error} onRetry={state.reload} />}
       {state.data &&
         (() => {
-          const { meetings, documents, resolutions, announcements } = state.data;
-          const next = nextMeeting(meetings, today);
+          const { documents, resolutions, announcements, next, access, member } = state.data;
           const unread = documents
             .filter((d) => freshness(user.id, d) !== null)
             // Papers for the next meeting first, then the newest.
@@ -74,7 +83,7 @@ export function HomePage() {
           return (
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
               <div className="space-y-6">
-                <NextMeetingCard meeting={next} today={today} />
+                <NextMeetingCard meeting={next} today={today} access={access} member={member} />
                 <UnreadPapers docs={unread} />
 
                 <section aria-labelledby="shortcuts">
@@ -135,7 +144,7 @@ export function nextMeeting(meetings: Meeting[], today: string): Meeting | undef
   return upcoming.find((m) => m.type === "Full Council Meeting" || m.type === "Ordinary Council Meeting") ?? upcoming[0];
 }
 
-function NextMeetingCard({ meeting, today }: { meeting: Meeting | undefined; today: string }) {
+function NextMeetingCard({ meeting, today, access, member }: { meeting: Meeting | undefined; today: string; access: MeetingAccess | null; member: boolean }) {
   if (!meeting) {
     return (
       <section className="card p-6 text-center">
@@ -145,6 +154,9 @@ function NextMeetingCard({ meeting, today }: { meeting: Meeting | undefined; tod
       </section>
     );
   }
+  // A member who has not signed yet; other councillors only read.
+  const attend = Boolean(access?.locked && member);
+  const AttendIcon = access?.canSign ? PenLine : LockKeyhole;
   return (
     <section aria-labelledby="next-meeting" className="rounded-lg bg-navy-900 p-5 text-white sm:p-6">
       <p className="text-base font-semibold text-white/80">Next meeting · {whenFromToday(meeting.date, today)}</p>
@@ -172,18 +184,19 @@ function NextMeetingCard({ meeting, today }: { meeting: Meeting | undefined; tod
           className="min-h-14 bg-white text-lg text-navy-900 hover:bg-navy-50"
           icon={<BookOpenText aria-hidden className="size-6" />}
         >
-          Read the papers
+          {access ? "Read through" : "Read the papers"}
         </ButtonLink>
         <ButtonLink
-          to={`/meetings/${meeting.id}`}
+          to={access?.canSign ? `/meetings/${meeting.id}?attend=1` : `/meetings/${meeting.id}`}
           size="lg"
           variant="ghost"
           className="min-h-14 border border-white/40 text-lg text-white hover:bg-white/10"
-          icon={<ListOrdered aria-hidden className="size-6" />}
+          icon={attend ? <AttendIcon aria-hidden className="size-6" /> : <ListOrdered aria-hidden className="size-6" />}
         >
-          See the agenda
+          {attend ? "Attend meeting" : "See the agenda"}
         </ButtonLink>
       </div>
+      {attend && !access?.canSign && <p className="mt-3 text-white/85">Attend meeting is locked until ICT unlocks it at the start of the meeting.</p>}
     </section>
   );
 }

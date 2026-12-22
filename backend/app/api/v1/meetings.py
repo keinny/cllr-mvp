@@ -5,13 +5,14 @@ from typing import Any
 from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.api.deps import store_errors
-from app.core.security import any_signed_in, csrf_guard, editors
+from app.core.security import admins, any_signed_in, csrf_guard, editors
 from app.schemas.models import (
     CommitteeName,
     AgendaItem,
     AgendaItemCreate,
     AgendaItemUpdate,
     AgendaReorder,
+    AttendanceLock,
     AttendanceRecord,
     AttendanceUpdate,
     Meeting,
@@ -20,6 +21,8 @@ from app.schemas.models import (
     MeetingStatus,
     MeetingType,
     MeetingUpdate,
+    RegisterEntry,
+    SignInRequest,
 )
 from app.services.store import Store, get_store
 
@@ -38,7 +41,7 @@ def list_meetings(
     user: User = Depends(any_signed_in),
     store: Store = Depends(get_store),
 ) -> list[dict[str, Any]]:
-    return store.list_meetings(user["role"], q=q, type_=type, year=year, status=status_, committee=committee)
+    return store.list_meetings(user, q=q, type_=type, year=year, status=status_, committee=committee)
 
 
 @router.post("", response_model=Meeting, status_code=status.HTTP_201_CREATED)
@@ -49,7 +52,7 @@ def create_meeting(body: MeetingCreate, _: User = Depends(editors), store: Store
 @router.get("/{meeting_id}", response_model=MeetingDetail)
 def get_meeting(meeting_id: str, user: User = Depends(any_signed_in), store: Store = Depends(get_store)) -> dict[str, Any]:
     with store_errors():
-        return store.meeting_detail(meeting_id, user["role"])
+        return store.meeting_detail(meeting_id, user)
 
 
 @router.patch("/{meeting_id}", response_model=Meeting)
@@ -64,7 +67,7 @@ def update_meeting(meeting_id: str, body: MeetingUpdate, _: User = Depends(edito
 @router.get("/{meeting_id}/agenda", response_model=list[AgendaItem])
 def list_agenda(meeting_id: str, user: User = Depends(any_signed_in), store: Store = Depends(get_store)) -> list[dict[str, Any]]:
     with store_errors():
-        return store.list_agenda(meeting_id, user["role"])
+        return store.list_agenda(meeting_id, user)
 
 
 @router.post("/{meeting_id}/agenda", response_model=AgendaItem, status_code=status.HTTP_201_CREATED)
@@ -99,10 +102,32 @@ def delete_agenda_item(meeting_id: str, item_id: str, _: User = Depends(editors)
 @router.get("/{meeting_id}/attendance", response_model=list[AttendanceRecord])
 def get_attendance(meeting_id: str, user: User = Depends(any_signed_in), store: Store = Depends(get_store)) -> list[dict[str, Any]]:
     with store_errors():
-        return store.get_attendance(meeting_id, user["role"])
+        return store.get_attendance(meeting_id, user)
 
 
 @router.put("/{meeting_id}/attendance", response_model=list[AttendanceRecord])
 def set_attendance(meeting_id: str, body: AttendanceUpdate, _: User = Depends(editors), store: Store = Depends(get_store)) -> list[dict[str, Any]]:
     with store_errors():
         return store.set_attendance(meeting_id, [r.model_dump(by_alias=True) for r in body.records])
+
+
+@router.get("/{meeting_id}/register", response_model=list[RegisterEntry])
+def attendance_register(meeting_id: str, _: User = Depends(editors), store: Store = Depends(get_store)) -> list[dict[str, Any]]:
+    with store_errors():
+        return store.attendance_register(meeting_id)
+
+
+@router.put("/{meeting_id}/attendance/lock", response_model=MeetingDetail)
+def set_attendance_lock(meeting_id: str, body: AttendanceLock, user: User = Depends(admins), store: Store = Depends(get_store)) -> dict[str, Any]:
+    """ICT unlocks "Attend meeting" for the committee's members, or locks it again."""
+    with store_errors():
+        store.set_attendance_open(meeting_id, user, body.open)
+        return store.meeting_detail(meeting_id, user)
+
+
+@router.post("/{meeting_id}/sign-in", response_model=MeetingDetail)
+def sign_in(meeting_id: str, body: SignInRequest, user: User = Depends(any_signed_in), store: Store = Depends(get_store)) -> dict[str, Any]:
+    """The signed-in councillor marks themselves present and signs. Returns the meeting, now open to them."""
+    with store_errors():
+        store.sign_in(meeting_id, user, body.signature.model_dump(by_alias=True))
+        return store.meeting_detail(meeting_id, user)

@@ -21,6 +21,21 @@ This guide is for councillors and for the Council Secretary's office. You do not
 4. Tap **Next** and **Previous** at the top to move through the papers in agenda order.
 5. Tap **Back to meeting** when you are finished.
 
+### Attending a committee meeting
+
+A committee meeting has two buttons:
+
+- **Read through** opens the agenda and papers. You can use it at any time, to prepare.
+- **Attend meeting** is locked until the ICT officer unlocks it when the meeting starts. The page checks for this by itself, so you can leave it open.
+
+When it is unlocked:
+
+1. Tap **Attend meeting** and tick **I am present at this meeting**.
+2. Sign in the box with your finger, a pen or the mouse. Tap **Clear** to start again, or **Type my name instead**.
+3. Tap **Sign and open the meeting**. The items and resolutions open, and you are marked present.
+
+Only members of that committee can attend, and only members who are present can propose or second. When the meeting is over, every councillor can read its resolutions. Your signature is seen only by you and the Council Secretariat.
+
 **Tips**
 
 - Pinch with two fingers to zoom, or tap **Fit width**, **100%** or **150%**.
@@ -118,8 +133,11 @@ You can publish or unpublish a paper later from the **Papers & minutes** tab, an
 
 ### Resolutions and attendance
 
-- In the **Resolutions** tab, tap **Add resolution**. Save it as a **Draft** until the minutes are confirmed, then open it and tap **Mark as recorded decision**. Departments' progress can be added as notes with a new status.
+- For a **committee meeting**, open **Items & Resolutions**. Tap **Add item** to write an item, the resolution made, and who proposed and seconded it, or tap **Write resolution** on an item already on the agenda. Only members marked **Present** at that meeting can be chosen. Tick **Confirmed in the minutes** once the minutes are confirmed; after that the wording is locked.
+- For other meetings, in the **Resolutions** tab, tap **Add resolution**. Save it as a **Draft** until the minutes are confirmed, then open it and tap **Mark as recorded decision**. Departments' progress can be added as notes with a new status.
 - When you add a resolution, choose who **proposed** and who **seconded** it. It then shows on those councillors' profiles. You can correct the names later on the resolution's page.
+- Members of a committee mark themselves present with **Attend meeting**. Only the **ICT officer** can unlock it: from the meeting's start time, open the meeting and tap **Unlock Attend meeting**. If the meeting starts early, correct the start time under **Edit details** first. Signatures appear in the **Attendance** tab. If a member cannot sign, choose *Present* for them there so that they can propose and second.
+- The **Register** tab lists everyone who attended, with name, ward, phone number, email and signature. The details come from each councillor's account. Only the Secretary and the ICT Officer can see it.
 - In the **Attendance** tab, choose *Present*, *Absent*, *Apology received* or *Not yet recorded* for each councillor and tap **Save attendance**. CouncilConnect does not calculate a quorum; that depends on the Standing Orders.
 
 ### Publishing the meeting

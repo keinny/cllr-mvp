@@ -1,8 +1,12 @@
 import { useParams, useSearchParams, Link } from "react-router";
-import { BookOpenText, FileText, FolderKanban, Gavel, Info, Users } from "lucide-react";
-import { useApp } from "../app/AppContext";
-import { Badge, ButtonLink, EmptyState, ErrorBlock, LoadingBlock, Notice, PageHeader, StatusBadge, Tabs } from "../components/ui";
+import { BookOpenText, FileText, FolderKanban, Gavel, Info, LockKeyhole, PenLine, Users } from "lucide-react";
+import { useApp, useUser } from "../app/AppContext";
+import { Badge, Button, ButtonLink, EmptyState, ErrorBlock, LoadingBlock, Notice, PageHeader, StatusBadge, Tabs } from "../components/ui";
+import { AttendanceRegister } from "../features/attendanceRegister";
+import { CommitteeRegister, meetingMembers } from "../features/committee";
+import { AttendanceLockCard, SignInForm, useWaitForUnlock } from "../features/signIn";
 import { DocumentRow, MeetingMeta, ResolutionRow } from "../features/shared";
+import { formatDateTime } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
 import { ATTENDANCE_STATUSES, type AgendaItem, type CouncilDocument, type MeetingDetail } from "../types";
 
@@ -12,27 +16,40 @@ const MINUTE_CATEGORIES = new Set(["Draft minutes", "Confirmed minutes", "Previo
 export function MeetingDetailPage() {
   const { meetingId = "" } = useParams();
   const { api, can } = useApp();
+  const user = useUser();
   const [params, setParams] = useSearchParams();
   const tab = (params.get("tab") ?? "overview") as Tab;
+  const attending = params.get("attend") === "1";
   const state = useAsync(async () => {
     const [detail, councillors] = await Promise.all([api.getMeeting(meetingId), api.councillors()]);
     return { detail, councillors };
   }, [api, meetingId]);
 
-  if (state.loading) return <LoadingBlock rows={5} />;
+  const showDetail = (detail: MeetingDetail) => state.setData((d) => (d ? { ...d, detail } : d));
+  const loaded = state.data?.detail;
+  const isMember = Boolean(loaded && meetingMembers(loaded.meeting, state.data!.councillors).some((c) => c.id === user.councillorId));
+  useWaitForUnlock(loaded?.access.locked && loaded.access.stage === "closed" && isMember ? loaded.meeting.id : null, showDetail);
+
+  // Keep the page while it reloads after a save, but not when a different meeting is opened.
+  if (state.loading && state.data?.detail.meeting.id !== meetingId) return <LoadingBlock rows={5} />;
   if (state.error || !state.data) {
     return (
       <>
         <PageHeader title="Meeting" crumbs={[{ label: "Meetings & Archive", to: "/meetings" }, { label: "Not found" }]} />
-        <ErrorBlock message={state.error === "Not found." ? "This meeting does not exist or is not yet published." : (state.error ?? "")} onRetry={state.reload} />
+        <ErrorBlock
+          message={state.error === "Not found." ? "This meeting does not exist or is not yet published." : (state.error ?? "")}
+          onRetry={state.reload}
+        />
       </>
     );
   }
 
   const { detail, councillors } = state.data;
-  const { meeting, agenda, documents, resolutions, attendance } = detail;
+  const { meeting, agenda, documents, resolutions, attendance, access } = detail;
   const minutes = documents.filter((d) => MINUTE_CATEGORIES.has(d.category) && d.status !== "Superseded");
   const current = documents.filter((d) => d.status !== "Superseded");
+  const isCommittee = meeting.type === "Committee Meeting";
+  const canAttend = access.locked && isMember;
 
   return (
     <>
@@ -47,13 +64,30 @@ export function MeetingDetailPage() {
               <span>· {meeting.reference}</span>
             </div>
             <MeetingMeta meeting={meeting} />
+            {access.signedAt && <p className="text-ok-700">You signed in as present on {formatDateTime(access.signedAt)}.</p>}
           </div>
         }
         actions={
           <>
-            <ButtonLink to={`/meetings/${meeting.id}/pack`} variant="primary" size="lg" icon={<BookOpenText aria-hidden className="size-5" />}>
-              Open meeting pack
+            <ButtonLink
+              to={`/meetings/${meeting.id}/pack`}
+              variant={canAttend ? "secondary" : "primary"}
+              size="lg"
+              icon={<BookOpenText aria-hidden className="size-5" />}
+            >
+              {access.stage === "finished" ? "Open meeting pack" : "Read through"}
             </ButtonLink>
+            {canAttend && (
+              <Button
+                variant="primary"
+                size="lg"
+                disabled={!access.canSign}
+                onClick={() => setParams({ attend: "1" }, { replace: true })}
+                icon={access.canSign ? <PenLine aria-hidden className="size-5" /> : <LockKeyhole aria-hidden className="size-5" />}
+              >
+                Attend meeting
+              </Button>
+            )}
             {can("secretary", "admin") && (
               <ButtonLink to={`/desk/meetings/${meeting.id}`} size="lg" icon={<FolderKanban aria-hidden className="size-5" />}>
                 Manage
@@ -63,6 +97,22 @@ export function MeetingDetailPage() {
         }
       />
 
+      {can("secretary", "admin", "management") && <AttendanceLockCard detail={detail} onChange={showDetail} />}
+      {access.locked && isMember && access.stage === "closed" && (
+        <p className="card mb-6 flex items-center gap-3 p-4">
+          <LockKeyhole aria-hidden className="size-6 shrink-0 text-brand" />
+          <span>You can read through the agenda and papers now. ICT unlocks Attend meeting when the meeting starts.</span>
+        </p>
+      )}
+      {access.canSign && attending && (
+        <SignInForm
+          detail={detail}
+          onSigned={(opened) => {
+            showDetail(opened);
+            setParams({ tab: "resolutions" }, { replace: true });
+          }}
+        />
+      )}
       <Tabs<Tab>
         label="Meeting sections"
         active={tab}
@@ -71,7 +121,7 @@ export function MeetingDetailPage() {
           { id: "overview", label: "Overview" },
           { id: "agenda", label: "Agenda & Papers", count: agenda.length },
           { id: "minutes", label: "Minutes", count: minutes.length },
-          { id: "resolutions", label: "Resolutions", count: resolutions.length },
+          { id: "resolutions", label: isCommittee ? "Items & Resolutions" : "Resolutions", count: access.locked ? undefined : resolutions.length },
           { id: "attendance", label: "Attendance" },
         ]}
       />
@@ -92,7 +142,16 @@ export function MeetingDetailPage() {
               Minutes are uploaded by the Council Secretary after the meeting.
             </EmptyState>
           ))}
+        {tab === "resolutions" && access.locked && (
+          <EmptyState icon={<LockKeyhole />} title="Items and resolutions are locked">
+            {isMember
+              ? "They open when you tap Attend meeting, tick present and sign."
+              : `They open to members of the ${meeting.committee ?? "committee"} who sign in as present, and to every councillor when the meeting is over.`}
+          </EmptyState>
+        )}
+        {tab === "resolutions" && isCommittee && !access.locked && <CommitteeRegister detail={detail} councillors={councillors} reload={state.reload} />}
         {tab === "resolutions" &&
+          !isCommittee &&
           (resolutions.length ? (
             <div className="space-y-2">
               {resolutions.map((r) => (
@@ -102,7 +161,12 @@ export function MeetingDetailPage() {
           ) : (
             <EmptyState icon={<Gavel />} title="No resolutions recorded for this meeting" />
           ))}
-        {tab === "attendance" && <AttendancePanel attendance={attendance} councillors={meeting.committee ? councillors.filter((c) => c.committees.some((s) => s.name === meeting.committee)) : councillors} />}
+        {tab === "attendance" && (
+          <div className="space-y-6">
+            {can("secretary", "admin") && <AttendanceRegister detail={detail} />}
+            <AttendancePanel attendance={attendance} councillors={meetingMembers(meeting, councillors)} />
+          </div>
+        )}
       </div>
     </>
   );
@@ -127,6 +191,7 @@ function Overview({ detail, papers }: { detail: MeetingDetail; papers: number })
             <dt className="text-sm text-muted">Chair</dt>
             <dd className="font-medium">{meeting.chair}</dd>
           </div>
+
           <div>
             <dt className="text-sm text-muted">Agenda items</dt>
             <dd className="font-medium">{detail.agenda.length}</dd>
@@ -135,10 +200,12 @@ function Overview({ detail, papers }: { detail: MeetingDetail; papers: number })
             <dt className="text-sm text-muted">Papers</dt>
             <dd className="font-medium">{papers}</dd>
           </div>
-          <div>
-            <dt className="text-sm text-muted">Resolutions</dt>
-            <dd className="font-medium">{detail.resolutions.length}</dd>
-          </div>
+          {!detail.access.locked && (
+            <div>
+              <dt className="text-sm text-muted">Resolutions</dt>
+              <dd className="font-medium">{detail.resolutions.length}</dd>
+            </div>
+          )}
         </dl>
       </section>
     </div>
@@ -186,7 +253,11 @@ function AgendaPanel({ meetingId, agenda, documents }: { meetingId: string; agen
                         {item.title}
                       </Link>
                       {item.status !== "Published" && <StatusBadge status={item.status} />}
-                      {papers.length > 0 && <Badge tone="grey">{papers.length} paper{papers.length > 1 ? "s" : ""}</Badge>}
+                      {papers.length > 0 && (
+                        <Badge tone="grey">
+                          {papers.length} paper{papers.length > 1 ? "s" : ""}
+                        </Badge>
+                      )}
                     </div>
                     <p className="mt-0.5 text-[0.95rem] text-muted">{item.description}</p>
                     <p className="mt-0.5 text-sm text-muted">
@@ -213,6 +284,7 @@ function AgendaPanel({ meetingId, agenda, documents }: { meetingId: string; agen
 
 function AttendancePanel({ attendance, councillors }: { attendance: MeetingDetail["attendance"]; councillors: { id: string; name: string; ward: string }[] }) {
   const byId = new Map(attendance.map((a) => [a.councillorId, a.status]));
+  const signedAt = new Map(attendance.map((a) => [a.councillorId, a.signedAt]));
   const counts = ATTENDANCE_STATUSES.map((s) => ({ status: s, n: councillors.filter((c) => (byId.get(c.id) ?? "Not yet recorded") === s).length }));
   return (
     <div className="space-y-4">
@@ -225,8 +297,8 @@ function AttendancePanel({ attendance, councillors }: { attendance: MeetingDetai
         ))}
       </div>
       <Notice>
-        <Users aria-hidden className="mr-1 inline size-4" /> This is an attendance summary only. Whether a quorum was present depends on the
-        applicable law and the Council's approved Standing Orders, which are not configured in this demonstration.
+        <Users aria-hidden className="mr-1 inline size-4" /> This is an attendance summary only. Whether a quorum was present depends on the applicable law and
+        the Council's approved Standing Orders, which are not configured in this demonstration.
       </Notice>
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[28rem] text-left">
@@ -250,6 +322,7 @@ function AttendancePanel({ attendance, councillors }: { attendance: MeetingDetai
                 <td className="px-4 py-3 text-muted">{c.ward}</td>
                 <td className="px-4 py-3">
                   <StatusBadge status={byId.get(c.id) ?? "Not yet recorded"} />
+                  {signedAt.get(c.id) && <span className="ml-2 text-sm text-muted">Signed {formatDateTime(signedAt.get(c.id)!)}</span>}
                 </td>
               </tr>
             ))}

@@ -269,6 +269,56 @@
       ]
     }
   ],
+  "councillorContacts": {
+    "c01": {
+      "phone": "0900 000 001",
+      "email": "green@example.com"
+    },
+    "c02": {
+      "phone": "0900 000 002",
+      "email": "red@example.com"
+    },
+    "c03": {
+      "phone": "0900 000 003",
+      "email": "orange@example.com"
+    },
+    "c04": {
+      "phone": "0900 000 004",
+      "email": "yellow@example.com"
+    },
+    "c05": {
+      "phone": "0900 000 005",
+      "email": "black@example.com"
+    },
+    "c06": {
+      "phone": "0900 000 006",
+      "email": "pink@example.com"
+    },
+    "c07": {
+      "phone": "0900 000 007",
+      "email": "grey@example.com"
+    },
+    "c08": {
+      "phone": "0900 000 008",
+      "email": "purple@example.com"
+    },
+    "c09": {
+      "phone": "0900 000 009",
+      "email": "silver@example.com"
+    },
+    "c10": {
+      "phone": "0900 000 010",
+      "email": "gold@example.com"
+    },
+    "c11": {
+      "phone": "0900 000 011",
+      "email": "violet@example.com"
+    },
+    "c12": {
+      "phone": "0900 000 012",
+      "email": "indigo@example.com"
+    }
+  },
   "meetings": [
     {
       "id": "m-2026-12-fc",

@@ -9,6 +9,7 @@ import type {
   AgendaItem,
   AgendaItemInput,
   Announcement,
+  AttendanceEntry,
   AttendanceRecord,
   Councillor,
   CouncillorProfile,
@@ -21,11 +22,13 @@ import type {
   MeetingFilters,
   MeetingInput,
   MeetingPatch,
+  RegisterEntry,
   Resolution,
   ResolutionFilters,
   ResolutionInput,
   ResolutionPatch,
   SearchHit,
+  Signature,
   UploadInput,
 } from "../types";
 
@@ -48,7 +51,13 @@ export interface CouncilApi {
   updateAgendaItem(meetingId: string, itemId: string, patch: Partial<AgendaItemInput>): Promise<AgendaItem>;
   deleteAgendaItem(meetingId: string, itemId: string): Promise<void>;
   reorderAgenda(meetingId: string, itemIds: string[]): Promise<AgendaItem[]>;
-  setAttendance(meetingId: string, records: AttendanceRecord[]): Promise<AttendanceRecord[]>;
+  setAttendance(meetingId: string, records: AttendanceEntry[]): Promise<AttendanceRecord[]>;
+  /** Who attended, with contact details. Secretary and Administrator only. */
+  attendanceRegister(meetingId: string): Promise<RegisterEntry[]>;
+  /** ICT only: unlock "Attend meeting" once the meeting has started, or lock it again. */
+  setAttendanceOpen(meetingId: string, open: boolean): Promise<MeetingDetail>;
+  /** Mark the signed-in councillor present, with their signature. Returns the meeting with its resolutions. */
+  signIn(meetingId: string, signature: Signature): Promise<MeetingDetail>;
 
   listDocuments(filters?: DocumentFilters): Promise<CouncilDocument[]>;
   getDocument(id: string): Promise<CouncilDocument>;

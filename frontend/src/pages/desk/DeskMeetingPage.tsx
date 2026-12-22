@@ -7,12 +7,15 @@ import { useApp } from "../../app/AppContext";
 import { Badge, Button, ButtonLink, ConfirmDialog, EmptyState, ErrorBlock, FileIcon, LoadingBlock, PageHeader, StatusBadge, Tabs } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 import { AgendaItemDialog, MeetingFormDialog, ResolutionDialog } from "../../features/desk/forms";
+import { AttendanceRegister } from "../../features/attendanceRegister";
+import { CommitteeRegister, meetingMembers } from "../../features/committee";
+import { AttendanceLockCard, SignatureImage } from "../../features/signIn";
 import { MeetingMeta, ResolutionRow } from "../../features/shared";
-import { formatBytes, formatShortDate } from "../../lib/format";
+import { formatBytes, formatDateTime, formatShortDate } from "../../lib/format";
 import { errorText, useAsync } from "../../lib/useAsync";
 import { ATTENDANCE_STATUSES, type AgendaItem, type AttendanceStatus, type CouncilDocument, type MeetingDetail, type MeetingStatus } from "../../types";
 
-type Tab = "agenda" | "papers" | "resolutions" | "attendance";
+type Tab = "agenda" | "papers" | "resolutions" | "attendance" | "register";
 
 export function DeskMeetingPage() {
   const { meetingId = "" } = useParams();
@@ -31,6 +34,7 @@ export function DeskMeetingPage() {
   if (state.error || !state.data) return <ErrorBlock message={state.error ?? ""} onRetry={state.reload} />;
   const { detail, councillors } = state.data;
   const { meeting } = detail;
+  const isCommittee = meeting.type === "Committee Meeting";
 
   const setStatus = async (status: MeetingStatus) => {
     setStatusBusy(true);
@@ -101,6 +105,8 @@ export function DeskMeetingPage() {
         )}
       </section>
 
+      <AttendanceLockCard detail={detail} onChange={(next) => state.setData((d) => (d ? { ...d, detail: next } : d))} />
+
       <Tabs<Tab>
         label="Manage meeting"
         active={tab}
@@ -108,15 +114,22 @@ export function DeskMeetingPage() {
         tabs={[
           { id: "agenda", label: "Agenda", count: detail.agenda.length },
           { id: "papers", label: "Papers & minutes", count: detail.documents.filter((d) => d.status !== "Superseded").length },
-          { id: "resolutions", label: "Resolutions", count: detail.resolutions.length },
+          { id: "resolutions", label: isCommittee ? "Items & Resolutions" : "Resolutions", count: detail.resolutions.length },
           { id: "attendance", label: "Attendance" },
+          { id: "register", label: "Register" },
         ]}
       />
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === "agenda" && <AgendaManager detail={detail} reload={state.reload} />}
         {tab === "papers" && <PapersManager detail={detail} reload={state.reload} />}
-        {tab === "resolutions" && <ResolutionsManager detail={detail} reload={state.reload} />}
-        {tab === "attendance" && <AttendanceEditor detail={detail} councillors={councillors} reload={state.reload} />}
+        {tab === "resolutions" &&
+          (isCommittee ? (
+            <CommitteeRegister detail={detail} councillors={councillors} reload={state.reload} />
+          ) : (
+            <ResolutionsManager detail={detail} reload={state.reload} />
+          ))}
+        {tab === "register" && <AttendanceRegister detail={detail} />}
+        {tab === "attendance" && <AttendanceEditor detail={detail} councillors={meetingMembers(meeting, councillors)} reload={state.reload} />}
       </div>
 
       {editing && (
@@ -422,6 +435,7 @@ function AttendanceEditor({ detail, councillors, reload }: { detail: MeetingDeta
   const toast = useToast();
   const initial = Object.fromEntries(detail.attendance.map((a) => [a.councillorId, a.status])) as Record<string, AttendanceStatus>;
   const [values, setValues] = useState<Record<string, AttendanceStatus>>(initial);
+  const signed = new Map(detail.attendance.filter((a) => a.signedAt).map((a) => [a.councillorId, a]));
   const [busy, setBusy] = useState(false);
   const dirty = councillors.some((c) => (values[c.id] ?? "Not yet recorded") !== (initial[c.id] ?? "Not yet recorded"));
 
@@ -444,7 +458,9 @@ function AttendanceEditor({ detail, councillors, reload }: { detail: MeetingDeta
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-muted">Record who attended. This is a summary only; quorum rules are not calculated.</p>
+        <p className="text-muted">Record who attended. This is a summary only; quorum rules are not calculated.
+          {signed.size > 0 && " Changing a signed member to another status removes their signature."}
+        </p>
         <div className="flex gap-2">
           <Button onClick={() => setValues(Object.fromEntries(councillors.map((c) => [c.id, "Present" as const])))}>Mark all present</Button>
           <Button variant="primary" disabled={!dirty || busy} onClick={save}>
@@ -459,6 +475,12 @@ function AttendanceEditor({ detail, councillors, reload }: { detail: MeetingDeta
               <span className="font-medium">{c.name}</span>
               <span className="block text-sm text-muted">{c.ward}</span>
             </span>
+            {signed.get(c.id)?.signature && (
+              <span className="ml-auto flex flex-wrap items-center gap-3">
+                <SignatureImage signature={signed.get(c.id)!.signature!} name={c.name} />
+                <span className="text-sm text-muted">Signed {formatDateTime(signed.get(c.id)!.signedAt!)}</span>
+              </span>
+            )}
             <label htmlFor={`att-${c.id}`} className="sr-only">
               Attendance for {c.name}
             </label>

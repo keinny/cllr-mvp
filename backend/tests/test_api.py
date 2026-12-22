@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import io
+from datetime import datetime
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app.services import store as store_module
 from tests.conftest import ADMIN, COUNCILLOR, HEADERS, MANAGEMENT, SECRETARY
 
 FC = "m-2026-12-fc"
@@ -371,6 +373,177 @@ def test_movers_are_validated(login) -> None:
     res = client.post("/api/v1/resolutions", json={**body, "proposedBy": "c04", "secondedBy": "c05"}).json()
     assert client.patch(f"/api/v1/resolutions/{res['id']}", json={"secondedBy": "c04"}).status_code == 409
     assert client.patch(f"/api/v1/resolutions/{res['id']}", json={"secondedBy": "c06"}).json()["secondedBy"] == "c06"
+
+
+def test_committee_movers_must_be_members(login) -> None:
+    client = login(SECRETARY)
+    body = {"meetingId": "m-2026-12-eng", "agendaItemId": "m-2026-12-eng-a02", "subject": "Drainage", "wording": "That X", "department": "Engineering Services"}
+    refused = client.post("/api/v1/resolutions", json={**body, "proposedBy": "c04", "secondedBy": "c05"})
+    assert refused.status_code == 409 and "not a member" in refused.text
+    movers = {**body, "proposedBy": "c05", "secondedBy": "c07"}
+    absent = client.post("/api/v1/resolutions", json=movers)
+    assert absent.status_code == 409 and "not marked present" in absent.text
+    url = "/api/v1/meetings/m-2026-12-eng/attendance"
+    present = [{"councillorId": c, "status": "Present"} for c in ("c05", "c07")]
+    assert client.put(url, json={"records": present}).status_code == 200
+    res = client.post("/api/v1/resolutions", json=movers).json()
+    assert client.patch(f"/api/v1/resolutions/{res['id']}", json={"secondedBy": "c04"}).status_code == 409
+    # A later attendance correction does not block edits that leave the recorded names alone.
+    client.put(url, json={"records": [{"councillorId": "c07", "status": "Absent"}]})
+    assert client.patch(f"/api/v1/resolutions/{res['id']}", json={"wording": "That Y"}).status_code == 200
+
+
+# ------------------------------------------------------------------ attending a committee meeting
+
+CDFC = "m-2027-01-cdf"
+SIGNED = {"present": True, "signature": {"strokes": [[10, 10, 20, 30, 40, 50, 60, 40, 80, 20]], "typedName": None}}
+
+
+@pytest.fixture
+def clock(client: TestClient, settings, monkeypatch: pytest.MonkeyPatch):
+    """Set the time in Lusaka. Starts when the sample CDFC meeting does."""
+    settings.login_rate_limit_per_minute = 100
+
+    def at(moment: str) -> None:
+        monkeypatch.setattr(store_module, "now_local", lambda: datetime.fromisoformat(moment + ":00+02:00"))
+
+    start = store_module.get_store().get_meeting(CDFC, store_module.SYSTEM)["startTime"]
+    at(f"2027-01-14T{start}")
+    return at
+
+
+def unlock(login, meeting: str = CDFC, is_open: bool = True):
+    return login(ADMIN).put(f"/api/v1/meetings/{meeting}/attendance/lock", json={"open": is_open})
+
+
+def sign(client: TestClient, meeting: str = CDFC, body: dict = SIGNED):
+    return client.post(f"/api/v1/meetings/{meeting}/sign-in", json=body)
+
+
+def access(client: TestClient, meeting: str = CDFC) -> dict:
+    return client.get(f"/api/v1/meetings/{meeting}").json()["access"]
+
+
+def test_members_read_first_and_attend_after_ict_unlocks(login, clock) -> None:
+    resolution = {"meetingId": CDFC, "subject": "Bursary list", "wording": "That X", "department": "Finance"}
+    res = login(SECRETARY).post("/api/v1/resolutions", json=resolution).json()
+    clock("2027-01-10T08:00")
+    client = login(COUNCILLOR)
+    body = client.get(f"/api/v1/meetings/{CDFC}").json()
+    assert len(body["agenda"]) == 3 and body["documents"] and body["resolutions"] == []
+    assert body["access"] == {"stage": "closed", "locked": True, "canSign": False, "canUnlock": False, "signedAt": None}
+    assert client.get("/api/v1/documents/d-cdf-projects/download").status_code == 200
+    assert client.get(f"/api/v1/resolutions/{res['id']}").status_code == 404
+    assert "Bursary list" not in client.get("/api/v1/resolutions").text + client.get("/api/v1/archive", params={"q": "Bursary"}).text
+    assert sign(client).status_code == 409
+
+    clock("2027-01-14T23:00")
+    assert sign(client).status_code == 409
+    assert unlock(login).json()["access"]["stage"] == "open"
+    opened = sign(login(COUNCILLOR))
+    assert opened.status_code == 200
+    assert opened.json()["access"]["signedAt"] and len(opened.json()["resolutions"]) == 1
+    assert next(a for a in opened.json()["attendance"] if a["councillorId"] == "c04")["status"] == "Present"
+    assert client.get(f"/api/v1/resolutions/{res['id']}").status_code == 200
+    assert sign(client).status_code == 409
+
+
+def test_only_ict_unlocks_and_only_once_the_meeting_starts(login, clock) -> None:
+    for user in (SECRETARY, MANAGEMENT, COUNCILLOR):
+        assert login(user).put(f"/api/v1/meetings/{CDFC}/attendance/lock", json={"open": True}).status_code == 403
+        assert access(login(user))["canUnlock"] is False
+    assert access(login(ADMIN))["canUnlock"] is True
+    clock("2027-01-14T00:01")
+    assert access(login(ADMIN))["canUnlock"] is False
+    assert unlock(login).status_code == 409
+    assert unlock(login, FC).status_code == 409  # not a committee meeting
+    login(SECRETARY).patch(f"/api/v1/meetings/{CDFC}", json={"status": "In progress"})
+    assert access(login(COUNCILLOR))["stage"] == "closed"
+
+
+def test_ict_can_lock_again(login, clock) -> None:
+    unlock(login)
+    assert access(login(COUNCILLOR))["canSign"] is True
+    assert unlock(login, is_open=False).json()["access"]["stage"] == "closed"
+    assert sign(login(COUNCILLOR)).status_code == 409
+
+
+def test_staff_and_finished_meetings_are_not_locked(login, clock) -> None:
+    unlock(login)
+    for user in (SECRETARY, ADMIN, MANAGEMENT):
+        assert not access(login(user))["locked"]
+        assert sign(login(user)).status_code == 409
+    finished = login(COUNCILLOR).get("/api/v1/meetings/m-2026-11-hrm").json()
+    assert finished["resolutions"] and finished["access"]["stage"] == "finished"
+
+
+def test_only_members_can_sign(login, clock) -> None:
+    clock("2026-12-16T23:00")
+    assert unlock(login, "m-2026-12-eng").status_code == 200
+    client = login(COUNCILLOR)
+    assert access(client, "m-2026-12-eng")["canSign"] is False
+    refused = sign(client, "m-2026-12-eng")
+    assert refused.status_code == 409 and "Only members" in refused.text
+
+
+@pytest.mark.parametrize("body", [
+    {"signature": SIGNED["signature"]},
+    {**SIGNED, "present": False},
+    {"present": True, "signature": {"strokes": [], "typedName": None}},
+    {"present": True, "signature": {"strokes": [[1, 2]], "typedName": None}},
+    {"present": True, "signature": {"strokes": [[9999, 1, 2, 3, 4, 5, 6, 7, 8, 9]], "typedName": None}},
+])
+def test_sign_in_needs_the_tick_and_a_real_signature(login, clock, body) -> None:
+    unlock(login)
+    assert sign(login(COUNCILLOR), body=body).status_code == 422
+
+
+def test_signatures_are_private_and_cannot_be_forged(login, clock) -> None:
+    unlock(login)
+    sign(login(COUNCILLOR))
+    url = f"/api/v1/meetings/{CDFC}/attendance"
+
+    def mine(user: str) -> dict:
+        return next(a for a in login(user).get(url).json() if a["councillorId"] == "c04")
+
+    def put(user: str, **entry: object):
+        return login(user).put(url, json={"records": [entry]})
+
+    assert mine(COUNCILLOR)["signature"] and mine(SECRETARY)["signature"]
+    assert mine(MANAGEMENT)["signedAt"] and not mine(MANAGEMENT)["signature"]
+    assert put(SECRETARY, councillorId="c05", status="Present", signature=SIGNED["signature"]).status_code == 422
+    assert put(SECRETARY, councillorId="c04", status="Present").status_code == 200
+    assert mine(SECRETARY)["signature"]
+    put(SECRETARY, councillorId="c04", status="Absent")
+    assert not mine(SECRETARY)["signedAt"]
+    assert access(login(COUNCILLOR))["locked"]
+
+
+def test_register_lists_who_attended_with_contacts(login, clock) -> None:
+    unlock(login)
+    sign(login(COUNCILLOR))
+    records = [{"councillorId": "c10", "status": "Present"}, {"councillorId": "c05", "status": "Absent"}]
+    login(SECRETARY).put(f"/api/v1/meetings/{CDFC}/attendance", json={"records": records})
+    url = f"/api/v1/meetings/{CDFC}/register"
+    for user in (SECRETARY, ADMIN):
+        yellow, gold = login(user).get(url).json()
+        assert (yellow["name"], yellow["ward"]) == ("Cllr. Yellow", "Banana Ward")
+        assert (yellow["phone"], yellow["email"]) == ("0900 000 004", "yellow@example.com")
+        assert yellow["signedAt"] and yellow["signature"]
+        assert gold["councillorId"] == "c10" and gold["signedAt"] is None
+    for user in (COUNCILLOR, MANAGEMENT):
+        client = login(user)
+        assert client.get(url).status_code == 403
+        assert "example.com" not in client.get("/api/v1/councillors").text + client.get(f"/api/v1/meetings/{CDFC}").text
+
+
+def test_wording_is_locked_once_recorded(login) -> None:
+    client = login(SECRETARY)
+    url = "/api/v1/resolutions/r-2026-12-fgp-01"
+    assert client.patch(url, json={"wording": "That Y"}).json()["wording"] == "That Y"
+    assert client.patch(url, json={"recordStatus": "Recorded"}).status_code == 200
+    assert client.patch(url, json={"wording": "That Z"}).status_code == 409
+    assert client.patch(url, json={"wording": "That Y", "status": "Completed"}).status_code == 200
 
 
 def test_meetings_filter_by_committee(login) -> None:

@@ -6,6 +6,7 @@ import { Button, EmptyState, ErrorBlock, Field, LoadingBlock, Notice, PageHeader
 import { useToast } from "../components/Toast";
 import { CouncillorSelect, ResolutionStatusBadges } from "../features/shared";
 import { formatDate, isOverdue } from "../lib/format";
+import { eligibleMovers } from "../features/committee";
 import { errorText, useAsync, useDebouncedInput } from "../lib/useAsync";
 import { DEPARTMENTS, RESOLUTION_STATUSES, type Department, type ResolutionStatus } from "../types";
 
@@ -170,6 +171,7 @@ export function ResolutionDetailPage() {
   if (state.error || !state.data) return <ErrorBlock message={state.error ?? ""} onRetry={state.reload} />;
   const { res, detail, councillors } = state.data;
   const item = detail?.agenda.find((a) => a.id === res.agendaItemId);
+  const movers = eligibleMovers(detail, councillors, [res.proposedBy, res.secondedBy]);
 
   const save = async () => {
     setBusy(true);
@@ -344,10 +346,10 @@ export function ResolutionDetailPage() {
             <fieldset disabled={busy} className="mt-5 space-y-3 border-t border-line pt-4">
               <legend className="sr-only">Who moved the motion</legend>
               <Field label="Change proposer" htmlFor="res-proposed">
-                <CouncillorSelect id="res-proposed" value={res.proposedBy} exclude={res.secondedBy} councillors={councillors} onChange={(v) => setMover({ proposedBy: v })} />
+                <CouncillorSelect id="res-proposed" value={res.proposedBy} exclude={res.secondedBy} councillors={movers} onChange={(v) => setMover({ proposedBy: v })} />
               </Field>
               <Field label="Change seconder" htmlFor="res-seconded">
-                <CouncillorSelect id="res-seconded" value={res.secondedBy} exclude={res.proposedBy} councillors={councillors} onChange={(v) => setMover({ secondedBy: v })} />
+                <CouncillorSelect id="res-seconded" value={res.secondedBy} exclude={res.proposedBy} councillors={movers} onChange={(v) => setMover({ secondedBy: v })} />
               </Field>
             </fieldset>
           )}

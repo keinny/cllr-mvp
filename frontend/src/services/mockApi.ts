@@ -12,15 +12,18 @@ import { clearFiles, getFile, putFile } from "./fileStore";
 import type {
   AgendaItem,
   AgendaItemInput,
+  AttendanceEntry,
   AttendanceRecord,
   CouncilDocument,
   DemoUser,
   DocumentFilters,
   DocumentPatch,
   Meeting,
+  MeetingAccess,
   MeetingFilters,
   MeetingInput,
   MeetingPatch,
+  RegisterEntry,
   Resolution,
   ResolutionFilters,
   ResolutionInput,
@@ -28,6 +31,7 @@ import type {
   Role,
   SearchHit,
   SeedData,
+  Signature,
   UploadInput,
 } from "../types";
 import { COMMITTEES } from "../types";
@@ -39,6 +43,8 @@ const SESSION_KEY = "councilconnect.demo.session.v1";
 const SAMPLE_DOCS = `${import.meta.env.BASE_URL}sample-docs/`;
 
 const EDITORS: Role[] = ["secretary", "admin"];
+/** For the store's own lookups. */
+const SYSTEM: DemoUser = { id: "system", name: "System", role: "secretary", title: "", councillorId: null };
 const HIDDEN_MEETING = new Set(["Draft", "Awaiting approval"]);
 const VISIBLE_DOC = new Set(["Published", "Superseded", "Archived"]);
 
@@ -121,30 +127,60 @@ export class MockApi implements CouncilApi {
 
   // ------------------------------------------------------------ visibility (same rules as the server)
 
-  private canEdit(role: Role) {
-    return EDITORS.includes(role);
+  private canEdit(viewer: DemoUser) {
+    return EDITORS.includes(viewer.role);
   }
-  private meetingVisible(m: Meeting, role: Role) {
-    return this.canEdit(role) || !HIDDEN_MEETING.has(m.status);
+  private meetingVisible(m: Meeting, viewer: DemoUser) {
+    return this.canEdit(viewer) || !HIDDEN_MEETING.has(m.status);
   }
-  private docVisible(d: CouncilDocument, role: Role) {
-    if (this.canEdit(role)) return true;
+  private docVisible(d: CouncilDocument, viewer: DemoUser) {
+    if (this.canEdit(viewer)) return true;
     if (!VISIBLE_DOC.has(d.status)) return false;
     if (!d.meetingId) return true;
     const m = this.state.meetings.find((x) => x.id === d.meetingId);
-    return Boolean(m && this.meetingVisible(m, role));
+    return Boolean(m && this.meetingVisible(m, viewer));
   }
-  private agendaVisible(a: AgendaItem, role: Role) {
-    return this.canEdit(role) || a.status !== "Draft";
+  private agendaVisible(a: AgendaItem, viewer: DemoUser) {
+    if (this.canEdit(viewer)) return true;
+    const m = this.state.meetings.find((x) => x.id === a.meetingId);
+    return a.status !== "Draft" && Boolean(m && this.meetingVisible(m, viewer));
   }
-  private resolutionVisible(r: Resolution, role: Role) {
+  private resolutionVisible(r: Resolution, viewer: DemoUser) {
     const m = this.state.meetings.find((x) => x.id === r.meetingId);
-    return Boolean(m && this.meetingVisible(m, role));
+    return Boolean(m && this.meetingVisible(m, viewer) && !this.access(m, viewer).locked);
   }
 
-  private findMeeting(id: string, role: Role): Meeting {
+  private hasStarted(m: Meeting) {
+    return nowIso().slice(0, 16) >= `${m.date}T${m.startTime}`;
+  }
+
+  /** Closed until ICT unlocks "Attend meeting", then open (members can sign), then finished. */
+  private attendanceStage(m: Meeting): MeetingAccess["stage"] {
+    if (m.type !== "Committee Meeting" || m.status === "Completed" || m.status === "Archived" || m.date < todayIso()) return "finished";
+    return m.attendanceOpenedAt && this.hasStarted(m) ? "open" : "closed";
+  }
+
+  private access(m: Meeting, viewer: DemoUser): MeetingAccess {
+    const stage = this.attendanceStage(m);
+    const signedAt = this.attendanceFor(m.id).find((r) => r.councillorId === viewer.councillorId)?.signedAt ?? null;
+    const locked = viewer.role === "councillor" && stage !== "finished" && !signedAt;
+    return {
+      stage,
+      locked,
+      canSign: locked && stage === "open" && this.isMember(m, viewer.councillorId),
+      canUnlock: viewer.role === "admin" && stage === "closed" && this.hasStarted(m),
+      signedAt,
+    };
+  }
+
+  private isMember(m: Meeting, councillorId: string | null) {
+    const councillor = this.state.councillors.find((c) => c.id === councillorId);
+    return Boolean(councillor && (!m.committee || councillor.committees.some((s) => s.name === m.committee)));
+  }
+
+  private findMeeting(id: string, viewer: DemoUser): Meeting {
     const m = this.state.meetings.find((x) => x.id === id);
-    if (!m || !this.meetingVisible(m, role)) throw notFound();
+    if (!m || !this.meetingVisible(m, viewer)) throw notFound();
     return m;
   }
 
@@ -175,11 +211,11 @@ export class MockApi implements CouncilApi {
 
   async listMeetings(filters: MeetingFilters = {}) {
     await delay();
-    const { role } = this.requireUser();
+    const viewer = this.requireUser();
     const q = (filters.q ?? "").trim().toLowerCase();
     return structuredClone(
       this.state.meetings
-        .filter((m) => this.meetingVisible(m, role))
+        .filter((m) => this.meetingVisible(m, viewer))
         .filter((m) => !q || [m.title, m.reference, m.venue].some((t) => t.toLowerCase().includes(q)))
         .filter((m) => !filters.type || m.type === filters.type)
         .filter((m) => !filters.year || m.date.startsWith(String(filters.year)))
@@ -191,14 +227,15 @@ export class MockApi implements CouncilApi {
 
   async getMeeting(id: string) {
     await delay();
-    const { role } = this.requireUser();
-    const meeting = this.findMeeting(id, role);
+    const viewer = this.requireUser();
+    const meeting = this.findMeeting(id, viewer);
     return structuredClone({
       meeting,
-      agenda: this.agendaFor(id, role),
-      documents: this.docs(role, { meetingId: id }, true),
-      resolutions: this.resolutions(role, { meetingId: id }),
-      attendance: this.attendanceFor(id),
+      agenda: this.agendaFor(id, viewer),
+      documents: this.docs(viewer, { meetingId: id }, true),
+      resolutions: this.resolutions(viewer, { meetingId: id }),
+      attendance: this.attendanceSeenBy(id, viewer),
+      access: this.access(meeting, viewer),
     });
   }
 
@@ -244,9 +281,9 @@ export class MockApi implements CouncilApi {
 
   // ------------------------------------------------------------ agenda
 
-  private agendaFor(meetingId: string, role: Role): AgendaItem[] {
+  private agendaFor(meetingId: string, viewer: DemoUser): AgendaItem[] {
     return this.state.agenda
-      .filter((a) => a.meetingId === meetingId && this.agendaVisible(a, role))
+      .filter((a) => a.meetingId === meetingId && this.agendaVisible(a, viewer))
       .sort((a, b) => a.number - b.number);
   }
 
@@ -286,7 +323,7 @@ export class MockApi implements CouncilApi {
     this.state.documents.forEach((d) => {
       if (d.agendaItemId === itemId) d.agendaItemId = null;
     });
-    this.renumber(meetingId, this.agendaFor(meetingId, "secretary").map((a) => a.id));
+    this.renumber(meetingId, this.agendaFor(meetingId, SYSTEM).map((a) => a.id));
     this.save();
   }
 
@@ -299,7 +336,7 @@ export class MockApi implements CouncilApi {
     }
     this.renumber(meetingId, itemIds);
     this.save();
-    return structuredClone(this.agendaFor(meetingId, "secretary"));
+    return structuredClone(this.agendaFor(meetingId, SYSTEM));
   }
 
   private renumber(meetingId: string, ids: string[]) {
@@ -316,12 +353,67 @@ export class MockApi implements CouncilApi {
     );
   }
 
-  async setAttendance(meetingId: string, records: AttendanceRecord[]) {
+  /** Everyone sees who signed and when; the signature itself only its owner and the Secretariat. */
+  private attendanceSeenBy(meetingId: string, viewer: DemoUser): AttendanceRecord[] {
+    return this.attendanceFor(meetingId).map(({ signature, ...record }) =>
+      signature && (this.canEdit(viewer) || record.councillorId === viewer.councillorId) ? { ...record, signature } : record,
+    );
+  }
+
+  async attendanceRegister(meetingId: string): Promise<RegisterEntry[]> {
+    await delay();
+    this.findMeeting(meetingId, this.requireEditor());
+    const records = new Map(this.attendanceFor(meetingId).map((r) => [r.councillorId, r]));
+    return this.state.councillors
+      .filter((c) => records.get(c.id)?.status === "Present")
+      .map((c) => {
+        const { signedAt = null, signature = null } = records.get(c.id)!;
+        const contact = seed.councillorContacts[c.id];
+        return structuredClone({ councillorId: c.id, name: c.name, ward: c.ward, phone: contact?.phone ?? null, email: contact?.email ?? null, signedAt, signature });
+      });
+  }
+
+  async setAttendanceOpen(meetingId: string, open: boolean) {
+    await delay();
+    const viewer = this.requireUser();
+    if (viewer.role !== "admin") throw forbidden();
+    const meeting = this.findMeeting(meetingId, viewer);
+    const stage = this.attendanceStage(meeting);
+    if (stage === "finished") throw conflict("Only a committee meeting that is not over can be unlocked.");
+    if (open && !this.hasStarted(meeting)) throw conflict(`This meeting can be unlocked from ${meeting.startTime} on ${meeting.date}.`);
+    if (open !== (stage === "open")) meeting.attendanceOpenedAt = open ? nowIso() : null;
+    this.save();
+    return this.getMeeting(meetingId);
+  }
+
+  async signIn(meetingId: string, signature: Signature) {
+    await delay();
+    const viewer = this.requireUser();
+    const meeting = this.findMeeting(meetingId, viewer);
+    if (meeting.type !== "Committee Meeting") throw conflict("Only committee meetings are signed in to.");
+    if (!viewer.councillorId || !this.isMember(meeting, viewer.councillorId)) {
+      throw conflict("Only members of this committee can sign in to the meeting.");
+    }
+    const access = this.access(meeting, viewer);
+    if (access.signedAt) throw conflict("You have already signed in to this meeting.");
+    if (!access.canSign) throw conflict("ICT has not unlocked this meeting yet.");
+    const merged = new Map(this.attendanceFor(meetingId).map((r) => [r.councillorId, r]));
+    merged.set(viewer.councillorId, { councillorId: viewer.councillorId, status: "Present", signedAt: nowIso(), signature: structuredClone(signature) });
+    this.state.attendance[meetingId] = [...merged.values()];
+    this.save();
+    return this.getMeeting(meetingId);
+  }
+
+  async setAttendance(meetingId: string, records: AttendanceEntry[]) {
     await delay();
     this.requireEditor();
     if (!this.state.meetings.some((m) => m.id === meetingId)) throw notFound();
     const merged = new Map(this.attendanceFor(meetingId).map((r) => [r.councillorId, r]));
-    records.forEach((r) => merged.set(r.councillorId, r));
+    records.forEach(({ councillorId, status }) => {
+      const previous = merged.get(councillorId);
+      // A signature stands only while its owner is marked present.
+      merged.set(councillorId, status === "Present" && previous?.signedAt ? { ...previous, status } : { councillorId, status });
+    });
     this.state.attendance[meetingId] = [...merged.values()];
     this.save();
     return structuredClone(this.state.attendance[meetingId]!);
@@ -329,10 +421,10 @@ export class MockApi implements CouncilApi {
 
   // ------------------------------------------------------------ documents
 
-  private docs(role: Role, f: DocumentFilters = {}, includeSuperseded = false): CouncilDocument[] {
+  private docs(viewer: DemoUser, f: DocumentFilters = {}, includeSuperseded = false): CouncilDocument[] {
     const q = (f.q ?? "").trim().toLowerCase();
     return this.state.documents
-      .filter((d) => this.docVisible(d, role))
+      .filter((d) => this.docVisible(d, viewer))
       .filter((d) => includeSuperseded || f.status === "Superseded" || d.status !== "Superseded")
       .filter((d) => !f.meetingId || d.meetingId === f.meetingId)
       .filter((d) => !f.category || d.category === f.category)
@@ -349,23 +441,23 @@ export class MockApi implements CouncilApi {
 
   async listDocuments(filters: DocumentFilters = {}) {
     await delay();
-    return structuredClone(this.docs(this.requireUser().role, filters));
+    return structuredClone(this.docs(this.requireUser(), filters));
   }
 
   async getDocument(id: string) {
     await delay(40);
-    const { role } = this.requireUser();
+    const viewer = this.requireUser();
     const doc = this.state.documents.find((d) => d.id === id);
-    if (!doc || !this.docVisible(doc, role)) throw notFound();
+    if (!doc || !this.docVisible(doc, viewer)) throw notFound();
     return structuredClone(doc);
   }
 
   async documentVersions(id: string) {
     const doc = await this.getDocument(id);
-    const { role } = this.requireUser();
+    const viewer = this.requireUser();
     return structuredClone(
       this.state.documents
-        .filter((d) => d.versionGroupId === doc.versionGroupId && this.docVisible(d, role))
+        .filter((d) => d.versionGroupId === doc.versionGroupId && this.docVisible(d, viewer))
         .sort((a, b) => b.version - a.version),
     );
   }
@@ -454,12 +546,12 @@ export class MockApi implements CouncilApi {
 
   // ------------------------------------------------------------ resolutions
 
-  private resolutions(role: Role, f: ResolutionFilters = {}): Resolution[] {
+  private resolutions(viewer: DemoUser, f: ResolutionFilters = {}): Resolution[] {
     const q = (f.q ?? "").trim().toLowerCase();
     const yearOf = (r: Resolution) =>
       Number((r.dateAdopted ?? this.state.meetings.find((m) => m.id === r.meetingId)?.date ?? "0").slice(0, 4));
     return this.state.resolutions
-      .filter((r) => this.resolutionVisible(r, role))
+      .filter((r) => this.resolutionVisible(r, viewer))
       .filter((r) => !f.meetingId || r.meetingId === f.meetingId)
       .filter((r) => !f.status || r.status === f.status)
       .filter((r) => !f.department || r.department === f.department)
@@ -470,14 +562,14 @@ export class MockApi implements CouncilApi {
 
   async listResolutions(filters: ResolutionFilters = {}) {
     await delay();
-    return structuredClone(this.resolutions(this.requireUser().role, filters));
+    return structuredClone(this.resolutions(this.requireUser(), filters));
   }
 
   async getResolution(id: string) {
     await delay(40);
-    const { role } = this.requireUser();
+    const viewer = this.requireUser();
     const res = this.state.resolutions.find((r) => r.id === id);
-    if (!res || !this.resolutionVisible(res, role)) throw notFound();
+    if (!res || !this.resolutionVisible(res, viewer)) throw notFound();
     return structuredClone(res);
   }
 
@@ -490,7 +582,7 @@ export class MockApi implements CouncilApi {
     if (input.agendaItemId && (!item || item.meetingId !== meeting.id)) {
       throw conflict("The agenda item does not belong to the selected meeting.");
     }
-    this.checkMovers(input.proposedBy, input.secondedBy);
+    this.checkMovers(meeting, input.proposedBy, input.secondedBy);
     const count = this.state.resolutions.filter((r) => r.meetingId === meeting.id).length + 1;
     const res: Resolution = {
       id: newId("r"),
@@ -512,9 +604,12 @@ export class MockApi implements CouncilApi {
     const res = this.state.resolutions.find((r) => r.id === id);
     if (!res) throw notFound();
     const { progressNote, ...changes } = patch;
+    if (changes.wording !== undefined && changes.wording !== res.wording && res.recordStatus === "Recorded") {
+      throw conflict("The wording of a recorded decision cannot be changed.");
+    }
     if (changes.proposedBy !== undefined || changes.secondedBy !== undefined) {
       const next = { ...res, ...changes };
-      this.checkMovers(next.proposedBy, next.secondedBy);
+      this.checkMovers(this.state.meetings.find((m) => m.id === res.meetingId), next.proposedBy, next.secondedBy, [res.proposedBy, res.secondedBy]);
     }
     if (changes.recordStatus === "Recorded" && !res.dateAdopted) {
       res.dateAdopted = this.state.meetings.find((m) => m.id === res.meetingId)?.date ?? todayIso();
@@ -525,19 +620,27 @@ export class MockApi implements CouncilApi {
     return structuredClone(res);
   }
 
-  private checkMovers(proposedBy: string | null, secondedBy: string | null) {
+  private checkMovers(meeting: Meeting | undefined, proposedBy: string | null, secondedBy: string | null, keep: (string | null)[] = []) {
+    // Names already on the record (keep) are not checked again.
     for (const id of [proposedBy, secondedBy]) {
-      if (id && !this.state.councillors.some((c) => c.id === id)) throw conflict("Unknown councillor.");
+      if (!id || keep.includes(id)) continue;
+      const councillor = this.state.councillors.find((c) => c.id === id);
+      if (!councillor) throw conflict("Unknown councillor.");
+      if (meeting?.type !== "Committee Meeting") continue;
+      if (!this.isMember(meeting, id)) throw conflict(`${councillor.name} is not a member of the ${meeting.committee}.`);
+      if (this.attendanceFor(meeting.id).find((r) => r.councillorId === id)?.status !== "Present") {
+        throw conflict(`${councillor.name} is not marked present at this meeting.`);
+      }
     }
     if (proposedBy && proposedBy === secondedBy) throw conflict("The proposer and the seconder must be different councillors.");
   }
 
   async councillorProfile(id: string) {
     await delay();
-    const { role } = this.requireUser();
+    const viewer = this.requireUser();
     const councillor = this.state.councillors.find((c) => c.id === id);
     if (!councillor) throw notFound();
-    const visible = this.resolutions(role);
+    const visible = this.resolutions(viewer);
     const present = (meetingId: string) => this.attendanceFor(meetingId).some((r) => r.councillorId === id && r.status === "Present");
     return structuredClone({
       councillor,
@@ -551,24 +654,24 @@ export class MockApi implements CouncilApi {
 
   async search(q: string) {
     await delay();
-    const { role } = this.requireUser();
+    const viewer = this.requireUser();
     const term = q.trim().toLowerCase();
     if (term.length < 2) return [];
     const hits: SearchHit[] = [];
     for (const m of await this.listMeetings({ q: term })) {
       hits.push({ kind: "meeting", id: m.id, title: m.title, subtitle: `${m.type} · ${m.reference}`, meetingId: m.id, date: m.date });
     }
-    for (const d of this.docs(role, { q: term })) {
+    for (const d of this.docs(viewer, { q: term })) {
       hits.push({ kind: "document", id: d.id, title: d.title, subtitle: `${d.category} · v${d.version}`, meetingId: d.meetingId, date: d.uploadedAt.slice(0, 10) });
     }
     for (const a of this.state.agenda) {
-      if (!this.agendaVisible(a, role)) continue;
+      if (!this.agendaVisible(a, viewer)) continue;
       if (![a.title, a.description, a.department].some((t) => t.toLowerCase().includes(term))) continue;
       const m = this.state.meetings.find((x) => x.id === a.meetingId);
-      if (!m || !this.meetingVisible(m, role)) continue;
+      if (!m) continue;
       hits.push({ kind: "agenda", id: a.id, title: `Item ${a.number}: ${a.title}`, subtitle: m.title, meetingId: m.id, date: m.date });
     }
-    for (const r of this.resolutions(role, { q: term })) {
+    for (const r of this.resolutions(viewer, { q: term })) {
       hits.push({ kind: "resolution", id: r.id, title: r.subject, subtitle: `Resolution ${r.reference} · ${r.status}`, meetingId: r.meetingId, date: r.dateAdopted });
     }
     return hits.slice(0, 50);

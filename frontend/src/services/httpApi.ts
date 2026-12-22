@@ -4,6 +4,7 @@ import type {
   AgendaItem,
   AgendaItemInput,
   Announcement,
+  AttendanceEntry,
   AttendanceRecord,
   Councillor,
   CouncillorProfile,
@@ -16,11 +17,13 @@ import type {
   MeetingFilters,
   MeetingInput,
   MeetingPatch,
+  RegisterEntry,
   Resolution,
   ResolutionFilters,
   ResolutionInput,
   ResolutionPatch,
   SearchHit,
+  Signature,
   UploadInput,
 } from "../types";
 
@@ -119,7 +122,16 @@ export class HttpApi implements CouncilApi {
   reorderAgenda(meetingId: string, itemIds: string[]) {
     return this.request<AgendaItem[]>(`/meetings/${encodeURIComponent(meetingId)}/agenda`, this.json("PUT", { itemIds }));
   }
-  setAttendance(meetingId: string, records: AttendanceRecord[]) {
+  attendanceRegister(meetingId: string) {
+    return this.request<RegisterEntry[]>(`/meetings/${encodeURIComponent(meetingId)}/register`);
+  }
+  setAttendanceOpen(meetingId: string, open: boolean) {
+    return this.request<MeetingDetail>(`/meetings/${encodeURIComponent(meetingId)}/attendance/lock`, this.json("PUT", { open }));
+  }
+  signIn(meetingId: string, signature: Signature) {
+    return this.request<MeetingDetail>(`/meetings/${encodeURIComponent(meetingId)}/sign-in`, this.json("POST", { present: true, signature }));
+  }
+  setAttendance(meetingId: string, records: AttendanceEntry[]) {
     return this.request<AttendanceRecord[]>(
       `/meetings/${encodeURIComponent(meetingId)}/attendance`,
       this.json("PUT", { records }),

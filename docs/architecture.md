@@ -38,7 +38,11 @@ The API is reached on the **same origin** as the site (`/api/v1`): Vite proxies 
 
 - Councillors and Management see meetings that are not *Draft* / *Awaiting approval*, agenda items that are not *Draft*, documents that are *Published*, *Superseded* or *Archived*, and resolutions of visible meetings.
 - Anything hidden returns **404**, not 403, so its existence is not revealed.
-- Only Secretary and Admin can write. Only Admin can read the system overview.
+- **Committee meetings are read first and attended later.** Councillors can read a published meeting's agenda and papers at any time ("Read through"). "Attend meeting" stays locked until ICT (the Admin role) unlocks it, which the server allows only from the meeting's date and start time. A member then ticks present and signs. Until they do, the meeting's resolutions are hidden from them everywhere (meeting, register, profiles, search). When the meeting is over (*Completed*, *Archived* or a past date) it opens to every councillor. Staff are never locked out. The status *In progress* does not unlock anything.
+- A signature is stored with the attendance record. Everyone sees who signed and when; only its owner, Secretary and Admin receive the signature. Only the member can create it, and it is removed if the Secretary changes them from *Present*.
+- At a committee meeting only members marked *Present* can propose or second. Names already on the record are not checked again when attendance is corrected later.
+- Councillors' phone numbers and emails are personal data: they are kept apart from the councillor list and returned only by the attendance register, to Secretary and Admin. The sample ones are made up. The real ones must come from the accounts when those are built.
+- Except for signing in, only Secretary and Admin can write. Only Admin can read the system overview.
 
 ### Versioning
 
@@ -57,6 +61,9 @@ Versioned under `/api/v1` (plus `/health`). Swagger UI at `/docs` in development
 | GET, POST, PUT (reorder) | `/meetings/{id}/agenda` | all / editors |
 | PATCH, DELETE | `/meetings/{id}/agenda/{itemId}` | editors |
 | GET, PUT | `/meetings/{id}/attendance` | all / editors |
+| GET | `/meetings/{id}/register` (who attended, with ward, phone and email) | editors |
+| PUT | `/meetings/{id}/attendance/lock` (unlock or lock "Attend meeting") | admin |
+| POST | `/meetings/{id}/sign-in` (tick present and sign) | committee members |
 | GET | `/documents`, `/documents/{id}`, `/documents/{id}/versions`, `/documents/{id}/download` | all |
 | POST | `/documents/upload` (multipart) | editors |
 | PATCH | `/documents/{id}` | editors |

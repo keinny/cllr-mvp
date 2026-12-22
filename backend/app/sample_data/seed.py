@@ -64,6 +64,16 @@ COUNCILLORS: list[dict[str, Any]] = [
      "committees": [_seat(HRM, "Member"), _seat(AUD, "Member"), _seat(CDF, "Vice Chairperson")]},
 ]
 
+# Made up: 0900 is not a Zambian mobile prefix and example.com never receives mail.
+# Kept apart from COUNCILLORS because every signed-in user can read that list.
+COUNCILLOR_CONTACTS = {
+    c["id"]: {
+        "phone": f"0900 000 0{c['id'][1:]}",
+        "email": f"{c['name'].split()[1].lower()}@example.com",
+    }
+    for c in COUNCILLORS
+}
+
 
 def _meeting(id_, ref, title, type_, date, time, venue, status, description, chair="Cllr. Green (Mayor)", committee=None):
     return {
@@ -498,6 +508,7 @@ def seed() -> dict[str, Any]:
         "demoUsers": DEMO_USERS,
         "committees": [{"name": n, "code": c, "kind": k} for n, c, k in COMMITTEES],
         "councillors": COUNCILLORS,
+        "councillorContacts": COUNCILLOR_CONTACTS,
         "meetings": MEETINGS,
         "agenda": AGENDA,
         "documents": DOCUMENTS,
