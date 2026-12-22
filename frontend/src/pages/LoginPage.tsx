@@ -51,7 +51,7 @@ export function LoginPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-navy-900 lg:flex-row">
       <section className="flex flex-col items-center justify-center px-6 py-10 text-center text-white sm:px-10 lg:w-[42%] lg:py-12">
-        <CouncilEmblem className="size-24 lg:size-40" />
+        <CouncilEmblem className="size-28 lg:size-40" />
         <h1 className="mt-6 text-3xl font-semibold leading-tight lg:text-4xl">{COUNCIL_NAME}</h1>
         <p className="mt-2 text-lg text-white/85 lg:text-xl">{APP_NAME}: councillors’ meeting portal</p>
         <p className="mt-6 hidden max-w-sm text-white/75 sm:block">
