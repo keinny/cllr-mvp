@@ -28,6 +28,11 @@ COMMITTEES: list[tuple[str, str, str]] = [
     ("Human Resource Management Committee", "HRM", "Standing"),
     ("Audit Committee", "AUD", "Standing"),
     ("Engineering Committee", "ENG", "Standing"),
+    ("Community Development and Social Services Committee", "CDS", "Standing"),
+    ("Health Services Committee", "HLT", "Standing"),
+    ("Agriculture, Environment and Natural Resources Committee", "AEN", "Standing"),
+    ("Education Services Committee", "EDU", "Standing"),
+    ("Legal Services Committee", "LEG", "Standing"),
     ("Constituency Development Fund Committee (CDFC)", "CDF", "Special"),
     ("Disaster Management Committee", "DMC", "Special"),
 ]
@@ -37,6 +42,11 @@ CommitteeName = Literal[
     "Human Resource Management Committee",
     "Audit Committee",
     "Engineering Committee",
+    "Community Development and Social Services Committee",
+    "Health Services Committee",
+    "Agriculture, Environment and Natural Resources Committee",
+    "Education Services Committee",
+    "Legal Services Committee",
     "Constituency Development Fund Committee (CDFC)",
     "Disaster Management Committee",
 ]

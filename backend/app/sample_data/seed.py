@@ -29,6 +29,11 @@ PLN = "Planning Committee"
 HRM = "Human Resource Management Committee"
 AUD = "Audit Committee"
 ENG = "Engineering Committee"
+CDS = "Community Development and Social Services Committee"
+HLT = "Health Services Committee"
+AEN = "Agriculture, Environment and Natural Resources Committee"
+EDU = "Education Services Committee"
+LEG = "Legal Services Committee"
 CDF = "Constituency Development Fund Committee (CDFC)"
 DMC = "Disaster Management Committee"
 
@@ -41,27 +46,37 @@ COUNCILLORS: list[dict[str, Any]] = [
     {"id": "c01", "name": "Cllr. Green (Mayor)", "ward": "Apple Ward",
      "committees": [_seat(DMC, "Member")]},
     {"id": "c02", "name": "Cllr. Red (Deputy Mayor)", "ward": "Mango Ward",
-     "committees": [_seat(FIN, "Chairperson"), _seat(DMC, "Chairperson")]},
+     "committees": [_seat(FIN, "Chairperson"), _seat(DMC, "Chairperson"),
+                    _seat(LEG, "Vice Chairperson")]},
     {"id": "c03", "name": "Cllr. Orange", "ward": "Guava Ward",
-     "committees": [_seat(PLN, "Vice Chairperson"), _seat(AUD, "Member"), _seat(ENG, "Member")]},
+     "committees": [_seat(PLN, "Vice Chairperson"), _seat(AUD, "Member"), _seat(ENG, "Member"),
+                    _seat(AEN, "Chairperson"), _seat(HLT, "Vice Chairperson")]},
     {"id": "c04", "name": "Cllr. Yellow", "ward": "Banana Ward",
      "committees": [_seat(HRM, "Chairperson"), _seat(FIN, "Member"), _seat(CDF, "Member")]},
     {"id": "c05", "name": "Cllr. Black", "ward": "Pineapple Ward",
-     "committees": [_seat(ENG, "Chairperson"), _seat(CDF, "Member"), _seat(DMC, "Member")]},
+     "committees": [_seat(ENG, "Chairperson"), _seat(CDF, "Member"), _seat(DMC, "Member"),
+                    _seat(EDU, "Member")]},
     {"id": "c06", "name": "Cllr. Pink", "ward": "Lemon Ward",
-     "committees": [_seat(FIN, "Vice Chairperson"), _seat(HRM, "Member")]},
+     "committees": [_seat(FIN, "Vice Chairperson"), _seat(HRM, "Member"),
+                    _seat(EDU, "Chairperson"), _seat(CDS, "Vice Chairperson"), _seat(HLT, "Member")]},
     {"id": "c07", "name": "Cllr. Grey", "ward": "Peach Ward",
-     "committees": [_seat(PLN, "Chairperson"), _seat(ENG, "Vice Chairperson")]},
+     "committees": [_seat(PLN, "Chairperson"), _seat(ENG, "Vice Chairperson"),
+                    _seat(AEN, "Vice Chairperson"), _seat(LEG, "Member")]},
     {"id": "c08", "name": "Cllr. Purple", "ward": "Pawpaw Ward",
-     "committees": [_seat(HRM, "Vice Chairperson"), _seat(DMC, "Vice Chairperson")]},
+     "committees": [_seat(HRM, "Vice Chairperson"), _seat(DMC, "Vice Chairperson"),
+                    _seat(HLT, "Chairperson"), _seat(CDS, "Member")]},
     {"id": "c09", "name": "Cllr. Silver", "ward": "Grape Ward",
-     "committees": [_seat(AUD, "Chairperson"), _seat(FIN, "Member"), _seat(PLN, "Member")]},
+     "committees": [_seat(AUD, "Chairperson"), _seat(FIN, "Member"), _seat(PLN, "Member"),
+                    _seat(HLT, "Member"), _seat(LEG, "Member")]},
     {"id": "c10", "name": "Cllr. Gold", "ward": "Avocado Ward",
-     "committees": [_seat(CDF, "Chairperson"), _seat(AUD, "Vice Chairperson"), _seat(FIN, "Member")]},
+     "committees": [_seat(CDF, "Chairperson"), _seat(AUD, "Vice Chairperson"), _seat(FIN, "Member"),
+                    _seat(AEN, "Member")]},
     {"id": "c11", "name": "Cllr. Violet", "ward": "Cherry Ward",
-     "committees": [_seat(PLN, "Member"), _seat(ENG, "Member")]},
+     "committees": [_seat(PLN, "Member"), _seat(ENG, "Member"),
+                    _seat(CDS, "Chairperson"), _seat(AEN, "Member"), _seat(EDU, "Member")]},
     {"id": "c12", "name": "Cllr. Indigo", "ward": "Plum Ward",
-     "committees": [_seat(HRM, "Member"), _seat(AUD, "Member"), _seat(CDF, "Vice Chairperson")]},
+     "committees": [_seat(HRM, "Member"), _seat(AUD, "Member"), _seat(CDF, "Vice Chairperson"),
+                    _seat(LEG, "Chairperson"), _seat(EDU, "Vice Chairperson"), _seat(CDS, "Member")]},
 ]
 
 # Made up: 0900 is not a Zambian mobile prefix and example.com never receives mail.
@@ -113,6 +128,18 @@ MEETINGS: list[dict[str, Any]] = [
              "2027-01-14", "09:30", COMMITTEE_ROOM, "Published",
              "Special committee meeting to consider 2027 CDF community project proposals, bursaries and empowerment grants.",
              chair="Cllr. Gold", committee=CDF),
+    _meeting("m-2027-01-aen", "MMC/AEN/01/2027", "Agriculture, Environment and Natural Resources Committee", "Committee Meeting",
+             "2027-01-19", "10:00", COMMITTEE_ROOM, "Published",
+             "Committee meeting to consider the livestock vaccination programme, tree planting and the protection of streams.",
+             chair="Cllr. Orange", committee=AEN),
+    _meeting("m-2027-01-leg", "MMC/LEG/01/2027", "Legal Services Committee", "Committee Meeting",
+             "2027-01-21", "10:00", COMMITTEE_ROOM, "Published",
+             "Committee meeting to consider draft by-laws, title deeds for council land and pending court cases.",
+             chair="Cllr. Indigo", committee=LEG),
+    _meeting("m-2027-01-edu", "MMC/EDU/01/2027", "Education Services Committee", "Committee Meeting",
+             "2027-01-26", "10:00", COMMITTEE_ROOM, "Published",
+             "Committee meeting to consider pre-school education, adult literacy classes and the condition of primary schools.",
+             chair="Cllr. Pink", committee=EDU),
     _meeting("m-2026-12-mgmt", "MMC/MGT/23/2026", "Management Meeting", "Management Meeting",
              "2026-12-21", "14:00", "Town Clerk's Boardroom", "Draft",
              "Internal management meeting to review implementation of council resolutions (draft, not yet circulated).",
@@ -129,6 +156,14 @@ MEETINGS: list[dict[str, Any]] = [
              "2026-11-19", "10:00", COMMITTEE_ROOM, "Completed",
              "Committee meeting to consider the staff establishment, the 2027 training plan and staff welfare.",
              chair="Cllr. Yellow", committee=HRM),
+    _meeting("m-2026-11-hlt", "MMC/HLT/04/2026", "Health Services Committee", "Committee Meeting",
+             "2026-11-17", "10:00", COMMITTEE_ROOM, "Completed",
+             "Committee meeting to consider refuse collection, inspection of food premises and cholera prevention.",
+             chair="Cllr. Purple", committee=HLT),
+    _meeting("m-2026-11-cds", "MMC/CDS/04/2026", "Community Development and Social Services Committee", "Committee Meeting",
+             "2026-11-10", "10:00", COMMITTEE_ROOM, "Completed",
+             "Committee meeting to consider markets, recreation grounds and community development programmes.",
+             chair="Cllr. Violet", committee=CDS),
     _meeting("m-2026-11-dmc", "MMC/DMC/02/2026", "Disaster Management Committee", "Committee Meeting",
              "2026-11-12", "14:00", COMMITTEE_ROOM, "Completed",
              "Special committee meeting on preparations for the 2026/2027 rainy season.",
@@ -192,6 +227,26 @@ AGENDA: list[dict[str, Any]] = [
     _item("m-2027-01-cdf", 1, "2027 CDF community project proposals", "Proposals from Banana, Mango and Plum Wards, including boreholes and a market shelter.", "Planning and Development", "District Planning Officer"),
     _item("m-2027-01-cdf", 2, "Secondary school bursaries", "Applications for CDF bursaries for the 2027 school year.", "Housing and Social Services", "Director of Housing and Social Services"),
     _item("m-2027-01-cdf", 3, "Empowerment grants and loans", "Applications from youth and women's groups.", "Housing and Social Services", "Director of Housing and Social Services"),
+    # Agriculture, Environment and Natural Resources Committee (upcoming)
+    _item("m-2027-01-aen", 1, "Livestock vaccination programme", "Dates and dip tanks for the 2027 vaccination programme.", "Public Health", "Director of Public Health"),
+    _item("m-2027-01-aen", 2, "Tree planting", "Tree planting in Guava, Peach and Avocado Wards during the rainy season.", "Planning and Development", "Director of Planning"),
+    _item("m-2027-01-aen", 3, "Protection of streams", "Gardening and sand mining along stream banks.", "Public Health", "Director of Public Health"),
+    # Legal Services Committee (upcoming)
+    _item("m-2027-01-leg", 1, "Draft by-laws on food premises", "Revised draft by-laws requested by Council in April 2026.", "Legal Services", "Director of Legal Services", related=["r-2026-04-02"]),
+    _item("m-2027-01-leg", 2, "Title deeds for council land", "Progress on securing title deeds for council properties.", "Legal Services", "Director of Legal Services"),
+    _item("m-2027-01-leg", 3, "Pending court cases", "Status of cases for and against the Council.", "Legal Services", "Director of Legal Services"),
+    # Education Services Committee (upcoming)
+    _item("m-2027-01-edu", 1, "Pre-school education", "Enrolment at council pre-schools for the 2027 school year.", "Housing and Social Services", "Director of Housing and Social Services"),
+    _item("m-2027-01-edu", 2, "Adult literacy classes", "Proposed literacy classes at community halls.", "Housing and Social Services", "Director of Housing and Social Services"),
+    _item("m-2027-01-edu", 3, "Condition of primary schools", "Schools in need of desks and repairs.", "Housing and Social Services", "Director of Housing and Social Services"),
+    # Health Services Committee (completed)
+    _item("m-2026-11-hlt", 1, "Refuse collection", "Performance of the twice-weekly refuse collection schedule.", "Public Health", "Director of Public Health", status="Discussed", related=["r-2026-10-02"]),
+    _item("m-2026-11-hlt", 2, "Cholera prevention", "Water testing and public information before the rains.", "Public Health", "Director of Public Health", status="Discussed", related=["r-2026-11-hlt-01"]),
+    _item("m-2026-11-hlt", 3, "Inspection of food premises", "Results of inspections from July to September 2026.", "Public Health", "Director of Public Health", status="Discussed"),
+    # Community Development and Social Services Committee (completed)
+    _item("m-2026-11-cds", 1, "Market management", "Allocation of stalls at Chisokone Market after rehabilitation.", "Housing and Social Services", "Director of Housing and Social Services", status="Discussed", related=["r-2026-11-cds-01"]),
+    _item("m-2026-11-cds", 2, "Recreation grounds", "Upkeep of community halls and sports grounds.", "Housing and Social Services", "Director of Housing and Social Services", status="Discussed"),
+    _item("m-2026-11-cds", 3, "Youth and women's groups", "Support to registered community groups.", "Housing and Social Services", "Director of Housing and Social Services", status="Discussed"),
     # Audit Committee (completed)
     _item("m-2026-11-aud", 1, "Third quarter internal audit report", "Findings of the internal audit for July to September 2026.", "Finance", "Chief Internal Auditor", status="Discussed"),
     _item("m-2026-11-aud", 2, "Follow-up on audit queries", "Progress on queries raised in the last external audit.", "Finance", "Director of Finance", status="Discussed"),
@@ -316,6 +371,14 @@ RESOLUTIONS: list[dict[str, Any]] = [
          "Filling of critical vacant positions",
          "That the Committee RECOMMENDS to Council the filling of six critical vacant positions in Engineering Services and Public Health, subject to Treasury authority.",
          "Human Resources and Administration", "2026-11-19", "2027-02-28", "Pending", proposed="c06", seconded="c04"),
+    _res("r-2026-11-hlt-01", "HLT/04/2026/01", "m-2026-11-hlt", "m-2026-11-hlt-a02",
+         "Water testing before the rains",
+         "That the Committee DIRECTS the Director of Public Health to test all communal water points in Guava and Grape Wards every month during the rainy season.",
+         "Public Health", "2026-11-17", "2027-04-30", "In progress", proposed="c03", seconded="c09"),
+    _res("r-2026-11-cds-01", "CDS/04/2026/01", "m-2026-11-cds", "m-2026-11-cds-a01",
+         "Allocation of rehabilitated market stalls",
+         "That the Committee RECOMMENDS to Council that former stall holders at Chisokone Market be given first priority in the allocation of rehabilitated stalls.",
+         "Housing and Social Services", "2026-11-10", "2027-03-31", "Pending", proposed="c06", seconded="c12"),
     _res("r-2026-11-dmc-01", "DMC/02/2026/01", "m-2026-11-dmc", "m-2026-11-dmc-a01",
          "Clearing of drains before the rains",
          "That the Committee DIRECTS the Director of Engineering Services to clear all primary drains in Guava and Grape Wards before 15 December 2026.",
@@ -399,6 +462,21 @@ DOCUMENTS: list[dict[str, Any]] = [
     _doc("d-cdf-projects", "m-2027-01-cdf", "m-2027-01-cdf-a01", "2027 CDF Community Project Proposals", "Project report", "cdf-projects-2027.pdf",
          department="Planning and Development", description="Community projects proposed by wards for 2027 CDF funding.",
          uploaded="2026-12-10T09:10:00+02:00"),
+    # --- Agriculture, Environment and Natural Resources Committee
+    _doc("d-aen-agenda", "m-2027-01-aen", None, "Agenda: Agriculture, Environment and Natural Resources Committee", "Agenda", "aen-jan-2027-agenda.pdf",
+         department="Public Health", uploaded="2026-12-10T09:00:00+02:00"),
+    # --- Legal Services Committee
+    _doc("d-leg-agenda", "m-2027-01-leg", None, "Agenda: Legal Services Committee", "Agenda", "leg-jan-2027-agenda.pdf",
+         department="Legal Services", uploaded="2026-12-10T09:00:00+02:00"),
+    # --- Education Services Committee
+    _doc("d-edu-agenda", "m-2027-01-edu", None, "Agenda: Education Services Committee", "Agenda", "edu-jan-2027-agenda.pdf",
+         department="Housing and Social Services", uploaded="2026-12-10T09:00:00+02:00"),
+    # --- Health Services Committee
+    _doc("d-hlt-agenda", "m-2026-11-hlt", None, "Agenda: Health Services Committee", "Agenda", "hlt-nov-2026-agenda.pdf",
+         department="Public Health", uploaded="2026-11-10T09:00:00+02:00"),
+    # --- Community Development and Social Services Committee
+    _doc("d-cds-agenda", "m-2026-11-cds", None, "Agenda: Community Development and Social Services Committee", "Agenda", "cds-nov-2026-agenda.pdf",
+         department="Housing and Social Services", uploaded="2026-11-03T09:00:00+02:00"),
     # --- Audit Committee
     _doc("d-aud-agenda", "m-2026-11-aud", None, "Agenda: Audit Committee", "Agenda", "aud-nov-2026-agenda.pdf",
          department="Finance", uploaded="2026-11-19T09:00:00+02:00"),
@@ -488,6 +566,8 @@ ATTENDANCE: dict[str, list[dict[str, str]]] = {
     "m-2026-12-fgp": _members_present(FIN),
     "m-2026-11-aud": _members_present(AUD),
     "m-2026-11-hrm": _members_present(HRM, absent=("c08",)),
+    "m-2026-11-hlt": _members_present(HLT),
+    "m-2026-11-cds": _members_present(CDS, absent=("c08",)),
     "m-2026-11-dmc": _members_present(DMC),
 }
 

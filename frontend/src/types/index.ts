@@ -18,6 +18,11 @@ export const COMMITTEES = [
   { name: "Human Resource Management Committee", code: "HRM", kind: "Standing" },
   { name: "Audit Committee", code: "AUD", kind: "Standing" },
   { name: "Engineering Committee", code: "ENG", kind: "Standing" },
+  { name: "Community Development and Social Services Committee", code: "CDS", kind: "Standing" },
+  { name: "Health Services Committee", code: "HLT", kind: "Standing" },
+  { name: "Agriculture, Environment and Natural Resources Committee", code: "AEN", kind: "Standing" },
+  { name: "Education Services Committee", code: "EDU", kind: "Standing" },
+  { name: "Legal Services Committee", code: "LEG", kind: "Standing" },
   { name: "Constituency Development Fund Committee (CDFC)", code: "CDF", kind: "Special" },
   { name: "Disaster Management Committee", code: "DMC", kind: "Special" },
 ] as const;

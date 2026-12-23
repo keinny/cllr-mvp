@@ -57,6 +57,31 @@
       "kind": "Standing"
     },
     {
+      "name": "Community Development and Social Services Committee",
+      "code": "CDS",
+      "kind": "Standing"
+    },
+    {
+      "name": "Health Services Committee",
+      "code": "HLT",
+      "kind": "Standing"
+    },
+    {
+      "name": "Agriculture, Environment and Natural Resources Committee",
+      "code": "AEN",
+      "kind": "Standing"
+    },
+    {
+      "name": "Education Services Committee",
+      "code": "EDU",
+      "kind": "Standing"
+    },
+    {
+      "name": "Legal Services Committee",
+      "code": "LEG",
+      "kind": "Standing"
+    },
+    {
       "name": "Constituency Development Fund Committee (CDFC)",
       "code": "CDF",
       "kind": "Special"
@@ -91,6 +116,10 @@
         {
           "name": "Disaster Management Committee",
           "role": "Chairperson"
+        },
+        {
+          "name": "Legal Services Committee",
+          "role": "Vice Chairperson"
         }
       ]
     },
@@ -110,6 +139,14 @@
         {
           "name": "Engineering Committee",
           "role": "Member"
+        },
+        {
+          "name": "Agriculture, Environment and Natural Resources Committee",
+          "role": "Chairperson"
+        },
+        {
+          "name": "Health Services Committee",
+          "role": "Vice Chairperson"
         }
       ]
     },
@@ -148,6 +185,10 @@
         {
           "name": "Disaster Management Committee",
           "role": "Member"
+        },
+        {
+          "name": "Education Services Committee",
+          "role": "Member"
         }
       ]
     },
@@ -162,6 +203,18 @@
         },
         {
           "name": "Human Resource Management Committee",
+          "role": "Member"
+        },
+        {
+          "name": "Education Services Committee",
+          "role": "Chairperson"
+        },
+        {
+          "name": "Community Development and Social Services Committee",
+          "role": "Vice Chairperson"
+        },
+        {
+          "name": "Health Services Committee",
           "role": "Member"
         }
       ]
@@ -178,6 +231,14 @@
         {
           "name": "Engineering Committee",
           "role": "Vice Chairperson"
+        },
+        {
+          "name": "Agriculture, Environment and Natural Resources Committee",
+          "role": "Vice Chairperson"
+        },
+        {
+          "name": "Legal Services Committee",
+          "role": "Member"
         }
       ]
     },
@@ -193,6 +254,14 @@
         {
           "name": "Disaster Management Committee",
           "role": "Vice Chairperson"
+        },
+        {
+          "name": "Health Services Committee",
+          "role": "Chairperson"
+        },
+        {
+          "name": "Community Development and Social Services Committee",
+          "role": "Member"
         }
       ]
     },
@@ -211,6 +280,14 @@
         },
         {
           "name": "Planning Committee",
+          "role": "Member"
+        },
+        {
+          "name": "Health Services Committee",
+          "role": "Member"
+        },
+        {
+          "name": "Legal Services Committee",
           "role": "Member"
         }
       ]
@@ -231,6 +308,10 @@
         {
           "name": "Finance Committee",
           "role": "Member"
+        },
+        {
+          "name": "Agriculture, Environment and Natural Resources Committee",
+          "role": "Member"
         }
       ]
     },
@@ -245,6 +326,18 @@
         },
         {
           "name": "Engineering Committee",
+          "role": "Member"
+        },
+        {
+          "name": "Community Development and Social Services Committee",
+          "role": "Chairperson"
+        },
+        {
+          "name": "Agriculture, Environment and Natural Resources Committee",
+          "role": "Member"
+        },
+        {
+          "name": "Education Services Committee",
           "role": "Member"
         }
       ]
@@ -265,6 +358,18 @@
         {
           "name": "Constituency Development Fund Committee (CDFC)",
           "role": "Vice Chairperson"
+        },
+        {
+          "name": "Legal Services Committee",
+          "role": "Chairperson"
+        },
+        {
+          "name": "Education Services Committee",
+          "role": "Vice Chairperson"
+        },
+        {
+          "name": "Community Development and Social Services Committee",
+          "role": "Member"
         }
       ]
     }
@@ -385,6 +490,54 @@
       "updatedAt": "2027-01-14T08:00:00+02:00"
     },
     {
+      "id": "m-2027-01-aen",
+      "reference": "MMC/AEN/01/2027",
+      "title": "Agriculture, Environment and Natural Resources Committee",
+      "type": "Committee Meeting",
+      "committee": "Agriculture, Environment and Natural Resources Committee",
+      "date": "2027-01-19",
+      "startTime": "10:00",
+      "venue": "Committee Room 2, Civic Centre",
+      "status": "Published",
+      "description": "Committee meeting to consider the livestock vaccination programme, tree planting and the protection of streams.",
+      "notice": "NOTICE is hereby given that the Agriculture, Environment and Natural Resources Committee of Mansa Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Orange",
+      "createdAt": "2027-01-19T08:00:00+02:00",
+      "updatedAt": "2027-01-19T08:00:00+02:00"
+    },
+    {
+      "id": "m-2027-01-leg",
+      "reference": "MMC/LEG/01/2027",
+      "title": "Legal Services Committee",
+      "type": "Committee Meeting",
+      "committee": "Legal Services Committee",
+      "date": "2027-01-21",
+      "startTime": "10:00",
+      "venue": "Committee Room 2, Civic Centre",
+      "status": "Published",
+      "description": "Committee meeting to consider draft by-laws, title deeds for council land and pending court cases.",
+      "notice": "NOTICE is hereby given that the Legal Services Committee of Mansa Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Indigo",
+      "createdAt": "2027-01-21T08:00:00+02:00",
+      "updatedAt": "2027-01-21T08:00:00+02:00"
+    },
+    {
+      "id": "m-2027-01-edu",
+      "reference": "MMC/EDU/01/2027",
+      "title": "Education Services Committee",
+      "type": "Committee Meeting",
+      "committee": "Education Services Committee",
+      "date": "2027-01-26",
+      "startTime": "10:00",
+      "venue": "Committee Room 2, Civic Centre",
+      "status": "Published",
+      "description": "Committee meeting to consider pre-school education, adult literacy classes and the condition of primary schools.",
+      "notice": "NOTICE is hereby given that the Education Services Committee of Mansa Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Pink",
+      "createdAt": "2027-01-26T08:00:00+02:00",
+      "updatedAt": "2027-01-26T08:00:00+02:00"
+    },
+    {
       "id": "m-2026-12-mgmt",
       "reference": "MMC/MGT/23/2026",
       "title": "Management Meeting",
@@ -447,6 +600,38 @@
       "chair": "Cllr. Yellow",
       "createdAt": "2026-11-19T08:00:00+02:00",
       "updatedAt": "2026-11-19T08:00:00+02:00"
+    },
+    {
+      "id": "m-2026-11-hlt",
+      "reference": "MMC/HLT/04/2026",
+      "title": "Health Services Committee",
+      "type": "Committee Meeting",
+      "committee": "Health Services Committee",
+      "date": "2026-11-17",
+      "startTime": "10:00",
+      "venue": "Committee Room 2, Civic Centre",
+      "status": "Completed",
+      "description": "Committee meeting to consider refuse collection, inspection of food premises and cholera prevention.",
+      "notice": "NOTICE is hereby given that the Health Services Committee of Mansa Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Purple",
+      "createdAt": "2026-11-17T08:00:00+02:00",
+      "updatedAt": "2026-11-17T08:00:00+02:00"
+    },
+    {
+      "id": "m-2026-11-cds",
+      "reference": "MMC/CDS/04/2026",
+      "title": "Community Development and Social Services Committee",
+      "type": "Committee Meeting",
+      "committee": "Community Development and Social Services Committee",
+      "date": "2026-11-10",
+      "startTime": "10:00",
+      "venue": "Committee Room 2, Civic Centre",
+      "status": "Completed",
+      "description": "Committee meeting to consider markets, recreation grounds and community development programmes.",
+      "notice": "NOTICE is hereby given that the Community Development and Social Services Committee of Mansa Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Violet",
+      "createdAt": "2026-11-10T08:00:00+02:00",
+      "updatedAt": "2026-11-10T08:00:00+02:00"
     },
     {
       "id": "m-2026-11-dmc",
@@ -782,6 +967,179 @@
       "department": "Housing and Social Services",
       "presenter": "Director of Housing and Social Services",
       "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2027-01-aen-a01",
+      "meetingId": "m-2027-01-aen",
+      "number": 1,
+      "title": "Livestock vaccination programme",
+      "description": "Dates and dip tanks for the 2027 vaccination programme.",
+      "department": "Public Health",
+      "presenter": "Director of Public Health",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2027-01-aen-a02",
+      "meetingId": "m-2027-01-aen",
+      "number": 2,
+      "title": "Tree planting",
+      "description": "Tree planting in Guava, Peach and Avocado Wards during the rainy season.",
+      "department": "Planning and Development",
+      "presenter": "Director of Planning",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2027-01-aen-a03",
+      "meetingId": "m-2027-01-aen",
+      "number": 3,
+      "title": "Protection of streams",
+      "description": "Gardening and sand mining along stream banks.",
+      "department": "Public Health",
+      "presenter": "Director of Public Health",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2027-01-leg-a01",
+      "meetingId": "m-2027-01-leg",
+      "number": 1,
+      "title": "Draft by-laws on food premises",
+      "description": "Revised draft by-laws requested by Council in April 2026.",
+      "department": "Legal Services",
+      "presenter": "Director of Legal Services",
+      "status": "Published",
+      "relatedResolutionIds": [
+        "r-2026-04-02"
+      ]
+    },
+    {
+      "id": "m-2027-01-leg-a02",
+      "meetingId": "m-2027-01-leg",
+      "number": 2,
+      "title": "Title deeds for council land",
+      "description": "Progress on securing title deeds for council properties.",
+      "department": "Legal Services",
+      "presenter": "Director of Legal Services",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2027-01-leg-a03",
+      "meetingId": "m-2027-01-leg",
+      "number": 3,
+      "title": "Pending court cases",
+      "description": "Status of cases for and against the Council.",
+      "department": "Legal Services",
+      "presenter": "Director of Legal Services",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2027-01-edu-a01",
+      "meetingId": "m-2027-01-edu",
+      "number": 1,
+      "title": "Pre-school education",
+      "description": "Enrolment at council pre-schools for the 2027 school year.",
+      "department": "Housing and Social Services",
+      "presenter": "Director of Housing and Social Services",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2027-01-edu-a02",
+      "meetingId": "m-2027-01-edu",
+      "number": 2,
+      "title": "Adult literacy classes",
+      "description": "Proposed literacy classes at community halls.",
+      "department": "Housing and Social Services",
+      "presenter": "Director of Housing and Social Services",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2027-01-edu-a03",
+      "meetingId": "m-2027-01-edu",
+      "number": 3,
+      "title": "Condition of primary schools",
+      "description": "Schools in need of desks and repairs.",
+      "department": "Housing and Social Services",
+      "presenter": "Director of Housing and Social Services",
+      "status": "Published",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-11-hlt-a01",
+      "meetingId": "m-2026-11-hlt",
+      "number": 1,
+      "title": "Refuse collection",
+      "description": "Performance of the twice-weekly refuse collection schedule.",
+      "department": "Public Health",
+      "presenter": "Director of Public Health",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2026-10-02"
+      ]
+    },
+    {
+      "id": "m-2026-11-hlt-a02",
+      "meetingId": "m-2026-11-hlt",
+      "number": 2,
+      "title": "Cholera prevention",
+      "description": "Water testing and public information before the rains.",
+      "department": "Public Health",
+      "presenter": "Director of Public Health",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2026-11-hlt-01"
+      ]
+    },
+    {
+      "id": "m-2026-11-hlt-a03",
+      "meetingId": "m-2026-11-hlt",
+      "number": 3,
+      "title": "Inspection of food premises",
+      "description": "Results of inspections from July to September 2026.",
+      "department": "Public Health",
+      "presenter": "Director of Public Health",
+      "status": "Discussed",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-11-cds-a01",
+      "meetingId": "m-2026-11-cds",
+      "number": 1,
+      "title": "Market management",
+      "description": "Allocation of stalls at Chisokone Market after rehabilitation.",
+      "department": "Housing and Social Services",
+      "presenter": "Director of Housing and Social Services",
+      "status": "Discussed",
+      "relatedResolutionIds": [
+        "r-2026-11-cds-01"
+      ]
+    },
+    {
+      "id": "m-2026-11-cds-a02",
+      "meetingId": "m-2026-11-cds",
+      "number": 2,
+      "title": "Recreation grounds",
+      "description": "Upkeep of community halls and sports grounds.",
+      "department": "Housing and Social Services",
+      "presenter": "Director of Housing and Social Services",
+      "status": "Discussed",
+      "relatedResolutionIds": []
+    },
+    {
+      "id": "m-2026-11-cds-a03",
+      "meetingId": "m-2026-11-cds",
+      "number": 3,
+      "title": "Youth and women's groups",
+      "description": "Support to registered community groups.",
+      "department": "Housing and Social Services",
+      "presenter": "Director of Housing and Social Services",
+      "status": "Discussed",
       "relatedResolutionIds": []
     },
     {
@@ -1422,6 +1780,106 @@
       "department": "Planning and Development",
       "description": "Community projects proposed by wards for 2027 CDF funding.",
       "uploadedAt": "2026-12-10T09:10:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-aen-agenda",
+      "versionGroupId": "d-aen-agenda",
+      "version": 1,
+      "meetingId": "m-2027-01-aen",
+      "agendaItemId": null,
+      "title": "Agenda: Agriculture, Environment and Natural Resources Committee",
+      "category": "Agenda",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "aen-jan-2027-agenda.pdf",
+      "sizeBytes": 2686,
+      "department": "Public Health",
+      "description": "",
+      "uploadedAt": "2026-12-10T09:00:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-leg-agenda",
+      "versionGroupId": "d-leg-agenda",
+      "version": 1,
+      "meetingId": "m-2027-01-leg",
+      "agendaItemId": null,
+      "title": "Agenda: Legal Services Committee",
+      "category": "Agenda",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "leg-jan-2027-agenda.pdf",
+      "sizeBytes": 2623,
+      "department": "Legal Services",
+      "description": "",
+      "uploadedAt": "2026-12-10T09:00:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-edu-agenda",
+      "versionGroupId": "d-edu-agenda",
+      "version": 1,
+      "meetingId": "m-2027-01-edu",
+      "agendaItemId": null,
+      "title": "Agenda: Education Services Committee",
+      "category": "Agenda",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "edu-jan-2027-agenda.pdf",
+      "sizeBytes": 2644,
+      "department": "Housing and Social Services",
+      "description": "",
+      "uploadedAt": "2026-12-10T09:00:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-hlt-agenda",
+      "versionGroupId": "d-hlt-agenda",
+      "version": 1,
+      "meetingId": "m-2026-11-hlt",
+      "agendaItemId": null,
+      "title": "Agenda: Health Services Committee",
+      "category": "Agenda",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "hlt-nov-2026-agenda.pdf",
+      "sizeBytes": 2624,
+      "department": "Public Health",
+      "description": "",
+      "uploadedAt": "2026-11-10T09:00:00+02:00",
+      "uploadedBy": "Mrs. Blue",
+      "budgetYear": null,
+      "budgetType": null,
+      "demoFigureZmw": null
+    },
+    {
+      "id": "d-cds-agenda",
+      "versionGroupId": "d-cds-agenda",
+      "version": 1,
+      "meetingId": "m-2026-11-cds",
+      "agendaItemId": null,
+      "title": "Agenda: Community Development and Social Services Committee",
+      "category": "Agenda",
+      "status": "Published",
+      "fileKind": "pdf",
+      "fileName": "cds-nov-2026-agenda.pdf",
+      "sizeBytes": 2690,
+      "department": "Housing and Social Services",
+      "description": "",
+      "uploadedAt": "2026-11-03T09:00:00+02:00",
       "uploadedBy": "Mrs. Blue",
       "budgetYear": null,
       "budgetType": null,
@@ -2177,6 +2635,38 @@
       "progressNotes": []
     },
     {
+      "id": "r-2026-11-hlt-01",
+      "reference": "HLT/04/2026/01",
+      "meetingId": "m-2026-11-hlt",
+      "agendaItemId": "m-2026-11-hlt-a02",
+      "subject": "Water testing before the rains",
+      "wording": "That the Committee DIRECTS the Director of Public Health to test all communal water points in Guava and Grape Wards every month during the rainy season.",
+      "department": "Public Health",
+      "dateAdopted": "2026-11-17",
+      "targetDate": "2027-04-30",
+      "status": "In progress",
+      "recordStatus": "Recorded",
+      "proposedBy": "c03",
+      "secondedBy": "c09",
+      "progressNotes": []
+    },
+    {
+      "id": "r-2026-11-cds-01",
+      "reference": "CDS/04/2026/01",
+      "meetingId": "m-2026-11-cds",
+      "agendaItemId": "m-2026-11-cds-a01",
+      "subject": "Allocation of rehabilitated market stalls",
+      "wording": "That the Committee RECOMMENDS to Council that former stall holders at Chisokone Market be given first priority in the allocation of rehabilitated stalls.",
+      "department": "Housing and Social Services",
+      "dateAdopted": "2026-11-10",
+      "targetDate": "2027-03-31",
+      "status": "Pending",
+      "recordStatus": "Recorded",
+      "proposedBy": "c06",
+      "secondedBy": "c12",
+      "progressNotes": []
+    },
+    {
       "id": "r-2026-11-dmc-01",
       "reference": "DMC/02/2026/01",
       "meetingId": "m-2026-11-dmc",
@@ -2552,6 +3042,42 @@
       {
         "councillorId": "c08",
         "status": "Apology received"
+      },
+      {
+        "councillorId": "c12",
+        "status": "Present"
+      }
+    ],
+    "m-2026-11-hlt": [
+      {
+        "councillorId": "c03",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c06",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c08",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c09",
+        "status": "Present"
+      }
+    ],
+    "m-2026-11-cds": [
+      {
+        "councillorId": "c06",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c08",
+        "status": "Apology received"
+      },
+      {
+        "councillorId": "c11",
+        "status": "Present"
       },
       {
         "councillorId": "c12",
