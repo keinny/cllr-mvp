@@ -37,8 +37,8 @@ import type {
 import { COMMITTEES } from "../types";
 
 // Bump the version when the sample data changes: browsers then start again from the new seed.
-const STORE_KEY = "councilconnect.demo.store.v5";
-const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2", "councilconnect.demo.store.v3", "councilconnect.demo.store.v4"];
+const STORE_KEY = "councilconnect.demo.store.v6";
+const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2", "councilconnect.demo.store.v3", "councilconnect.demo.store.v4", "councilconnect.demo.store.v5"];
 const SESSION_KEY = "councilconnect.demo.session.v1";
 const SAMPLE_DOCS = `${import.meta.env.BASE_URL}sample-docs/`;
 

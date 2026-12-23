@@ -32,18 +32,13 @@
   ],
   "committees": [
     {
-      "name": "Finance Committee",
+      "name": "Finance, Valuation and Commercial Undertaking Committee",
       "code": "FIN",
       "kind": "Standing"
     },
     {
-      "name": "Planning Committee",
-      "code": "PLN",
-      "kind": "Standing"
-    },
-    {
-      "name": "Human Resource Management Committee",
-      "code": "HRM",
+      "name": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
+      "code": "LPE",
       "kind": "Standing"
     },
     {
@@ -52,8 +47,8 @@
       "kind": "Standing"
     },
     {
-      "name": "Engineering Committee",
-      "code": "ENG",
+      "name": "Environmental and Natural Resources Committee",
+      "code": "ENR",
       "kind": "Standing"
     },
     {
@@ -67,18 +62,13 @@
       "kind": "Standing"
     },
     {
-      "name": "Agriculture, Environment and Natural Resources Committee",
-      "code": "AEN",
+      "name": "Human Resource Management Committee",
+      "code": "HRM",
       "kind": "Standing"
     },
     {
       "name": "Education Services Committee",
       "code": "EDU",
-      "kind": "Standing"
-    },
-    {
-      "name": "Legal Services Committee",
-      "code": "LEG",
       "kind": "Standing"
     },
     {
@@ -110,16 +100,12 @@
       "ward": "Mango Ward",
       "committees": [
         {
-          "name": "Finance Committee",
+          "name": "Finance, Valuation and Commercial Undertaking Committee",
           "role": "Chairperson"
         },
         {
           "name": "Disaster Management Committee",
           "role": "Chairperson"
-        },
-        {
-          "name": "Legal Services Committee",
-          "role": "Vice Chairperson"
         }
       ]
     },
@@ -129,19 +115,15 @@
       "ward": "Guava Ward",
       "committees": [
         {
-          "name": "Planning Committee",
-          "role": "Vice Chairperson"
+          "name": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
+          "role": "Member"
         },
         {
           "name": "Audit Committee",
           "role": "Member"
         },
         {
-          "name": "Engineering Committee",
-          "role": "Member"
-        },
-        {
-          "name": "Agriculture, Environment and Natural Resources Committee",
+          "name": "Environmental and Natural Resources Committee",
           "role": "Chairperson"
         },
         {
@@ -160,7 +142,7 @@
           "role": "Chairperson"
         },
         {
-          "name": "Finance Committee",
+          "name": "Finance, Valuation and Commercial Undertaking Committee",
           "role": "Member"
         },
         {
@@ -175,8 +157,8 @@
       "ward": "Pineapple Ward",
       "committees": [
         {
-          "name": "Engineering Committee",
-          "role": "Chairperson"
+          "name": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
+          "role": "Vice Chairperson"
         },
         {
           "name": "Constituency Development Fund Committee (CDFC)",
@@ -198,7 +180,7 @@
       "ward": "Lemon Ward",
       "committees": [
         {
-          "name": "Finance Committee",
+          "name": "Finance, Valuation and Commercial Undertaking Committee",
           "role": "Vice Chairperson"
         },
         {
@@ -225,20 +207,12 @@
       "ward": "Peach Ward",
       "committees": [
         {
-          "name": "Planning Committee",
+          "name": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
           "role": "Chairperson"
         },
         {
-          "name": "Engineering Committee",
+          "name": "Environmental and Natural Resources Committee",
           "role": "Vice Chairperson"
-        },
-        {
-          "name": "Agriculture, Environment and Natural Resources Committee",
-          "role": "Vice Chairperson"
-        },
-        {
-          "name": "Legal Services Committee",
-          "role": "Member"
         }
       ]
     },
@@ -271,23 +245,19 @@
       "ward": "Grape Ward",
       "committees": [
         {
+          "name": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
+          "role": "Member"
+        },
+        {
           "name": "Audit Committee",
           "role": "Chairperson"
         },
         {
-          "name": "Finance Committee",
-          "role": "Member"
-        },
-        {
-          "name": "Planning Committee",
+          "name": "Finance, Valuation and Commercial Undertaking Committee",
           "role": "Member"
         },
         {
           "name": "Health Services Committee",
-          "role": "Member"
-        },
-        {
-          "name": "Legal Services Committee",
           "role": "Member"
         }
       ]
@@ -306,11 +276,11 @@
           "role": "Vice Chairperson"
         },
         {
-          "name": "Finance Committee",
+          "name": "Finance, Valuation and Commercial Undertaking Committee",
           "role": "Member"
         },
         {
-          "name": "Agriculture, Environment and Natural Resources Committee",
+          "name": "Environmental and Natural Resources Committee",
           "role": "Member"
         }
       ]
@@ -321,11 +291,7 @@
       "ward": "Cherry Ward",
       "committees": [
         {
-          "name": "Planning Committee",
-          "role": "Member"
-        },
-        {
-          "name": "Engineering Committee",
+          "name": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
           "role": "Member"
         },
         {
@@ -333,7 +299,7 @@
           "role": "Chairperson"
         },
         {
-          "name": "Agriculture, Environment and Natural Resources Committee",
+          "name": "Environmental and Natural Resources Committee",
           "role": "Member"
         },
         {
@@ -348,6 +314,10 @@
       "ward": "Plum Ward",
       "committees": [
         {
+          "name": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
+          "role": "Member"
+        },
+        {
           "name": "Human Resource Management Committee",
           "role": "Member"
         },
@@ -358,10 +328,6 @@
         {
           "name": "Constituency Development Fund Committee (CDFC)",
           "role": "Vice Chairperson"
-        },
-        {
-          "name": "Legal Services Committee",
-          "role": "Chairperson"
         },
         {
           "name": "Education Services Committee",
@@ -443,33 +409,33 @@
     },
     {
       "id": "m-2026-12-pwd",
-      "reference": "MMC/PLN/06/2026",
-      "title": "Planning Committee",
+      "reference": "MMC/LPE/05/2026",
+      "title": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
       "type": "Committee Meeting",
-      "committee": "Planning Committee",
+      "committee": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
       "date": "2026-12-15",
       "startTime": "10:00",
       "venue": "Committee Room 2, Civic Centre",
       "status": "Published",
       "description": "Committee meeting to consider planning applications, building plans and encroachments on road reserves.",
-      "notice": "NOTICE is hereby given that the Planning Committee of Mansa Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "notice": "NOTICE is hereby given that the Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee of Mansa Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
       "chair": "Cllr. Grey",
       "createdAt": "2026-12-15T08:00:00+02:00",
       "updatedAt": "2026-12-15T08:00:00+02:00"
     },
     {
       "id": "m-2026-12-eng",
-      "reference": "MMC/ENG/05/2026",
-      "title": "Engineering Committee",
+      "reference": "MMC/LPE/06/2026",
+      "title": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
       "type": "Committee Meeting",
-      "committee": "Engineering Committee",
+      "committee": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
       "date": "2026-12-16",
       "startTime": "10:00",
       "venue": "Committee Room 2, Civic Centre",
       "status": "Published",
       "description": "Committee meeting to consider road works progress, the drainage programme and street light maintenance.",
-      "notice": "NOTICE is hereby given that the Engineering Committee of Mansa Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
-      "chair": "Cllr. Black",
+      "notice": "NOTICE is hereby given that the Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee of Mansa Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Grey",
       "createdAt": "2026-12-16T08:00:00+02:00",
       "updatedAt": "2026-12-16T08:00:00+02:00"
     },
@@ -491,33 +457,33 @@
     },
     {
       "id": "m-2027-01-aen",
-      "reference": "MMC/AEN/01/2027",
-      "title": "Agriculture, Environment and Natural Resources Committee",
+      "reference": "MMC/ENR/01/2027",
+      "title": "Environmental and Natural Resources Committee",
       "type": "Committee Meeting",
-      "committee": "Agriculture, Environment and Natural Resources Committee",
+      "committee": "Environmental and Natural Resources Committee",
       "date": "2027-01-19",
       "startTime": "10:00",
       "venue": "Committee Room 2, Civic Centre",
       "status": "Published",
       "description": "Committee meeting to consider the livestock vaccination programme, tree planting and the protection of streams.",
-      "notice": "NOTICE is hereby given that the Agriculture, Environment and Natural Resources Committee of Mansa Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "notice": "NOTICE is hereby given that the Environmental and Natural Resources Committee of Mansa Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
       "chair": "Cllr. Orange",
       "createdAt": "2027-01-19T08:00:00+02:00",
       "updatedAt": "2027-01-19T08:00:00+02:00"
     },
     {
       "id": "m-2027-01-leg",
-      "reference": "MMC/LEG/01/2027",
-      "title": "Legal Services Committee",
+      "reference": "MMC/LPE/01/2027",
+      "title": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
       "type": "Committee Meeting",
-      "committee": "Legal Services Committee",
+      "committee": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
       "date": "2027-01-21",
       "startTime": "10:00",
       "venue": "Committee Room 2, Civic Centre",
       "status": "Published",
       "description": "Committee meeting to consider draft by-laws, title deeds for council land and pending court cases.",
-      "notice": "NOTICE is hereby given that the Legal Services Committee of Mansa Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
-      "chair": "Cllr. Indigo",
+      "notice": "NOTICE is hereby given that the Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee of Mansa Municipal Council will be held in the Committee Room 2, Civic Centre at 10:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "chair": "Cllr. Grey",
       "createdAt": "2027-01-21T08:00:00+02:00",
       "updatedAt": "2027-01-21T08:00:00+02:00"
     },
@@ -556,15 +522,15 @@
     {
       "id": "m-2026-12-fgp",
       "reference": "MMC/FIN/06/2026",
-      "title": "Finance Committee",
+      "title": "Finance, Valuation and Commercial Undertaking Committee",
       "type": "Committee Meeting",
-      "committee": "Finance Committee",
+      "committee": "Finance, Valuation and Commercial Undertaking Committee",
       "date": "2026-12-03",
       "startTime": "09:30",
       "venue": "Committee Room 2, Civic Centre",
       "status": "Completed",
       "description": "Committee meeting to consider the 2027 draft budget estimates and the third quarter financial performance report.",
-      "notice": "NOTICE is hereby given that the Finance Committee of Mansa Municipal Council will be held in the Committee Room 2, Civic Centre at 09:30 hours. Members are requested to attend. (Sample notice: fictional data.)",
+      "notice": "NOTICE is hereby given that the Finance, Valuation and Commercial Undertaking Committee of Mansa Municipal Council will be held in the Committee Room 2, Civic Centre at 09:30 hours. Members are requested to attend. (Sample notice: fictional data.)",
       "chair": "Cllr. Red (Deputy Mayor)",
       "createdAt": "2026-12-03T08:00:00+02:00",
       "updatedAt": "2026-12-03T08:00:00+02:00"
@@ -790,9 +756,9 @@
       "meetingId": "m-2026-12-fc",
       "number": 4,
       "title": "Reports from committees",
-      "description": "Report of the Finance Committee held on 03 December 2026.",
+      "description": "Report of the Finance, Valuation and Commercial Undertaking Committee held on 03 December 2026.",
       "department": "Finance",
-      "presenter": "Chairperson, Finance Committee",
+      "presenter": "Chairperson, Finance, Valuation and Commercial Undertaking Committee",
       "status": "Published",
       "relatedResolutionIds": [
         "r-2026-12-fgp-01"
@@ -825,7 +791,7 @@
       "meetingId": "m-2026-12-fc",
       "number": 7,
       "title": "Planning and development matters",
-      "description": "Planning applications recommended by the Planning Committee.",
+      "description": "Planning applications recommended by the Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee.",
       "department": "Planning and Development",
       "presenter": "Director of Planning",
       "status": "Published",
@@ -1476,7 +1442,7 @@
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "minutes-oct-2026.pdf",
-      "sizeBytes": 2812,
+      "sizeBytes": 2849,
       "department": "Office of the Town Clerk",
       "description": "Unconfirmed minutes presented for confirmation.",
       "uploadedAt": "2026-12-03T09:10:00+02:00",
@@ -1511,12 +1477,12 @@
       "version": 1,
       "meetingId": "m-2026-12-fc",
       "agendaItemId": "m-2026-12-fc-a04",
-      "title": "Report of the Finance Committee",
+      "title": "Report of the Finance, Valuation and Commercial Undertaking Committee",
       "category": "Committee report",
       "status": "Superseded",
       "fileKind": "pdf",
       "fileName": "fgp-report-dec-2026-v1.pdf",
-      "sizeBytes": 2745,
+      "sizeBytes": 2814,
       "department": "Finance",
       "description": "First issue. Superseded by version 2.",
       "uploadedAt": "2026-12-05T15:00:00+02:00",
@@ -1531,12 +1497,12 @@
       "version": 2,
       "meetingId": "m-2026-12-fc",
       "agendaItemId": "m-2026-12-fc-a04",
-      "title": "Report of the Finance Committee",
+      "title": "Report of the Finance, Valuation and Commercial Undertaking Committee",
       "category": "Committee report",
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "fgp-report-dec-2026-v2.pdf",
-      "sizeBytes": 2952,
+      "sizeBytes": 3021,
       "department": "Finance",
       "description": "Revised: corrected the revenue table on page 2.",
       "uploadedAt": "2026-12-09T08:30:00+02:00",
@@ -1691,12 +1657,12 @@
       "version": 1,
       "meetingId": "m-2026-12-pwd",
       "agendaItemId": null,
-      "title": "Agenda: Planning Committee",
+      "title": "Agenda: Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
       "category": "Agenda",
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "pwd-dec-2026-agenda.pdf",
-      "sizeBytes": 2621,
+      "sizeBytes": 2890,
       "department": "Planning and Development",
       "description": "",
       "uploadedAt": "2026-12-08T09:00:00+02:00",
@@ -1716,7 +1682,7 @@
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "roads-progress-dec-2026.pdf",
-      "sizeBytes": 2650,
+      "sizeBytes": 2766,
       "department": "Engineering Services",
       "description": "",
       "uploadedAt": "2026-12-09T10:00:00+02:00",
@@ -1731,12 +1697,12 @@
       "version": 1,
       "meetingId": "m-2026-12-eng",
       "agendaItemId": null,
-      "title": "Agenda: Engineering Committee",
+      "title": "Agenda: Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
       "category": "Agenda",
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "eng-dec-2026-agenda.pdf",
-      "sizeBytes": 2623,
+      "sizeBytes": 2886,
       "department": "Engineering Services",
       "description": "",
       "uploadedAt": "2026-12-09T11:00:00+02:00",
@@ -1791,12 +1757,12 @@
       "version": 1,
       "meetingId": "m-2027-01-aen",
       "agendaItemId": null,
-      "title": "Agenda: Agriculture, Environment and Natural Resources Committee",
+      "title": "Agenda: Environmental and Natural Resources Committee",
       "category": "Agenda",
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "aen-jan-2027-agenda.pdf",
-      "sizeBytes": 2686,
+      "sizeBytes": 2664,
       "department": "Public Health",
       "description": "",
       "uploadedAt": "2026-12-10T09:00:00+02:00",
@@ -1811,12 +1777,12 @@
       "version": 1,
       "meetingId": "m-2027-01-leg",
       "agendaItemId": null,
-      "title": "Agenda: Legal Services Committee",
+      "title": "Agenda: Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
       "category": "Agenda",
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "leg-jan-2027-agenda.pdf",
-      "sizeBytes": 2623,
+      "sizeBytes": 2880,
       "department": "Legal Services",
       "description": "",
       "uploadedAt": "2026-12-10T09:00:00+02:00",
@@ -1876,7 +1842,7 @@
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "cds-nov-2026-agenda.pdf",
-      "sizeBytes": 2690,
+      "sizeBytes": 2721,
       "department": "Housing and Social Services",
       "description": "",
       "uploadedAt": "2026-11-03T09:00:00+02:00",
@@ -1996,7 +1962,7 @@
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "hrm-minutes-nov-2026.pdf",
-      "sizeBytes": 2704,
+      "sizeBytes": 2735,
       "department": "Human Resources and Administration",
       "description": "",
       "uploadedAt": "2026-11-24T09:00:00+02:00",
@@ -2071,12 +2037,12 @@
       "version": 1,
       "meetingId": "m-2026-12-fgp",
       "agendaItemId": null,
-      "title": "Draft minutes: Finance Committee, 03 December 2026",
+      "title": "Draft minutes: Finance, Valuation and Commercial Undertaking Committee, 03 December 2026",
       "category": "Draft minutes",
       "status": "Awaiting review",
       "fileKind": "pdf",
       "fileName": "fgp-minutes-dec-2026.pdf",
-      "sizeBytes": 2641,
+      "sizeBytes": 2748,
       "department": "Finance",
       "description": "",
       "uploadedAt": "2026-12-05T12:00:00+02:00",
@@ -2096,7 +2062,7 @@
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "financial-performance-q3-2026.pdf",
-      "sizeBytes": 2784,
+      "sizeBytes": 2822,
       "department": "Finance",
       "description": "",
       "uploadedAt": "2026-11-28T09:00:00+02:00",
@@ -2116,7 +2082,7 @@
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "expenditure-q3-2026.pdf",
-      "sizeBytes": 2779,
+      "sizeBytes": 2817,
       "department": "Finance",
       "description": "",
       "uploadedAt": "2026-11-28T09:10:00+02:00",
@@ -2156,7 +2122,7 @@
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "minutes-oct-2026.pdf",
-      "sizeBytes": 2812,
+      "sizeBytes": 2849,
       "department": "Office of the Town Clerk",
       "description": "Awaiting confirmation at the December Full Council Meeting.",
       "uploadedAt": "2026-11-05T09:00:00+02:00",
@@ -2216,7 +2182,7 @@
       "status": "Published",
       "fileKind": "pdf",
       "fileName": "minutes-aug-2026-special.pdf",
-      "sizeBytes": 2711,
+      "sizeBytes": 2742,
       "department": "Office of the Town Clerk",
       "description": "",
       "uploadedAt": "2026-11-02T09:00:00+02:00",
@@ -2236,7 +2202,7 @@
       "status": "Archived",
       "fileKind": "pdf",
       "fileName": "minutes-jul-2026.pdf",
-      "sizeBytes": 2693,
+      "sizeBytes": 2724,
       "department": "Office of the Town Clerk",
       "description": "",
       "uploadedAt": "2026-11-02T09:05:00+02:00",
@@ -2336,7 +2302,7 @@
       "status": "Archived",
       "fileKind": "pdf",
       "fileName": "minutes-dec-2025.pdf",
-      "sizeBytes": 2693,
+      "sizeBytes": 2724,
       "department": "Office of the Town Clerk",
       "description": "",
       "uploadedAt": "2026-05-02T09:00:00+02:00",
@@ -2356,7 +2322,7 @@
       "status": "Archived",
       "fileKind": "pdf",
       "fileName": "minutes-oct-2025.pdf",
-      "sizeBytes": 2700,
+      "sizeBytes": 2731,
       "department": "Office of the Town Clerk",
       "description": "",
       "uploadedAt": "2026-01-10T09:00:00+02:00",
@@ -3108,7 +3074,7 @@
       "id": "n1",
       "date": "2026-12-09",
       "title": "Revised committee report uploaded",
-      "body": "Version 2 of the Finance Committee report has been published for the 17 December Full Council Meeting."
+      "body": "Version 2 of the Finance, Valuation and Commercial Undertaking Committee report has been published for the 17 December Full Council Meeting."
     },
     {
       "id": "n2",

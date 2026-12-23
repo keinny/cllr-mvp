@@ -13,16 +13,14 @@ export type MeetingType = (typeof MEETING_TYPES)[number];
 
 /** The council's committees. The backend keeps the same list (app/schemas/models.py). */
 export const COMMITTEES = [
-  { name: "Finance Committee", code: "FIN", kind: "Standing" },
-  { name: "Planning Committee", code: "PLN", kind: "Standing" },
-  { name: "Human Resource Management Committee", code: "HRM", kind: "Standing" },
+  { name: "Finance, Valuation and Commercial Undertaking Committee", code: "FIN", kind: "Standing" },
+  { name: "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee", code: "LPE", kind: "Standing" },
   { name: "Audit Committee", code: "AUD", kind: "Standing" },
-  { name: "Engineering Committee", code: "ENG", kind: "Standing" },
+  { name: "Environmental and Natural Resources Committee", code: "ENR", kind: "Standing" },
   { name: "Community Development and Social Services Committee", code: "CDS", kind: "Standing" },
   { name: "Health Services Committee", code: "HLT", kind: "Standing" },
-  { name: "Agriculture, Environment and Natural Resources Committee", code: "AEN", kind: "Standing" },
+  { name: "Human Resource Management Committee", code: "HRM", kind: "Standing" },
   { name: "Education Services Committee", code: "EDU", kind: "Standing" },
-  { name: "Legal Services Committee", code: "LEG", kind: "Standing" },
   { name: "Constituency Development Fund Committee (CDFC)", code: "CDF", kind: "Special" },
   { name: "Disaster Management Committee", code: "DMC", kind: "Special" },
 ] as const;

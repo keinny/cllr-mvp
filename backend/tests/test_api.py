@@ -344,7 +344,7 @@ def test_councillor_profile(login) -> None:
     me = client.get("/api/v1/auth/me").json()
     profile = client.get(f"/api/v1/councillors/{me['councillorId']}/profile").json()
     assert {c["name"] for c in profile["councillor"]["committees"]} == {
-        "Finance Committee", "Human Resource Management Committee", "Constituency Development Fund Committee (CDFC)"}
+        "Finance, Valuation and Commercial Undertaking Committee", "Human Resource Management Committee", "Constituency Development Fund Committee (CDFC)"}
     assert profile["proposed"] and all(r["proposedBy"] == "c04" for r in profile["proposed"])
     assert profile["seconded"] and all(r["secondedBy"] == "c04" for r in profile["seconded"])
     assert profile["decisions"] and all(r["recordStatus"] == "Recorded" for r in profile["decisions"])

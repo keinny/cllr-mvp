@@ -23,30 +23,26 @@ MeetingType = Literal[
 ]
 # The council's committees: (name, reference code, kind). The frontend keeps the same list.
 COMMITTEES: list[tuple[str, str, str]] = [
-    ("Finance Committee", "FIN", "Standing"),
-    ("Planning Committee", "PLN", "Standing"),
-    ("Human Resource Management Committee", "HRM", "Standing"),
+    ("Finance, Valuation and Commercial Undertaking Committee", "FIN", "Standing"),
+    ("Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee", "LPE", "Standing"),
     ("Audit Committee", "AUD", "Standing"),
-    ("Engineering Committee", "ENG", "Standing"),
+    ("Environmental and Natural Resources Committee", "ENR", "Standing"),
     ("Community Development and Social Services Committee", "CDS", "Standing"),
     ("Health Services Committee", "HLT", "Standing"),
-    ("Agriculture, Environment and Natural Resources Committee", "AEN", "Standing"),
+    ("Human Resource Management Committee", "HRM", "Standing"),
     ("Education Services Committee", "EDU", "Standing"),
-    ("Legal Services Committee", "LEG", "Standing"),
     ("Constituency Development Fund Committee (CDFC)", "CDF", "Special"),
     ("Disaster Management Committee", "DMC", "Special"),
 ]
 CommitteeName = Literal[
-    "Finance Committee",
-    "Planning Committee",
-    "Human Resource Management Committee",
+    "Finance, Valuation and Commercial Undertaking Committee",
+    "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
     "Audit Committee",
-    "Engineering Committee",
+    "Environmental and Natural Resources Committee",
     "Community Development and Social Services Committee",
     "Health Services Committee",
-    "Agriculture, Environment and Natural Resources Committee",
+    "Human Resource Management Committee",
     "Education Services Committee",
-    "Legal Services Committee",
     "Constituency Development Fund Committee (CDFC)",
     "Disaster Management Committee",
 ]

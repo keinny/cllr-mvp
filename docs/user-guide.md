@@ -63,7 +63,7 @@ Tap any motion or resolution to read it. On a resolution, tap the proposer's or 
 
 ### Committees
 
-On **Meetings & Archive**, choose a committee in the **Committee** box to see only its meetings: Finance, Planning, Human Resource Management, Audit, Engineering, Community Development and Social Services, Health Services, Agriculture, Environment and Natural Resources, Education Services and Legal Services, and the special committees (CDFC and Disaster Management). On your profile, tap one of your committees to see its meetings.
+On **Meetings & Archive**, choose a committee in the **Committee** box to see only its meetings: Finance, Valuation and Commercial Undertaking; Legal Services, Plans, Information Management System, Engineering and Infrastructure Development; Audit; Environmental and Natural Resources; Community Development and Social Services; Health Services; Human Resource Management; Education Services; and the special committees (CDFC and Disaster Management). On your profile, tap one of your committees to see its meetings.
 
 ### Finding older minutes and decisions
 

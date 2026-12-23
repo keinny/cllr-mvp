@@ -48,7 +48,7 @@ def make_pdf(title: str, subtitle: str, paragraphs: list[str]) -> bytes:
             lines.append((wrapped, 11, False))
         lines.append(("", 11, False))
 
-    per_page = 40
+    per_page = 38  # leaves room for a three-line title on the first page
     pages = [lines[i : i + per_page] for i in range(0, max(len(lines), 1), per_page)] or [[]]
 
     objects: list[bytes] = []
@@ -66,8 +66,9 @@ def make_pdf(title: str, subtitle: str, paragraphs: list[str]) -> bytes:
         ops += ["0 0 0 rg", "BT", "/F2 10 Tf", "50 785 Td", f"({_pdf_escape(COUNCIL_NAME.upper())}) Tj", "ET"]
         y = 760
         if number == 1:
-            ops += ["BT", "/F2 16 Tf", f"50 {y} Td", f"({_pdf_escape(title[:70])}) Tj", "ET"]
-            y -= 20
+            for title_line in textwrap.wrap(title, 56):
+                ops += ["BT", "/F2 16 Tf", f"50 {y} Td", f"({_pdf_escape(title_line)}) Tj", "ET"]
+                y -= 20
             ops += ["BT", "/F1 11 Tf", f"50 {y} Td", f"({_pdf_escape(subtitle[:95])}) Tj", "ET"]
             y -= 30
         for text, size, is_bold in page_lines:
