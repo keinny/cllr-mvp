@@ -5,6 +5,10 @@
 // Pages never import sample data directly.
 
 import type {
+  Account,
+  AccountInput,
+  AccountWithPassword,
+  ActivityEntry,
   AdminOverview,
   AgendaItem,
   AgendaItemInput,
@@ -14,7 +18,6 @@ import type {
   Councillor,
   CouncillorProfile,
   CouncilDocument,
-  DemoUser,
   DocumentFilters,
   DocumentPatch,
   Meeting,
@@ -28,19 +31,35 @@ import type {
   ResolutionInput,
   ResolutionPatch,
   SearchHit,
+  SessionUser,
   Signature,
+  SignInOptions,
   UploadInput,
 } from "../types";
 
 export type ApiMode = "api" | "mock";
 
+export interface AccountsApi {
+  signIn(email: string, password: string): Promise<SessionUser>;
+  changePassword(currentPassword: string, newPassword: string): Promise<SessionUser>;
+  // The rest is for the System Administrator only.
+  list(): Promise<Account[]>;
+  create(input: AccountInput): Promise<AccountWithPassword>;
+  setActive(id: string, active: boolean): Promise<Account>;
+  resetPassword(id: string): Promise<AccountWithPassword>;
+  activity(): Promise<ActivityEntry[]>;
+}
+
 export interface CouncilApi {
   readonly mode: ApiMode;
 
-  demoUsers(): Promise<DemoUser[]>;
-  login(userId: string): Promise<DemoUser>;
+  signInOptions(): Promise<SignInOptions>;
+  /** Demo sign-in as a sample person. */
+  login(userId: string): Promise<SessionUser>;
   logout(): Promise<void>;
-  me(): Promise<DemoUser | null>;
+  me(): Promise<SessionUser | null>;
+  /** People's own accounts. Null in the browser demo, which has none. */
+  readonly accounts: AccountsApi | null;
 
   listMeetings(filters?: MeetingFilters): Promise<Meeting[]>;
   getMeeting(id: string): Promise<MeetingDetail>;

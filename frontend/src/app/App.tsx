@@ -2,12 +2,14 @@ import type { ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { useApp } from "./AppContext";
 import { AppShell } from "../layouts/AppShell";
+import { AccountsPage } from "../pages/AccountsPage";
 import { AdminPage } from "../pages/AdminPage";
 import { BudgetsPage } from "../pages/BudgetsPage";
 import { DeskHomePage } from "../pages/desk/DeskHomePage";
 import { DeskMeetingPage } from "../pages/desk/DeskMeetingPage";
 import { UploadPage } from "../pages/desk/UploadPage";
 import { HomePage } from "../pages/HomePage";
+import { ChangePasswordPage } from "../pages/ChangePasswordPage";
 import { LoginPage } from "../pages/LoginPage";
 import { MeetingDetailPage } from "../pages/MeetingDetailPage";
 import { MeetingPackPage } from "../pages/MeetingPackPage";
@@ -23,6 +25,8 @@ function RequireAuth({ children }: { children: ReactNode }) {
   const { user } = useApp();
   const location = useLocation();
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  // The server refuses everything else until a temporary password has been replaced.
+  if (user.mustChangePassword) return <ChangePasswordPage />;
   return <>{children}</>;
 }
 
@@ -67,6 +71,7 @@ export function App() {
         <Route path="documents/:documentId" element={<DocumentPage />} />
         <Route path="resolutions" element={<ResolutionsPage />} />
         <Route path="resolutions/:resolutionId" element={<ResolutionDetailPage />} />
+        <Route path="password" element={<ChangePasswordPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="councillors/:councillorId" element={<ProfilePage />} />
         <Route path="budgets" element={<BudgetsPage />} />
@@ -100,6 +105,14 @@ export function App() {
           element={
             <RequireRole roles={["admin"]}>
               <AdminPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="admin/accounts"
+          element={
+            <RequireRole roles={["admin"]}>
+              <AccountsPage />
             </RequireRole>
           }
         />

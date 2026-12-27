@@ -6,5 +6,9 @@ pydantic-settings==2.16.4
 python-multipart==0.0.34
 filetype==1.2.0
 PyJWT==2.15.1
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.11
+alembic==1.20.1
+httpx==0.29.0
 # Time zone data (Africa/Lusaka) for platforms without a system zoneinfo, e.g. Windows
 tzdata==2026.6

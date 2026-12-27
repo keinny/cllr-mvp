@@ -1,5 +1,9 @@
-import { ApiError, query, type CouncilApi } from "./api";
+import { ApiError, query, type AccountsApi, type CouncilApi } from "./api";
 import type {
+  Account,
+  AccountInput,
+  AccountWithPassword,
+  ActivityEntry,
   AdminOverview,
   AgendaItem,
   AgendaItemInput,
@@ -9,7 +13,6 @@ import type {
   Councillor,
   CouncillorProfile,
   CouncilDocument,
-  DemoUser,
   DocumentFilters,
   DocumentPatch,
   Meeting,
@@ -23,7 +26,9 @@ import type {
   ResolutionInput,
   ResolutionPatch,
   SearchHit,
+  SessionUser,
   Signature,
+  SignInOptions,
   UploadInput,
 } from "../types";
 
@@ -74,18 +79,29 @@ export class HttpApi implements CouncilApi {
     return { method, body: JSON.stringify(body) };
   }
 
-  demoUsers() {
-    return this.request<DemoUser[]>("/auth/demo-users");
+  readonly accounts: AccountsApi = {
+    signIn: (email: string, password: string) => this.request<SessionUser>("/auth/login", this.json("POST", { email, password })),
+    changePassword: (currentPassword: string, newPassword: string) =>
+      this.request<SessionUser>("/auth/password", this.json("POST", { currentPassword, newPassword })),
+    list: () => this.request<Account[]>("/accounts"),
+    create: (input: AccountInput) => this.request<AccountWithPassword>("/accounts", this.json("POST", input)),
+    setActive: (id: string, active: boolean) => this.request<Account>(`/accounts/${encodeURIComponent(id)}`, this.json("PATCH", { active })),
+    resetPassword: (id: string) => this.request<AccountWithPassword>(`/accounts/${encodeURIComponent(id)}/reset-password`, { method: "POST" }),
+    activity: () => this.request<ActivityEntry[]>("/admin/activity"),
+  };
+
+  signInOptions() {
+    return this.request<SignInOptions>("/auth/options");
   }
   login(userId: string) {
-    return this.request<DemoUser>("/auth/demo-login", this.json("POST", { userId }));
+    return this.request<SessionUser>("/auth/demo-login", this.json("POST", { userId }));
   }
   async logout() {
     await this.request<void>("/auth/logout", { method: "POST" });
   }
   async me() {
     try {
-      return await this.request<DemoUser>("/auth/me");
+      return await this.request<SessionUser>("/auth/me");
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) return null;
       throw error;

@@ -48,9 +48,23 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     cookie_samesite: Literal["lax", "strict", "none"] = "lax"
 
-    # Demo sign-in must be switched off before any real deployment.
+    # Without a database the API runs on sample records in memory, with demo sign-in.
+    # With one, people sign in with their own accounts and demo sign-in is always off.
+    database_url: str = ""
+    supabase_url: str = ""
+    supabase_secret_key: str = ""  # server only: it can do anything in the Supabase project
+    supabase_bucket: str = "papers"
+
+    # Used once by app/prepare.py, when there are no accounts yet.
+    first_admin_email: str = ""
+    first_admin_name: str = "System Administrator"
+    first_admin_password: str = ""
+    load_sample_records: bool = False
+
     demo_login_enabled: bool = True
-    login_rate_limit_per_minute: int = Field(default=10, ge=1, le=1000)
+    # Per network address. A whole council chamber can share one address, so keep it generous;
+    # repeated wrong passwords are limited per account (see api/v1/auth.py).
+    login_rate_limit_per_minute: int = Field(default=60, ge=1, le=1000)
 
     max_upload_mb: int = Field(default=15, ge=1, le=100)
     upload_dir: Path = BACKEND_DIR / "uploads"
@@ -73,6 +87,10 @@ class Settings(BaseSettings):
             raise ValueError("COOKIE_SAMESITE=none requires COOKIE_SECURE=true")
         if "*" in self.cors_origins:
             raise ValueError("CORS_ORIGINS must list exact origins, not '*'")
+        if self.database_url:
+            if not (self.supabase_url and self.supabase_secret_key):
+                raise ValueError("DATABASE_URL needs SUPABASE_URL and SUPABASE_SECRET_KEY for accounts and papers")
+            self.demo_login_enabled = False
         return self
 
     @property

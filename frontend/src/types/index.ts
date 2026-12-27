@@ -99,6 +99,47 @@ export interface DemoUser {
   councillorId: string | null; // set when the user is a councillor
 }
 
+/** The signed-in person. */
+export interface SessionUser extends DemoUser {
+  email?: string | null;
+  /** Signed in with a temporary password: nothing else works until they choose their own. */
+  mustChangePassword?: boolean;
+}
+
+/** Demo: pick a sample person. Password: real accounts. */
+export interface SignInOptions {
+  method: "demo" | "password";
+  demoUsers: DemoUser[];
+}
+
+export interface Account extends DemoUser {
+  email: string;
+  active: boolean;
+  mustChangePassword: boolean;
+}
+
+export interface AccountInput {
+  email: string;
+  name: string;
+  role: Role;
+  title: string;
+  councillorId: string | null;
+}
+
+export interface AccountWithPassword {
+  account: Account;
+  temporaryPassword: string;
+}
+
+export interface ActivityEntry {
+  id: number;
+  at: string;
+  actorId: string | null;
+  actorName: string;
+  action: string;
+  target: string;
+}
+
 export interface Meeting {
   id: string;
   reference: string;
@@ -262,6 +303,7 @@ export interface AdminOverview {
   demoLoginEnabled: boolean;
   maxUploadMb: number;
   counts: Record<string, number>;
+  accountsEnabled: boolean;
   users: DemoUser[];
   storageNote: string;
 }

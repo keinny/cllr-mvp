@@ -11,7 +11,7 @@ This guide is for councillors and for the Council Secretary's office. You do not
 ### Signing in
 
 1. Open CouncilConnect on your tablet.
-2. On the sign-in page, tap your name. (In the real system you will have your own password.)
+2. On the sign-in page, enter your email address and password. ICT gives you a temporary password the first time, and you then choose your own. (In the public demo, tap a name instead.)
 
 ### Reading the papers for the next meeting
 

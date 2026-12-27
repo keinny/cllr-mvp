@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import date as Date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from pydantic.alias_generators import to_camel
 
 Role = Literal["councillor", "secretary", "management", "admin"]
@@ -110,6 +110,97 @@ class DemoUser(CamelModel):
 
 class DemoLoginIn(CamelModel):
     user_id: str = Field(min_length=1, max_length=40, pattern=r"^[a-z0-9-]+$")
+
+
+class SessionUser(DemoUser):
+    """The signed-in person."""
+
+    email: str | None = None
+    must_change_password: bool = False
+
+
+class SignInOptions(CamelModel):
+    method: Literal["demo", "password"]
+    demo_users: list[DemoUser] = []
+
+
+# Deliberately simple: Supabase Auth has the final say on what an address may look like.
+Email = Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, min_length=5, max_length=200,
+                                         pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
+
+
+def _password_bytes(value: str) -> str:
+    if len(value.encode()) > 72:  # longer ones would be cut off silently when hashed
+        raise ValueError("Use a shorter password.")
+    return value
+
+
+NewPassword = Annotated[str, Field(min_length=10, max_length=72), AfterValidator(_password_bytes)]
+
+
+class PasswordLoginIn(CamelModel):
+    email: Email
+    password: str = Field(min_length=1, max_length=200)
+
+
+class PasswordChangeIn(CamelModel):
+    current_password: str = Field(min_length=1, max_length=200)
+    new_password: NewPassword
+
+
+class Account(CamelModel):
+    id: str
+    email: str
+    name: str
+    role: Role
+    title: str
+    councillor_id: str | None
+    active: bool
+    must_change_password: bool
+
+
+def _check_councillor_link(role: str | None, councillor_id: str | None) -> None:
+    if role == "councillor" and not councillor_id:
+        raise ValueError("Choose which councillor this account belongs to.")
+    if role != "councillor" and councillor_id:
+        raise ValueError("Only a councillor's account can be linked to a councillor.")
+
+
+class AccountCreate(CamelModel):
+    email: Email
+    name: str = ShortText
+    role: Role
+    title: str = Field(default="", max_length=200)
+    councillor_id: str | None = Field(default=None, max_length=40)
+
+    @model_validator(mode="after")
+    def councillor_link(self) -> "AccountCreate":
+        _check_councillor_link(self.role, self.councillor_id)
+        return self
+
+
+class AccountUpdate(CamelModel):
+    """The role is fixed: someone who changes jobs gets a new account, so the activity log stays true."""
+
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    title: str | None = Field(default=None, max_length=200)
+    active: bool | None = None
+
+
+class AccountWithPassword(CamelModel):
+    """Shown once, when an account is made or its password is reset."""
+
+    account: Account
+    temporary_password: str
+
+
+class ActivityEntry(CamelModel):
+    id: int
+    at: datetime
+    actor_id: str | None
+    actor_name: str
+    action: str
+    target: str
 
 
 # ---------------------------------------------------------------- meetings
@@ -392,6 +483,7 @@ class AdminOverview(CamelModel):
     demo_login_enabled: bool
     max_upload_mb: int
     counts: dict[str, int]
+    accounts_enabled: bool
     users: list[DemoUser]
     storage_note: str
 

@@ -1,4 +1,4 @@
-# Netlify hosts the static React frontend only. FastAPI runs separately (see docs/deployment.md).
+# The live website. The server runs on Render (see docs/deployment.md).
 [build]
   base = "frontend"
   command = "npm ci && npm run build"
@@ -6,19 +6,16 @@
 
 [build.environment]
   NODE_VERSION = "24"
-  # auto = use the API if /api/v1/health answers, otherwise the in-browser demo store
-  VITE_API_MODE = "auto"
+  # The live site always uses the server. It never falls back to the browser demo.
+  VITE_API_MODE = "api"
 
-# --- Connect the backend (optional) -------------------------------------------
-# Uncomment and set your backend URL to proxy /api/* through Netlify. The browser
-# then sees one origin: the session cookie stays first-party and no CORS is needed.
-# Leave it commented to run the stand-alone demo (data stays in each browser).
-#
-# [[redirects]]
-#   from = "/api/*"
-#   to = "https://YOUR-BACKEND.onrender.com/api/:splat"
-#   status = 200
-#   force = true
+# The browser only talks to this site; Netlify passes /api/* on to the server.
+# Change the address here if Render gives the service another one.
+[[redirects]]
+  from = "/api/*"
+  to = "https://councilconnect-api.onrender.com/api/:splat"
+  status = 200
+  force = true
 
 # SPA fallback so nested routes (e.g. /meetings/m-2026-12-fc) work after a refresh.
 [[redirects]]

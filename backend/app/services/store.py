@@ -1,8 +1,8 @@
-"""In-memory data store (the MVP has no database, by design).
+"""The council's rules, applied to records held as plain lists.
 
-All records live in Python lists and reset when the process restarts. Every
-read and write goes through this class, so swapping it for a database-backed
-repository later does not touch the API routes.
+Where the records come from is decided in services/records.py: the database, or
+the sample records in memory. Methods marked `@writes` change records; they run
+in one database transaction and are entered in the activity log.
 
 Visibility rule (enforced here, server side): councillors and management only
 see published material. Draft meetings, draft agenda items and unpublished
@@ -18,17 +18,16 @@ from __future__ import annotations
 import copy
 import threading
 import uuid
-from collections.abc import Collection
+from collections.abc import Callable, Collection
 from datetime import date, datetime
-from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 from zoneinfo import ZoneInfo
 
 from app.sample_data import seed as seed_module
 from app.schemas.models import COMMITTEES
+from app.services.storage import SAMPLE_FILES, SAMPLE_PREFIX
 
 LUSAKA = ZoneInfo("Africa/Lusaka")
-SAMPLE_FILES = Path(seed_module.__file__).resolve().parent / "files"
 
 EDITOR_ROLES = {"secretary", "admin"}
 HIDDEN_MEETING_STATUSES = {"Draft", "Awaiting approval"}
@@ -59,13 +58,26 @@ class Conflict(Exception):
     pass
 
 
+F = TypeVar("F", bound=Callable[..., Any])
+
+
+def writes(action: str | Callable[..., str]) -> Callable[[F], F]:
+    """Mark a method that changes records, with its wording in the activity log."""
+
+    def mark(method: F) -> F:
+        method.writes = action  # type: ignore[attr-defined]
+        return method
+
+    return mark
+
+
 COMMITTEE_CODES = {name: code for name, code, _ in COMMITTEES}
 
 
 class Store:
-    def __init__(self) -> None:
+    def __init__(self, data: dict[str, Any] | None = None) -> None:
         self._lock = threading.RLock()
-        data = copy.deepcopy(seed_module.seed())
+        data = data or sample_records()
         self.council_name: str = data["councilName"]
         self.demo_users: list[dict[str, Any]] = data["demoUsers"]
         self.councillors: list[dict[str, Any]] = data["councillors"]
@@ -76,12 +88,24 @@ class Store:
         self.resolutions: list[dict[str, Any]] = data["resolutions"]
         self.attendance: dict[str, list[dict[str, Any]]] = data["attendance"]
         self.announcements: list[dict[str, Any]] = data["announcements"]
-        # Where each document's bytes live on disk (never exposed to clients).
-        self.file_paths: dict[str, Path] = {}
-        for doc in self.documents:
-            path = SAMPLE_FILES / doc["fileName"]
-            self.file_paths[doc["id"]] = path
-            doc["sizeBytes"] = path.stat().st_size if path.exists() else 0
+        # Where each document's file is kept (never exposed to clients).
+        self.file_keys: dict[str, str] = data["fileKeys"]
+
+    def records(self) -> dict[str, Any]:
+        return {
+            "councilName": self.council_name, "demoUsers": self.demo_users, "councillors": self.councillors,
+            "councillorContacts": self.councillor_contacts, "meetings": self.meetings, "agenda": self.agenda,
+            "documents": self.documents, "resolutions": self.resolutions, "attendance": self.attendance,
+            "announcements": self.announcements, "fileKeys": self.file_keys,
+        }
+
+    def label(self, item_id: str) -> str:
+        """How the activity log names a record."""
+        for items in (self.meetings, self.resolutions, self.documents, self.agenda):
+            item = self._find(items, item_id)
+            if item is not None:
+                return " · ".join(str(item[k]) for k in ("reference", "title", "subject") if item.get(k))
+        return item_id
 
     # ------------------------------------------------------------ helpers
 
@@ -141,6 +165,7 @@ class Store:
             "signedAt": signed_at,
         }
 
+    @writes(lambda meeting_id, viewer, is_open: "Unlocked Attend meeting" if is_open else "Locked Attend meeting")
     def set_attendance_open(self, meeting_id: str, viewer: Viewer, is_open: bool) -> None:
         """ICT unlocks "Attend meeting" once the meeting has started, or locks it again."""
         with self._lock:
@@ -162,6 +187,7 @@ class Store:
         committee = meeting.get("committee")
         return councillor is not None and (not committee or any(s["name"] == committee for s in councillor["committees"]))
 
+    @writes("Signed in to meeting")
     def sign_in(self, meeting_id: str, viewer: Viewer, signature: dict[str, Any]) -> None:
         """A member ticks "present" and signs, for themselves only."""
         with self._lock:
@@ -226,6 +252,7 @@ class Store:
             "access": self.meeting_access(meeting, viewer),
         }
 
+    @writes("Created meeting")
     def create_meeting(self, data: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
             year = str(data["date"])[:4]
@@ -250,6 +277,7 @@ class Store:
             self.attendance[meeting["id"]] = [{"councillorId": c["id"], "status": "Not yet recorded"} for c in self.councillors]
             return meeting
 
+    @writes("Changed meeting")
     def update_meeting(self, meeting_id: str, changes: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
             meeting = self._find(self.meetings, meeting_id)
@@ -271,6 +299,7 @@ class Store:
             items = [a for a in self.agenda if a["meetingId"] == meeting_id and self._agenda_visible(a, viewer)]
         return sorted(items, key=lambda a: a["number"])
 
+    @writes("Added agenda item")
     def add_agenda_item(self, meeting_id: str, data: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
             if self._find(self.meetings, meeting_id) is None:
@@ -286,6 +315,7 @@ class Store:
             self.agenda.append(item)
             return item
 
+    @writes("Changed agenda item")
     def update_agenda_item(self, meeting_id: str, item_id: str, changes: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
             item = self._find(self.agenda, item_id)
@@ -294,19 +324,24 @@ class Store:
             item.update(changes)
             return item
 
+    @writes("Removed agenda item")
     def delete_agenda_item(self, meeting_id: str, item_id: str) -> None:
         with self._lock:
             item = self._find(self.agenda, item_id)
             if item is None or item["meetingId"] != meeting_id:
                 raise NotFound
             self.agenda.remove(item)
-            # Papers stay with the meeting; they are just no longer tied to the item.
+            # Papers and resolutions stay with the meeting; they are just no longer tied to the item.
             for doc in self.documents:
                 if doc["agendaItemId"] == item_id:
                     doc["agendaItemId"] = None
+            for res in self.resolutions:
+                if res["agendaItemId"] == item_id:
+                    res["agendaItemId"] = None
             self._renumber(meeting_id, [a["id"] for a in sorted(
                 (a for a in self.agenda if a["meetingId"] == meeting_id), key=lambda a: a["number"])])
 
+    @writes("Reordered agenda")
     def reorder_agenda(self, meeting_id: str, item_ids: list[str]) -> list[dict[str, Any]]:
         with self._lock:
             if self._find(self.meetings, meeting_id) is None:
@@ -360,10 +395,11 @@ class Store:
             versions = [d for d in self.documents if d["versionGroupId"] == doc["versionGroupId"] and self._doc_visible(d, viewer)]
         return sorted(versions, key=lambda d: d["version"], reverse=True)
 
-    def file_path(self, doc_id: str) -> Path:
-        return self.file_paths[doc_id]
+    def file_key(self, doc_id: str) -> str:
+        return self.file_keys[doc_id]
 
-    def add_document(self, meta: dict[str, Any], path: Path, replaces_id: str | None) -> dict[str, Any]:
+    @writes("Uploaded paper")
+    def add_document(self, meta: dict[str, Any], file_key: str, replaces_id: str | None) -> dict[str, Any]:
         with self._lock:
             meeting_id = meta.get("meetingId")
             if meeting_id and self._find(self.meetings, meeting_id) is None:
@@ -396,9 +432,10 @@ class Store:
                 **meta,
             }
             self.documents.append(doc)
-            self.file_paths[doc_id] = path
+            self.file_keys[doc_id] = file_key
             return doc
 
+    @writes("Changed paper")
     def update_document(self, doc_id: str, changes: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
             doc = self._find(self.documents, doc_id)
@@ -450,6 +487,7 @@ class Store:
             raise NotFound
         return res
 
+    @writes("Added resolution")
     def add_resolution(self, data: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
             meeting = self._find(self.meetings, data["meetingId"])
@@ -479,6 +517,7 @@ class Store:
                     item["relatedResolutionIds"].append(res["id"])
             return res
 
+    @writes("Changed resolution")
     def update_resolution(self, res_id: str, changes: dict[str, Any], author: str) -> dict[str, Any]:
         with self._lock:
             res = self._find(self.resolutions, res_id)
@@ -566,6 +605,7 @@ class Store:
             if records.get(c["id"], {}).get("status") == "Present"
         ]
 
+    @writes("Recorded attendance")
     def set_attendance(self, meeting_id: str, records: list[dict[str, str]]) -> list[dict[str, Any]]:
         with self._lock:
             if self._find(self.meetings, meeting_id) is None:
@@ -620,18 +660,11 @@ class Store:
             }
 
 
-_store: Store | None = None
-
-
-def get_store() -> Store:
-    global _store
-    if _store is None:
-        _store = Store()
-    return _store
-
-
-def reset_store() -> Store:
-    """Used by tests to start each test from the seed data."""
-    global _store
-    _store = Store()
-    return _store
+def sample_records() -> dict[str, Any]:
+    data = copy.deepcopy(seed_module.seed())
+    data["fileKeys"] = {}
+    for doc in data["documents"]:
+        path = SAMPLE_FILES / doc["fileName"]
+        doc["sizeBytes"] = path.stat().st_size if path.exists() else 0
+        data["fileKeys"][doc["id"]] = f"{SAMPLE_PREFIX}{doc['fileName']}"
+    return data

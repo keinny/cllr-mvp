@@ -75,6 +75,7 @@ const conflict = (message: string) => new ApiError(409, message);
 
 export class MockApi implements CouncilApi {
   readonly mode = "mock" as const;
+  readonly accounts = null;
   private state: StoredState;
 
   constructor(private readonly storage: Storage = window.localStorage) {
@@ -186,9 +187,9 @@ export class MockApi implements CouncilApi {
 
   // ------------------------------------------------------------ auth
 
-  async demoUsers() {
+  async signInOptions() {
     await delay(60);
-    return structuredClone(this.state.demoUsers);
+    return { method: "demo" as const, demoUsers: structuredClone(this.state.demoUsers) };
   }
 
   async login(userId: string) {
@@ -322,6 +323,9 @@ export class MockApi implements CouncilApi {
     this.state.agenda = this.state.agenda.filter((a) => a.id !== itemId);
     this.state.documents.forEach((d) => {
       if (d.agendaItemId === itemId) d.agendaItemId = null;
+    });
+    this.state.resolutions.forEach((r) => {
+      if (r.agendaItemId === itemId) r.agendaItemId = null;
     });
     this.renumber(meetingId, this.agendaFor(meetingId, SYSTEM).map((a) => a.id));
     this.save();
@@ -694,6 +698,7 @@ export class MockApi implements CouncilApi {
     return {
       environment: "demo (browser only)",
       demoLoginEnabled: true,
+      accountsEnabled: false,
       maxUploadMb: MAX_UPLOAD_MB,
       counts: {
         meetings: this.state.meetings.length,

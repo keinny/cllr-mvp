@@ -3,13 +3,15 @@
 ## Overview
 
 ```text
-Browser (tablet)                       Netlify                      Render / Railway
-┌──────────────────────┐   HTTPS   ┌───────────────┐  /api/* proxy  ┌───────────────────────┐
-│ React SPA            │ ────────▶ │ static files  │ ─────────────▶ │ FastAPI (uvicorn)     │
-│  services/ HttpApi   │           │ + SPA fallback│                │  in-memory Store      │
-│  or MockApi (demo)   │           └───────────────┘                │  uploads/ (local disk)│
-└──────────────────────┘                                            └───────────────────────┘
+Browser (tablet)              Netlify                   Render                        Supabase
+┌─────────────────┐  HTTPS  ┌──────────────┐  /api/*  ┌─────────────────────┐       ┌──────────────────────┐
+│ React SPA       │ ──────▶ │ static files │ ───────▶ │ FastAPI             │ ────▶ │ PostgreSQL (records) │
+│  HttpApi        │         │ + SPA        │          │  roles, council     │       │ Auth (passwords)     │
+│  or MockApi     │         │   fallback   │          │  rules, sessions    │       │ Storage (papers)     │
+└─────────────────┘         └──────────────┘          └─────────────────────┘       └──────────────────────┘
 ```
+
+The browser never talks to Supabase.
 
 The API is reached on the **same origin** as the site (`/api/v1`): Vite proxies it in development and Netlify proxies it in production. This keeps the session cookie first-party (Safari and other browsers block third-party cookies) and removes the need for CORS in the normal setup. CORS is still configured with an explicit allow-list for direct cross-origin use.
 
@@ -28,11 +30,25 @@ The API is reached on the **same origin** as the site (`/api/v1`): Vite proxies 
 | Layer | Files | Notes |
 |---|---|---|
 | Settings | `core/config.py` | `pydantic-settings`; fails fast on unsafe production config (no SECRET_KEY, `*` CORS, SameSite=None without Secure) |
-| Security | `core/security.py` | HS256 session cookie; `require_roles(...)` dependencies; CSRF header guard; sliding-window login limiter |
+| Security | `core/security.py` | HS256 session cookie that only says who the person is; role and account state are read on every request; `require_roles(...)` dependencies; CSRF header guard; sliding-window sign-in limiter |
 | Middleware | `core/middleware.py`, `main.py` | TrustedHost → CORS → security headers; generic 500 handler with reference ID; tidy 422s |
 | Routes | `api/v1/*.py` | Thin: validate with Pydantic, call the store, map errors (404/409) |
-| Store | `services/store.py` | In-memory lists behind one class with a lock; owns the visibility rules; swap for a repository over PostgreSQL later without touching routes |
+| Rules | `services/store.py` | The council's rules and the visibility rules, on plain lists. Methods marked `@writes` change records |
+| Records | `services/records.py`, `db/` | Where the lists come from: PostgreSQL, or memory for development. See below |
+| Accounts | `services/accounts.py` | Accounts table plus an identity service that keeps the passwords (`services/supabase.py`) |
+| Files | `services/storage.py`, `services/supabase.py` | Private Supabase bucket, or a local folder for development |
 | Uploads | `services/files.py` | Stream to a temp file with a size cap, magic-byte detection must match the extension, random final name |
+
+### How records are read and changed
+
+A council has few records (hundreds of meetings, thousands of papers over the years), so each server process keeps a read-only copy in memory. One row in the database, `app_state`, holds a revision number.
+
+- **Read:** ask for the revision (one small query). Reload the copy only if the number has moved on.
+- **Change:** lock that row, apply the rule to a copy, save only the rows that differ, add the activity log entry, raise the revision, commit. A refused change leaves nothing behind, and two servers can never overwrite each other.
+
+This keeps every rule in one place for the live version and the tests. It would need replacing with direct queries if the records grew to many tens of thousands.
+
+Tables live in the `councilconnect` schema (`db/tables.py`) and change only through migrations: `alembic revision --autogenerate -m "what changed"`. New tables also need `ENABLE ROW LEVEL SECURITY`; a test checks both.
 
 ### Visibility rules (server-side)
 
@@ -42,7 +58,7 @@ The API is reached on the **same origin** as the site (`/api/v1`): Vite proxies 
 - A signature is stored with the attendance record. Everyone sees who signed and when; only its owner, Secretary and Admin receive the signature. Only the member can create it, and it is removed if the Secretary changes them from *Present*.
 - The committee list is in `app/schemas/models.py` and `src/types/index.ts`. The Local Government Act No. 2 of 2019 (Third Schedule, paragraph 10) requires only a finance committee and lets each council set up others; the ministry's Standing Orders for Councils in Zambia (2021) add a required Audit Committee and give terms of reference for the other standing committees. The labels follow Mongu Municipal Council's Standing Committees page, which combines legal, planning and engineering in one committee. The CDF Act No. 1 of 2024 sets up the CDF committee.
 - At a committee meeting only members marked *Present* can propose or second. Names already on the record are not checked again when attendance is corrected later.
-- Councillors' phone numbers and emails are personal data: they are kept apart from the councillor list and returned only by the attendance register, to Secretary and Admin. The sample ones are made up. The real ones must come from the accounts when those are built.
+- Councillors' phone numbers and emails are personal data: they are kept apart from the councillor list and returned only by the attendance register, to Secretary and Admin. The sample ones are made up. In the live version they are in their own table, `councillor_contacts`.
 - Except for signing in, only Secretary and Admin can write. Only Admin can read the system overview.
 
 ### Versioning
@@ -56,7 +72,9 @@ Versioned under `/api/v1` (plus `/health`). Swagger UI at `/docs` in development
 | Method | Path | Roles |
 |---|---|---|
 | GET | `/health`, `/api/v1/health` | public |
-| GET | `/auth/demo-users` · POST `/auth/demo-login` · POST `/auth/logout` · GET `/auth/me` | public / signed-in |
+| GET | `/auth/options` · POST `/auth/login`, `/auth/demo-login`, `/auth/logout` | public |
+| GET | `/auth/me` · POST `/auth/password` | signed-in |
+| GET, POST | `/accounts` · PATCH `/accounts/{id}` · POST `/accounts/{id}/reset-password` | admin |
 | GET, POST | `/meetings` | all / editors |
 | GET, PATCH | `/meetings/{id}` | all / editors |
 | GET, POST, PUT (reorder) | `/meetings/{id}/agenda` | all / editors |
@@ -72,14 +90,13 @@ Versioned under `/api/v1` (plus `/health`). Swagger UI at `/docs` in development
 | GET | `/archive?q=` (metadata search) | all |
 | GET | `/councillors`, `/announcements` | all |
 | GET | `/councillors/{id}/profile` (committees, motions, decisions at meetings attended) | all |
-| GET | `/admin/overview` | admin |
+| GET | `/admin/overview`, `/admin/activity` | admin |
 
 "Editors" = Council Secretary and System Administrator.
 
-## Path to production
+## Next
 
-1. Replace `Store` with a repository on PostgreSQL (SQLAlchemy 2 + Alembic, least-privilege DB user). Routes and the frontend do not change.
-2. Replace demo sign-in with accounts: Argon2id (`pwdlib[argon2]`), MFA for staff, generic login errors, rate limits per account and IP, re-authentication for sensitive changes. Keep the same cookie and role dependencies.
-3. Move files to private object storage; serve through the API (or short-lived signed URLs) after the role check; add antivirus scanning.
-4. Add audit logging (sign-ins, publishing, version changes) without secrets; uptime and certificate monitoring.
-5. Multi-council: add a `councilId` to every record and to the session, and filter in the repository layer.
+1. Two-step verification for staff (Supabase Auth supports it) and password reset by email.
+2. Virus scanning of uploads; uptime and certificate monitoring.
+3. A least-privilege database user for the server.
+4. Several councils: add a `councilId` to every record and to the account, and filter in `db/repository.py`.

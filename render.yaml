@@ -1,11 +1,14 @@
-# Optional Render blueprint for the FastAPI backend. Review before use.
+# The live server on Render. Steps: docs/deployment.md
 services:
   - type: web
     name: councilconnect-api
     runtime: python
+    region: frankfurt # the same place as the Supabase project (Central EU, Frankfurt)
+    plan: free # sleeps after 15 minutes; move to a paid plan in Render before a presentation
     rootDir: backend
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 2 --proxy-headers --forwarded-allow-ips="*" --no-server-header
+    # One worker: sign-in limits are counted inside the process.
+    startCommand: python -m app.prepare && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers --forwarded-allow-ips="*" --no-server-header
     healthCheckPath: /health
     envVars:
       - key: ENVIRONMENT
@@ -14,10 +17,22 @@ services:
         generateValue: true
       - key: COOKIE_SECURE
         value: "true"
-      - key: ALLOWED_HOSTS
+      - key: SESSION_MINUTES # long enough for a meeting
+        value: "240"
+      - key: ALLOWED_HOSTS # change it if Render gives the service another address
         value: councilconnect-api.onrender.com
-      - key: CORS_ORIGINS
-        value: https://YOUR-SITE.netlify.app
-      # Demo sign-in is for the MVP demonstration only. Switch it off before real use.
-      - key: DEMO_LOGIN_ENABLED
+      - key: LOAD_SAMPLE_RECORDS # only used while the database is empty
         value: "true"
+      # Render asks for these when the service is made. Never put them in GitHub.
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: FIRST_ADMIN_EMAIL
+        sync: false
+      - key: FIRST_ADMIN_NAME
+        sync: false
+      - key: FIRST_ADMIN_PASSWORD
+        sync: false

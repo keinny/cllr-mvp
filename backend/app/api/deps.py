@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from fastapi import HTTPException, status
 
 from app.services.store import Conflict, NotFound
+from app.services.supabase import ServiceUnavailable
 
 
 @contextmanager
@@ -17,3 +18,5 @@ def store_errors() -> Iterator[None]:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found.") from None
     except Conflict as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+    except ServiceUnavailable:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "The service is not answering. Please try again in a minute.") from None

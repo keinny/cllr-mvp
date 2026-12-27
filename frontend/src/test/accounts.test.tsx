@@ -1,0 +1,102 @@
+import { describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
+import { App } from "../app/App";
+import { AppProvider } from "../app/AppContext";
+import { ToastProvider } from "../components/Toast";
+import { ApiError, type AccountsApi, type CouncilApi } from "../services";
+import { MockApi } from "../services/mockApi";
+import type { Account, SessionUser } from "../types";
+
+const ICT: Account = { id: "u-1", name: "Mr. White", role: "admin", title: "ICT Officer", councillorId: null, email: "ict@example.com", active: true, mustChangePassword: false };
+const YELLOW: Account = { ...ICT, id: "u-2", name: "Cllr. Yellow", role: "councillor", title: "", councillorId: "c04", email: "yellow@example.com" };
+
+/** The demo's records with real accounts on top, as the live version has. */
+async function live(accounts: Partial<AccountsApi>): Promise<CouncilApi> {
+  const api = new MockApi(localStorage);
+  await api.login("admin-kalaba");
+  return Object.assign(Object.create(api) as MockApi, {
+    mode: "api",
+    accounts: { list: async () => [ICT, YELLOW], ...accounts },
+    signInOptions: async () => ({ method: "password", demoUsers: [] }),
+  }) as unknown as CouncilApi;
+}
+
+function open(path: string, api: CouncilApi, user: SessionUser | null) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <AppProvider api={api} initialUser={user}>
+        <ToastProvider>
+          <App />
+        </ToastProvider>
+      </AppProvider>
+    </MemoryRouter>,
+  );
+}
+
+describe("accounts", () => {
+  it("signs in with email and password, then asks for a new password before anything else", async () => {
+    const user = userEvent.setup();
+    const signIn = vi
+      .fn()
+      .mockRejectedValueOnce(new ApiError(401, "The email address or password is not correct."))
+      .mockResolvedValue({ ...ICT, mustChangePassword: true });
+    const changePassword = vi.fn().mockResolvedValue(ICT);
+    open("/admin/accounts", await live({ signIn, changePassword }), null);
+
+    await user.type(await screen.findByLabelText("Email address"), "ict@example.com");
+    await user.type(screen.getByLabelText("Password"), "wrong");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("not correct");
+    expect(screen.queryByText(/Demonstration sign-in/)).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("Password"), "temporary");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(await screen.findByRole("heading", { name: "Choose your own password" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("Temporary password"), "temporary");
+    await user.type(screen.getByLabelText("New password"), "a good long one");
+    await user.type(screen.getByLabelText("New password again"), "a different one");
+    await user.click(screen.getByRole("button", { name: "Save new password" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("not the same");
+    await user.clear(screen.getByLabelText("New password again"));
+    await user.type(screen.getByLabelText("New password again"), "a good long one");
+    await user.click(screen.getByRole("button", { name: "Save new password" }));
+    expect(await screen.findByRole("heading", { name: "Accounts" })).toBeInTheDocument();
+    expect(changePassword).toHaveBeenCalledWith("temporary", "a good long one");
+  });
+
+  it("adds a councillor's account and shows the temporary password once", async () => {
+    const user = userEvent.setup();
+    const create = vi.fn().mockResolvedValue({ account: { ...YELLOW, name: "Cllr. Black" }, temporaryPassword: "abcd-efgh-jkmn-pqrs" });
+    open("/admin/accounts", await live({ create }), ICT);
+    await user.click(await screen.findByRole("button", { name: "Add account" }));
+    const councillor = screen.getByLabelText("Councillor");
+    await within(councillor).findByRole("option", { name: /Cllr\. Black/ });
+    expect(within(councillor).queryByRole("option", { name: /Cllr\. Yellow/ })).not.toBeInTheDocument(); // has one already
+    await user.selectOptions(councillor, "c05");
+    await user.type(screen.getByLabelText("Email address"), "black@example.com");
+    await user.click(screen.getAllByRole("button", { name: "Add account" }).at(-1)!);
+    expect(await screen.findByText("abcd-efgh-jkmn-pqrs")).toBeInTheDocument();
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ role: "councillor", councillorId: "c05", name: "Cllr. Black", email: "black@example.com" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    expect(screen.queryByText("abcd-efgh-jkmn-pqrs")).not.toBeInTheDocument();
+  });
+
+  it("switches an account off only after asking, and never your own", async () => {
+    const user = userEvent.setup();
+    const setActive = vi.fn().mockResolvedValue({ ...YELLOW, active: false });
+    open("/admin/accounts", await live({ setActive }), ICT);
+    await user.click(await screen.findByRole("button", { name: "Switch off Cllr. Yellow" }));
+    expect(setActive).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Switch off" }));
+    expect(setActive).toHaveBeenCalledWith("u-2", false);
+    expect(screen.queryByRole("button", { name: "Switch off Mr. White" })).not.toBeInTheDocument();
+  });
+
+  it("is closed to everyone but the System Administrator", async () => {
+    open("/admin/accounts", await live({}), { ...ICT, role: "secretary" });
+    expect(await screen.findByText("This area is not available for your role")).toBeInTheDocument();
+  });
+});

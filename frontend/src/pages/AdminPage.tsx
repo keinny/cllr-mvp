@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Database, RotateCcw, ShieldCheck, Users } from "lucide-react";
+import { Database, History, RotateCcw, ShieldCheck, Users } from "lucide-react";
 import { ROLE_LABELS, useApp } from "../app/AppContext";
-import { Button, ConfirmDialog, ErrorBlock, LoadingBlock, Notice, PageHeader } from "../components/ui";
+import { Button, ButtonLink, ConfirmDialog, ErrorBlock, LoadingBlock, Notice, PageHeader } from "../components/ui";
 import { useToast } from "../components/Toast";
+import type { AccountsApi } from "../services";
 import { MockApi } from "../services/mockApi";
+import { formatDateTime } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
 
 export function AdminPage() {
@@ -23,7 +25,11 @@ export function AdminPage() {
 
   return (
     <>
-      <PageHeader title="System overview" crumbs={[{ label: "Home", to: "/" }, { label: "System overview" }]} description="Demonstration users, storage and configuration." />
+      <PageHeader
+        title="System overview"
+        crumbs={[{ label: "Home", to: "/" }, { label: "System overview" }]}
+        description="Accounts, activity, storage and configuration."
+      />
       {state.loading && !state.data && <LoadingBlock rows={3} />}
       {state.error && <ErrorBlock message={state.error} onRetry={state.reload} />}
       {state.data && (
@@ -37,22 +43,33 @@ export function AdminPage() {
             ))}
           </div>
 
-          <section className="card p-5">
-            <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-navy-900">
-              <Users aria-hidden className="size-5" /> Demonstration users
-            </h2>
-            <ul className="divide-y divide-line">
-              {state.data.users.map((u) => (
-                <li key={u.id} className="flex flex-wrap justify-between gap-2 py-3">
-                  <span>
-                    <span className="font-semibold">{u.name}</span>
-                    <span className="block text-sm text-muted">{u.title}</span>
-                  </span>
-                  <span className="text-sm font-semibold text-muted">{ROLE_LABELS[u.role]}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
+          {api.accounts && state.data.accountsEnabled && (
+            <>
+              <ButtonLink to="/admin/accounts" variant="primary" icon={<Users aria-hidden className="size-5" />}>
+                Manage accounts
+              </ButtonLink>
+              <ActivityLog accounts={api.accounts} />
+            </>
+          )}
+
+          {!state.data.accountsEnabled && (
+            <section className="card p-5">
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-navy-900">
+                <Users aria-hidden className="size-5" /> Demonstration users
+              </h2>
+              <ul className="divide-y divide-line">
+                {state.data.users.map((u) => (
+                  <li key={u.id} className="flex flex-wrap justify-between gap-2 py-3">
+                    <span>
+                      <span className="font-semibold">{u.name}</span>
+                      <span className="block text-sm text-muted">{u.title}</span>
+                    </span>
+                    <span className="text-sm font-semibold text-muted">{ROLE_LABELS[u.role]}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className="card space-y-3 p-5">
             <h2 className="flex items-center gap-2 text-lg font-bold text-navy-900">
@@ -80,10 +97,11 @@ export function AdminPage() {
             )}
           </section>
 
-          <Notice title="Before this goes live">
+          <Notice title="Before real council records are added">
             <ShieldCheck aria-hidden className="mr-1 inline size-4" />
-            Demo sign-in must be switched off and replaced with individual accounts (strong password hashing and two-step verification for staff), a
-            database with backups, private document storage and audit logging. See the deployment guide.
+            {state.data.accountsEnabled
+              ? "Agree where personal data may be stored (Data Protection Act No. 3 of 2021), switch on daily backups and test a restore, and add two-step verification for staff. See the deployment guide."
+              : "Demo sign-in must be replaced with individual accounts, and the records kept in a database with backups. See the deployment guide."}
           </Notice>
         </div>
       )}
@@ -97,5 +115,32 @@ export function AdminPage() {
         onCancel={() => setConfirmReset(false)}
       />
     </>
+  );
+}
+
+/** Who did what, newest first. */
+function ActivityLog({ accounts }: { accounts: AccountsApi }) {
+  const log = useAsync(() => accounts.activity(), [accounts]);
+  return (
+    <section className="card p-5">
+      <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-navy-900">
+        <History aria-hidden className="size-5" /> Recent activity
+      </h2>
+      {log.loading && !log.data && <LoadingBlock rows={3} />}
+      {log.error && <ErrorBlock message={log.error} onRetry={log.reload} />}
+      <ul className="max-h-96 divide-y divide-line overflow-y-auto">
+        {log.data?.map((entry) => (
+          <li key={entry.id} className="flex flex-wrap justify-between gap-x-4 py-2">
+            <span>
+              <span className="font-semibold">{entry.actorName}</span>: {entry.action}
+              {entry.target && <span className="block text-sm text-muted">{entry.target}</span>}
+            </span>
+            <time dateTime={entry.at} className="text-sm text-muted">
+              {formatDateTime(entry.at)}
+            </time>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

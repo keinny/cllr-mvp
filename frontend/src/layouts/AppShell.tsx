@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import { CalendarDays, FolderKanban, Gavel, Home, LogOut, Search, Settings2, UserRound, Wallet } from "lucide-react";
+import { CalendarDays, FolderKanban, Gavel, Home, KeyRound, LogOut, Search, Settings2, UserRound, Users, Wallet } from "lucide-react";
 import { ROLE_LABELS, useApp, useUser } from "../app/AppContext";
 import { APP_NAME, COUNCIL_NAME, CouncilEmblem } from "../components/brand";
 import { Button } from "../components/ui";
@@ -154,7 +154,7 @@ export function AppShell() {
               <div role="menu" className="absolute right-0 z-30 mt-1 w-64 rounded-xl border border-line bg-white p-2 shadow-lg">
                 <div className="border-b border-line px-3 pb-2">
                   <p className="font-semibold">{user.name}</p>
-                  <p className="text-sm text-muted">{user.title}</p>
+                  <p className="text-sm text-muted">{user.title || ROLE_LABELS[user.role]}</p>
                 </div>
                 {user.councillorId && (
                   <Link
@@ -176,13 +176,33 @@ export function AppShell() {
                     <Settings2 aria-hidden className="size-5" /> System overview
                   </Link>
                 )}
+                {api.accounts && can("admin") && (
+                  <Link
+                    role="menuitem"
+                    to="/admin/accounts"
+                    onClick={() => setMenuOpen(false)}
+                    className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 hover:bg-navy-50"
+                  >
+                    <Users aria-hidden className="size-5" /> Accounts
+                  </Link>
+                )}
+                {user.email && (
+                  <Link
+                    role="menuitem"
+                    to="/password"
+                    onClick={() => setMenuOpen(false)}
+                    className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 hover:bg-navy-50"
+                  >
+                    <KeyRound aria-hidden className="size-5" /> Change password
+                  </Link>
+                )}
                 <button
                   role="menuitem"
                   type="button"
                   onClick={onSignOut}
                   className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 text-left hover:bg-navy-50"
                 >
-                  <LogOut aria-hidden className="size-5" /> Sign out or switch role
+                  <LogOut aria-hidden className="size-5" /> {user.email ? "Sign out" : "Sign out or switch role"}
                 </button>
               </div>
             )}

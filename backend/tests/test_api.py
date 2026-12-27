@@ -94,7 +94,7 @@ def test_state_change_without_csrf_header_is_refused(login) -> None:
 
 def test_demo_login_can_be_switched_off(settings, client: TestClient) -> None:
     settings.demo_login_enabled = False
-    assert client.get("/api/v1/auth/demo-users").status_code == 404
+    assert client.get("/api/v1/auth/options").json() == {"method": "password", "demoUsers": []}
     assert client.post("/api/v1/auth/demo-login", json={"userId": COUNCILLOR}).status_code == 404
 
 
@@ -400,14 +400,14 @@ SIGNED = {"present": True, "signature": {"strokes": [[10, 10, 20, 30, 40, 50, 60
 
 
 @pytest.fixture
-def clock(client: TestClient, settings, monkeypatch: pytest.MonkeyPatch):
+def clock(client: TestClient, services, settings, monkeypatch: pytest.MonkeyPatch):
     """Set the time in Lusaka. Starts when the sample CDFC meeting does."""
     settings.login_rate_limit_per_minute = 100
 
     def at(moment: str) -> None:
         monkeypatch.setattr(store_module, "now_local", lambda: datetime.fromisoformat(moment + ":00+02:00"))
 
-    start = store_module.get_store().get_meeting(CDFC, store_module.SYSTEM)["startTime"]
+    start = services.records.read().get_meeting(CDFC, store_module.SYSTEM)["startTime"]
     at(f"2027-01-14T{start}")
     return at
 

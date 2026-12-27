@@ -1,23 +1,40 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { CouncilApi } from "../services";
-import type { DemoUser, Role } from "../types";
+import type { Role, SessionUser } from "../types";
 
 interface AppState {
   api: CouncilApi;
-  user: DemoUser | null;
+  user: SessionUser | null;
+  /** Demo sign-in as a sample person. */
   signIn(userId: string): Promise<void>;
+  signInWithPassword(email: string, password: string): Promise<void>;
+  changePassword(current: string, next: string): Promise<void>;
   signOut(): Promise<void>;
   can(...roles: Role[]): boolean;
 }
 
 const AppContext = createContext<AppState | null>(null);
 
-export function AppProvider({ api, initialUser, children }: { api: CouncilApi; initialUser: DemoUser | null; children: ReactNode }) {
-  const [user, setUser] = useState<DemoUser | null>(initialUser);
+export function AppProvider({ api, initialUser, children }: { api: CouncilApi; initialUser: SessionUser | null; children: ReactNode }) {
+  const [user, setUser] = useState<SessionUser | null>(initialUser);
 
   const signIn = useCallback(
     async (userId: string) => {
       setUser(await api.login(userId));
+    },
+    [api],
+  );
+
+  const signInWithPassword = useCallback(
+    async (email: string, password: string) => {
+      if (api.accounts) setUser(await api.accounts.signIn(email, password));
+    },
+    [api],
+  );
+
+  const changePassword = useCallback(
+    async (current: string, next: string) => {
+      if (api.accounts) setUser(await api.accounts.changePassword(current, next));
     },
     [api],
   );
@@ -38,8 +55,8 @@ export function AppProvider({ api, initialUser, children }: { api: CouncilApi; i
   }, []);
 
   const value = useMemo<AppState>(
-    () => ({ api, user, signIn, signOut, can: (...roles) => Boolean(user && roles.includes(user.role)) }),
-    [api, user, signIn, signOut],
+    () => ({ api, user, signIn, signInWithPassword, changePassword, signOut, can: (...roles) => Boolean(user && roles.includes(user.role)) }),
+    [api, user, signIn, signInWithPassword, changePassword, signOut],
   );
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
@@ -51,7 +68,7 @@ export function useApp(): AppState {
 }
 
 /** Signed-in user (pages behind RequireAuth only). */
-export function useUser(): DemoUser {
+export function useUser(): SessionUser {
   const { user } = useApp();
   if (!user) throw new Error("No signed-in user");
   return user;

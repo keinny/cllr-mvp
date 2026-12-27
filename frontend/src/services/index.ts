@@ -3,7 +3,7 @@ import { HttpApi, probeApi } from "./httpApi";
 import { MockApi } from "./mockApi";
 
 export { ApiError, MAX_UPLOAD_MB } from "./api";
-export type { ApiMode, CouncilApi } from "./api";
+export type { AccountsApi, ApiMode, CouncilApi } from "./api";
 
 const MODE = (import.meta.env.VITE_API_MODE ?? "auto") as "auto" | "api" | "mock";
 const BASE = (import.meta.env.VITE_API_BASE_URL ?? "/api/v1").replace(/\/$/, "");

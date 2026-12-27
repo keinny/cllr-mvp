@@ -1,20 +1,17 @@
-"""Demo sessions and server-side role checks.
+"""Sessions and server-side role checks.
 
-There are no passwords in this MVP: the demo sign-in picks one of four sample
-users. What *is* real is the enforcement. The server issues a short-lived,
-signed token (HS256, fixed algorithm) in an HttpOnly cookie, and every route
-declares which roles may use it through FastAPI dependencies. Anything not
-explicitly allowed is denied.
-
-Production must replace demo sign-in with real accounts (Argon2id password
-hashing, MFA for staff) before go-live: see docs/architecture.md.
+Signing in (api/v1/auth.py) gives the browser a short-lived, signed token (HS256,
+fixed algorithm) in an HttpOnly cookie. The token only says who the person is:
+their role, and whether the account is still on, are read from the server's own
+record on every request. Every route declares which roles may use it, and anything
+not explicitly allowed is denied.
 """
 
 from __future__ import annotations
 
 import threading
 import time
-from collections import defaultdict, deque
+from collections import deque
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 
@@ -22,7 +19,8 @@ import jwt
 from fastapi import Depends, HTTPException, Request, Response, status
 
 from app.core.config import Settings, get_settings
-from app.services.store import Store, get_store
+from app.services.container import Services, get_services
+from app.services.records import RecordsSession
 
 ALGORITHM = "HS256"
 CSRF_HEADER = "X-Requested-With"
@@ -33,7 +31,7 @@ SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 def issue_session(response: Response, user: dict[str, Any], settings: Settings) -> None:
     now = datetime.now(timezone.utc)
     token = jwt.encode(
-        {"sub": user["id"], "role": user["role"], "iat": now, "exp": now + timedelta(minutes=settings.session_minutes)},
+        {"sub": user["id"], "ver": user.get("sessionVersion", 0), "iat": now, "exp": now + timedelta(minutes=settings.session_minutes)},
         settings.secret_key,
         algorithm=ALGORITHM,
     )
@@ -56,7 +54,7 @@ def clear_session(response: Response, settings: Settings) -> None:
 def get_current_user(
     request: Request,
     settings: Settings = Depends(get_settings),
-    store: Store = Depends(get_store),
+    services: Services = Depends(get_services),
 ) -> dict[str, Any]:
     unauthorized = HTTPException(status.HTTP_401_UNAUTHORIZED, "Please sign in.")
     token = request.cookies.get(settings.cookie_name)
@@ -66,16 +64,33 @@ def get_current_user(
         claims = jwt.decode(token, settings.secret_key, algorithms=[ALGORITHM], options={"require": ["exp", "sub"]})
     except jwt.InvalidTokenError:
         raise unauthorized from None
-    user = store.get_demo_user(str(claims["sub"]))
-    if user is None:  # fail closed: the role always comes from the server's own record
-        raise unauthorized
+    user_id = str(claims["sub"])
+    if services.accounts is not None:
+        user = services.accounts.find(user_id)
+        # Switched-off accounts, and sessions from before a password change, end here.
+        if user is None or not user["active"] or user["sessionVersion"] != claims.get("ver"):
+            raise unauthorized
+    else:
+        user = services.records.read().get_demo_user(user_id) if settings.demo_login_enabled else None
+        if user is None:
+            raise unauthorized
+    request.state.user = user
     return user
+
+
+signed_in_even_with_temporary_password = get_current_user
+
+
+def get_store(request: Request, services: Services = Depends(get_services)) -> RecordsSession:
+    return RecordsSession(services.records, actor=lambda: request.state.user)
 
 
 def require_roles(*roles: str) -> Callable[..., dict[str, Any]]:
     allowed = set(roles)
 
     def checker(user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
+        if user.get("mustChangePassword"):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Choose your own password first.")
         if user["role"] not in allowed:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Your role does not allow this action.")
         return user
@@ -100,24 +115,39 @@ async def csrf_guard(request: Request) -> None:
 
 
 class RateLimiter:
-    """Small in-memory sliding-window limiter (one process). Behind a proxy with
-    several workers, also rate-limit at Nginx/Caddy: see docs/deployment.md."""
+    """Small in-memory sliding-window limiter. It counts per process, so run one worker
+    (render.yaml does) or also limit at the proxy."""
 
     def __init__(self) -> None:
-        self._hits: dict[str, deque[float]] = defaultdict(deque)
+        self._hits: dict[str, deque[float]] = {}
         self._lock = threading.Lock()
 
     def check(self, key: str, limit: int, window: float = 60.0) -> None:
+        """Count this attempt, or refuse it when there have been too many."""
+        self.refuse_if_full(key, limit, window)
+        self.add(key)
+
+    def refuse_if_full(self, key: str, limit: int, window: float) -> None:
         now = time.monotonic()
         with self._lock:
-            hits = self._hits[key]
+            hits = self._hits.get(key)
             while hits and now - hits[0] > window:
                 hits.popleft()
-            if len(hits) >= limit:
+            if hits and len(hits) >= limit:
                 retry = int(window - (now - hits[0])) + 1
-                raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many sign-in attempts. Please wait a minute.",
+                wait = "a minute" if retry <= 60 else f"{retry // 60 + 1} minutes"
+                raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, f"Too many sign-in attempts. Please wait {wait}.",
                                     headers={"Retry-After": str(retry)})
-            hits.append(now)
+
+    def add(self, key: str) -> None:
+        with self._lock:
+            if len(self._hits) >= 10_000:  # made-up addresses must not fill the memory
+                self._hits = {k: v for k, v in self._hits.items() if v and time.monotonic() - v[-1] < 900}
+            self._hits.setdefault(key, deque(maxlen=1000)).append(time.monotonic())
+
+    def forget(self, key: str) -> None:
+        with self._lock:
+            self._hits.pop(key, None)
 
     def reset(self) -> None:
         with self._lock:
@@ -125,3 +155,4 @@ class RateLimiter:
 
 
 login_limiter = RateLimiter()
+failed_logins = RateLimiter()

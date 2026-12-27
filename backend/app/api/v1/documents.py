@@ -1,17 +1,21 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, Response, StreamingResponse
 
 from app.api.deps import store_errors
 from app.core.config import Settings, get_settings
-from app.core.security import any_signed_in, csrf_guard, editors
+from app.core.security import any_signed_in, csrf_guard, editors, get_store
 from app.schemas.models import Document, DocumentCategory, DocumentStatus, DocumentUpdate
 from app.services.files import MIME_BY_KIND_EXT, UploadRejected, save_upload
-from app.services.store import Store, get_store
+from app.services.container import Services, get_services
+from app.services.records import RecordsSession
+from app.services.storage import FileMissing
 
 router = APIRouter(prefix="/documents", tags=["documents"], dependencies=[Depends(csrf_guard)])
 
@@ -27,7 +31,7 @@ def list_documents(
     year: int | None = Query(None, ge=2000, le=2100),
     department: str | None = Query(None, max_length=60),
     user: User = Depends(any_signed_in),
-    store: Store = Depends(get_store),
+    store: RecordsSession = Depends(get_store),
 ) -> list[dict[str, Any]]:
     return store.list_documents(user, meeting_id=meeting_id, category=category, status=status_, q=q,
                                 year=year, department=department)
@@ -45,7 +49,8 @@ async def upload_document(
     replaces_id: str | None = Form(None, alias="replacesId", max_length=40),
     user: User = Depends(editors),
     settings: Settings = Depends(get_settings),
-    store: Store = Depends(get_store),
+    services: Services = Depends(get_services),
+    store: RecordsSession = Depends(get_store),
 ) -> dict[str, Any]:
     if status_ == "Superseded":
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "A new upload cannot start as superseded.")
@@ -67,28 +72,33 @@ async def upload_document(
         "description": description.strip(),
         "uploadedBy": user["name"],
     }
-    try:
+
+    def store_paper() -> dict[str, Any]:
         with store_errors():
-            return store.add_document(meta, path, replaces_id or None)
-    except HTTPException:
-        path.unlink(missing_ok=True)  # do not leave orphaned files behind
-        raise
+            key = services.files.keep(path, rule.mime)
+            try:
+                return store.add_document(meta, key, replaces_id or None)
+            except BaseException:
+                services.files.delete(key)  # do not leave orphaned files behind
+                raise
+
+    return await run_in_threadpool(store_paper)  # talks to the network: keep the server free meanwhile
 
 
 @router.get("/{doc_id}", response_model=Document)
-def get_document(doc_id: str, user: User = Depends(any_signed_in), store: Store = Depends(get_store)) -> dict[str, Any]:
+def get_document(doc_id: str, user: User = Depends(any_signed_in), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
     with store_errors():
         return store.get_document(doc_id, user)
 
 
 @router.get("/{doc_id}/versions", response_model=list[Document])
-def document_versions(doc_id: str, user: User = Depends(any_signed_in), store: Store = Depends(get_store)) -> list[dict[str, Any]]:
+def document_versions(doc_id: str, user: User = Depends(any_signed_in), store: RecordsSession = Depends(get_store)) -> list[dict[str, Any]]:
     with store_errors():
         return store.document_versions(doc_id, user)
 
 
 @router.patch("/{doc_id}", response_model=Document)
-def update_document(doc_id: str, body: DocumentUpdate, _: User = Depends(editors), store: Store = Depends(get_store)) -> dict[str, Any]:
+def update_document(doc_id: str, body: DocumentUpdate, _: User = Depends(editors), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
     with store_errors():
         return store.update_document(doc_id, body.model_dump(by_alias=True, exclude_unset=True))
 
@@ -98,23 +108,24 @@ def download_document(
     doc_id: str,
     inline: bool = False,
     user: User = Depends(any_signed_in),
-    store: Store = Depends(get_store),
-) -> FileResponse:
+    services: Services = Depends(get_services),
+    store: RecordsSession = Depends(get_store),
+) -> Response:
     with store_errors():
         doc = store.get_document(doc_id, user)
-    path = store.file_path(doc_id)
-    if not path.is_file():
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "The file is no longer available (uploads reset when the server restarts).")
+        try:
+            content = services.files.open(store.file_key(doc_id))
+        except FileMissing:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "The file is no longer available.") from None
     ext = doc["fileName"].rsplit(".", 1)[-1].lower()
     media_type = MIME_BY_KIND_EXT.get(ext, "application/octet-stream")
     # Only PDFs and images may display inline; everything else is always a download.
     disposition = "inline" if inline and doc["fileKind"] in {"pdf", "image"} else "attachment"
-    return FileResponse(
-        path,
-        media_type=media_type,
-        headers={
-            "Content-Disposition": f"{disposition}; filename*=UTF-8''{quote(doc['fileName'])}",
-            "Content-Security-Policy": "frame-ancestors 'self'",
-            "Cache-Control": "private, no-store",
-        },
-    )
+    headers = {
+        "Content-Disposition": f"{disposition}; filename*=UTF-8''{quote(doc['fileName'])}",
+        "Content-Security-Policy": "frame-ancestors 'self'",
+        "Cache-Control": "private, no-store",
+    }
+    if isinstance(content, Path):
+        return FileResponse(content, media_type=media_type, headers=headers)
+    return StreamingResponse(content, media_type=media_type, headers={**headers, "Content-Length": str(doc["sizeBytes"])})
