@@ -14,7 +14,10 @@ import type {
   AgendaItemInput,
   AttendanceEntry,
   AttendanceRecord,
+  Committee,
+  CommitteeInput,
   CouncilDocument,
+  CouncillorInput,
   DemoUser,
   DocumentFilters,
   DocumentPatch,
@@ -23,6 +26,7 @@ import type {
   MeetingFilters,
   MeetingInput,
   MeetingPatch,
+  MeetingType,
   RegisterEntry,
   Resolution,
   ResolutionFilters,
@@ -34,13 +38,21 @@ import type {
   Signature,
   UploadInput,
 } from "../types";
-import { COMMITTEES } from "../types";
 
 // Bump the version when the sample data changes: browsers then start again from the new seed.
 const STORE_KEY = "councilconnect.demo.store.v6";
 const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2", "councilconnect.demo.store.v3", "councilconnect.demo.store.v4", "councilconnect.demo.store.v5"];
 const SESSION_KEY = "councilconnect.demo.session.v1";
 const SAMPLE_DOCS = `${import.meta.env.BASE_URL}sample-docs/`;
+
+/** Reference codes of meetings that are not a committee's. */
+const MEETING_CODES: Record<MeetingType, string> = {
+  "Full Council Meeting": "FC",
+  "Ordinary Council Meeting": "FC",
+  "Special Council Meeting": "SP",
+  "Committee Meeting": "CM",
+  "Management Meeting": "MGT",
+};
 
 const EDITORS: Role[] = ["secretary", "admin"];
 /** For the store's own lookups. */
@@ -118,6 +130,10 @@ export class MockApi implements CouncilApi {
     const user = this.user;
     if (!user) throw new ApiError(401, "Please sign in.");
     return user;
+  }
+
+  private requireIct(): void {
+    if (this.requireUser().role !== "admin") throw forbidden();
   }
 
   private requireEditor(): DemoUser {
@@ -244,15 +260,8 @@ export class MockApi implements CouncilApi {
     await delay();
     this.requireEditor();
     const year = input.date.slice(0, 4);
-    const prefix = {
-      "Full Council Meeting": "FC",
-      "Ordinary Council Meeting": "FC",
-      "Special Council Meeting": "SP",
-      "Committee Meeting": "CM",
-      "Management Meeting": "MGT",
-    }[input.type];
     if (input.committee && input.type !== "Committee Meeting") throw new ApiError(422, "Choose a committee only for a committee meeting.");
-    const code = COMMITTEES.find((c) => c.name === input.committee)?.code ?? prefix;
+    const code = this.committeeNamed(input.committee)?.code ?? MEETING_CODES[input.type];
     const count = this.state.meetings.filter((m) => m.reference.startsWith(`MMC/${code}/`) && m.reference.endsWith(year)).length + 1;
     const stamp = nowIso();
     const meeting: Meeting = {
@@ -274,6 +283,7 @@ export class MockApi implements CouncilApi {
     this.requireEditor();
     const meeting = this.state.meetings.find((m) => m.id === id);
     if (!meeting) throw notFound();
+    this.committeeNamed(patch.committee);
     Object.assign(meeting, patch, { updatedAt: nowIso() });
     if (meeting.type !== "Committee Meeting") meeting.committee = null;
     this.save();
@@ -637,6 +647,104 @@ export class MockApi implements CouncilApi {
       }
     }
     if (proposedBy && proposedBy === secondedBy) throw conflict("The proposer and the seconder must be different councillors.");
+  }
+
+  // ------------------------------------------------------------ committees and councillors (Settings, ICT only)
+
+  private committeeNamed(name: string | null | undefined) {
+    const found = this.state.committees.find((c) => c.name === name);
+    if (name && !found) throw conflict("There is no such committee. It may have been renamed.");
+    return found;
+  }
+
+  private findCommittee(code: string): Committee {
+    const found = this.state.committees.find((c) => c.code === code);
+    if (!found) throw notFound();
+    return found;
+  }
+
+  private checkName(items: { name: string }[], name: string, what: string, own?: { name: string }) {
+    if (items.some((i) => i !== own && i.name.toLowerCase() === name.toLowerCase())) throw conflict(`There is already a ${what} with this name.`);
+  }
+
+  private seatMembers(committee: string, members: CommitteeInput["members"]) {
+    const roles = new Map(members.map((m) => [m.councillorId, m.role]));
+    for (const c of this.state.councillors) {
+      const role = roles.get(c.id);
+      const seat = c.committees.find((s) => s.name === committee);
+      if (seat && role) seat.role = role;
+      else if (seat) c.committees = c.committees.filter((s) => s !== seat);
+      else if (role) c.committees.push({ name: committee, role });
+    }
+  }
+
+  async committees() {
+    this.requireUser();
+    return structuredClone(this.state.committees);
+  }
+
+  async addCommittee({ code, name, kind, members }: CommitteeInput & { code: string }) {
+    await delay();
+    this.requireIct();
+    if (Object.values(MEETING_CODES).includes(code) || this.state.committees.some((c) => c.code === code)) {
+      throw conflict(`The code ${code} is already used. Choose another.`);
+    }
+    this.checkName(this.state.committees, name, "committee");
+    const committee: Committee = { code, name, kind };
+    this.state.committees.push(committee);
+    this.seatMembers(name, members);
+    this.save();
+    return structuredClone(committee);
+  }
+
+  /** A new name also goes on the committee's meetings, past ones too. */
+  async updateCommittee(code: string, { name, kind, members }: CommitteeInput) {
+    await delay();
+    this.requireIct();
+    const committee = this.findCommittee(code);
+    this.checkName(this.state.committees, name, "committee", committee);
+    const old = committee.name;
+    this.seatMembers(old, members);
+    for (const m of this.state.meetings) if (m.committee === old) m.committee = name;
+    for (const c of this.state.councillors) for (const seat of c.committees) if (seat.name === old) seat.name = name;
+    Object.assign(committee, { name, kind });
+    this.save();
+    return structuredClone(committee);
+  }
+
+  async removeCommittee(code: string) {
+    await delay();
+    this.requireIct();
+    const committee = this.findCommittee(code);
+    if (this.state.meetings.some((m) => m.committee === committee.name)) {
+      throw conflict("This committee has meetings on record, so it cannot be removed.");
+    }
+    this.seatMembers(committee.name, []);
+    this.state.committees = this.state.committees.filter((c) => c !== committee);
+    this.save();
+  }
+
+  async addCouncillor(input: CouncillorInput) {
+    await delay();
+    this.requireIct();
+    this.checkName(this.state.councillors, input.name, "councillor");
+    const councillor = { id: newId("c"), ...input, committees: [] };
+    this.state.councillors.push(councillor);
+    this.save();
+    return structuredClone(councillor);
+  }
+
+  async updateCouncillor(id: string, input: CouncillorInput) {
+    await delay();
+    this.requireIct();
+    const councillor = this.state.councillors.find((c) => c.id === id);
+    if (!councillor) throw notFound();
+    this.checkName(this.state.councillors, input.name, "councillor", councillor);
+    Object.assign(councillor, input);
+    const user = this.state.demoUsers.find((u) => u.councillorId === id);
+    if (user) Object.assign(user, { name: input.name, title: `Councillor, ${input.ward}` });
+    this.save();
+    return structuredClone(councillor);
   }
 
   async councillorProfile(id: string) {

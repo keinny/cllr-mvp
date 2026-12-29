@@ -195,3 +195,10 @@ def test_database_settings_are_complete_and_switch_demo_off() -> None:
         Settings(database_url="postgresql://x/y", supabase_url="", supabase_secret_key="")
     assert Settings(database_url="postgresql://x/y", supabase_url="https://x.supabase.co", supabase_secret_key="k",
                     demo_login_enabled=True).demo_login_enabled is False
+
+
+def test_correcting_a_councillor_corrects_their_account(ict: TestClient) -> None:
+    make(ict)
+    ict.put("/api/v1/councillors/c04", json={"name": "Cllr. Amber", "ward": "Fig Ward"})
+    account = next(a for a in ict.get("/api/v1/accounts").json() if a["councillorId"] == "c04")
+    assert (account["name"], account["title"]) == ("Cllr. Amber", "Councillor, Fig Ward")

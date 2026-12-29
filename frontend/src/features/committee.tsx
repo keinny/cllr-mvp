@@ -17,6 +17,13 @@ export function meetingMembers(meeting: Meeting | undefined, councillors: Counci
   return councillors.filter((c) => c.committees.some((s) => s.name === meeting.committee));
 }
 
+/** Who an attendance list shows: the members, and anyone recorded at the time who has since left the committee. */
+export function attendanceList({ meeting, attendance }: MeetingDetail, councillors: Councillor[]): Councillor[] {
+  const members = new Set(meetingMembers(meeting, councillors));
+  const recorded = new Set(attendance.filter((a) => a.status !== "Not yet recorded").map((a) => a.councillorId));
+  return councillors.filter((c) => members.has(c) || recorded.has(c.id));
+}
+
 /** Who may propose or second: at a committee meeting, only members marked present. Names already recorded stay listed. */
 export function eligibleMovers(detail: MeetingDetail | null, councillors: Councillor[], recorded: (string | null)[] = []): Councillor[] {
   if (detail?.meeting.type !== "Committee Meeting") return councillors;

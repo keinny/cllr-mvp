@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { App } from "../app/App";
@@ -43,7 +43,7 @@ describe("accounts", () => {
       .mockRejectedValueOnce(new ApiError(401, "The email address or password is not correct."))
       .mockResolvedValue({ ...ICT, mustChangePassword: true });
     const changePassword = vi.fn().mockResolvedValue(ICT);
-    open("/admin/accounts", await live({ signIn, changePassword }), null);
+    open("/settings", await live({ signIn, changePassword }), null);
 
     await user.type(await screen.findByLabelText("Email address"), "ict@example.com");
     await user.type(screen.getByLabelText("Password"), "wrong");
@@ -63,14 +63,14 @@ describe("accounts", () => {
     await user.clear(screen.getByLabelText("New password again"));
     await user.type(screen.getByLabelText("New password again"), "a good long one");
     await user.click(screen.getByRole("button", { name: "Save new password" }));
-    expect(await screen.findByRole("heading", { name: "Accounts" })).toBeInTheDocument();
+    expect(await screen.findByRole("tab", { name: "Accounts", selected: true })).toBeInTheDocument();
     expect(changePassword).toHaveBeenCalledWith("temporary", "a good long one");
   });
 
   it("adds a councillor's account and shows the temporary password once", async () => {
     const user = userEvent.setup();
     const create = vi.fn().mockResolvedValue({ account: { ...YELLOW, name: "Cllr. Black" }, temporaryPassword: "abcd-efgh-jkmn-pqrs" });
-    open("/admin/accounts", await live({ create }), ICT);
+    open("/settings", await live({ create }), ICT);
     await user.click(await screen.findByRole("button", { name: "Add account" }));
     const councillor = screen.getByLabelText("Councillor");
     await within(councillor).findByRole("option", { name: /Cllr\. Black/ });
@@ -87,7 +87,7 @@ describe("accounts", () => {
   it("switches an account off only after asking, and never your own", async () => {
     const user = userEvent.setup();
     const setActive = vi.fn().mockResolvedValue({ ...YELLOW, active: false });
-    open("/admin/accounts", await live({ setActive }), ICT);
+    open("/settings", await live({ setActive }), ICT);
     await user.click(await screen.findByRole("button", { name: "Switch off Cllr. Yellow" }));
     expect(setActive).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Switch off" }));
@@ -96,7 +96,65 @@ describe("accounts", () => {
   });
 
   it("is closed to everyone but the System Administrator", async () => {
-    open("/admin/accounts", await live({}), { ...ICT, role: "secretary" });
+    open("/settings", await live({}), { ...ICT, role: "secretary" });
     expect(await screen.findByText("This area is not available for your role")).toBeInTheDocument();
+  });
+
+  it("gives only ICT the Settings button, with the activity log and system details", async () => {
+    const user = userEvent.setup();
+    const activity = vi.fn().mockResolvedValue([{ id: 1, at: "2026-12-29T10:00:00Z", actorId: "u-2", actorName: "Cllr. Yellow", action: "Signed in", target: "" }]);
+    open("/meetings", await live({ activity }), ICT);
+    await user.click(screen.getAllByRole("link", { name: "Settings" })[0]!);
+    await user.click(await screen.findByRole("tab", { name: "Activity" }));
+    expect(await screen.findByText(/Signed in/)).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "System" }));
+    expect(await screen.findByText("Upload limit")).toBeInTheDocument();
+  });
+
+  it.each(["secretary", "management", "councillor"] as const)("hides Settings from a %s", async (role) => {
+    open("/meetings", await live({}), { ...ICT, role });
+    expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Settings" })).not.toBeInTheDocument();
+  });
+
+  it("shows the sample people in the demo, which has no accounts", async () => {
+    const demo = new MockApi(localStorage);
+    await demo.login("admin-kalaba");
+    open("/admin", demo, await demo.me()); // the old address still works
+    expect(await screen.findByText("Mrs. Blue")).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Activity" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add account" })).not.toBeInTheDocument();
+  });
+
+  it("lets ICT add a councillor and put them in the chair of a new committee", async () => {
+    localStorage.clear();
+    const user = userEvent.setup();
+    open("/settings", await live({}), ICT);
+    await user.click(await screen.findByRole("tab", { name: "Councillors" }));
+    await user.click(screen.getByRole("button", { name: "Add councillor" }));
+    await user.type(screen.getByLabelText("Name"), "Cllr. White");
+    await user.type(screen.getByLabelText("Ward"), "Fig Ward");
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add councillor" }));
+    expect(await screen.findByText(/Fig Ward/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "Committees" }));
+    await screen.findByText("Audit Committee");
+    await user.click(screen.getByRole("button", { name: "Add committee" }));
+    const dialog = within(screen.getByRole("dialog"));
+    await user.type(dialog.getByLabelText("Name"), "Roads Committee");
+    await user.type(dialog.getByLabelText("Code"), "fin");
+    await user.click(dialog.getByRole("button", { name: "Add committee" }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent("already used");
+    await user.clear(dialog.getByLabelText("Code"));
+    await user.type(dialog.getByLabelText("Code"), "rds");
+    await user.selectOptions(dialog.getByLabelText(/Cllr. Yellow/), "Chairperson");
+    await user.selectOptions(dialog.getByLabelText(/Cllr. White/), "Chairperson"); // Cllr. Yellow steps down to member
+    await user.click(dialog.getByRole("button", { name: "Add committee" }));
+    expect(await screen.findByText("2 members · Chairperson: Cllr. White")).toBeInTheDocument();
+  });
+
+  it("opens the meetings of the committee in the address", async () => {
+    open("/meetings?committee=Audit+Committee", await live({}), ICT);
+    await waitFor(() => expect(screen.getByLabelText("Committee")).toHaveValue("Audit Committee"));
   });
 });

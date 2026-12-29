@@ -2,18 +2,13 @@ import { useState, type FormEvent } from "react";
 import { KeyRound, UserPlus } from "lucide-react";
 import { ROLE_LABELS, useApp, useUser } from "../app/AppContext";
 import { useToast } from "../components/Toast";
-import { Badge, Button, ConfirmDialog, Dialog, EmptyState, ErrorBlock, Field, LoadingBlock, PageHeader } from "../components/ui";
+import { Badge, Button, ConfirmDialog, Dialog, ErrorBlock, Field, LoadingBlock } from "../components/ui";
 import { errorText, useAsync } from "../lib/useAsync";
 import { ApiError, type AccountsApi } from "../services";
 import type { Account, AccountInput, AccountWithPassword, Councillor, Role } from "../types";
 
-export function AccountsPage() {
-  const { api } = useApp();
-  if (!api.accounts) return <EmptyState title="This demonstration has no accounts">Accounts are used in the live version.</EmptyState>;
-  return <Accounts accounts={api.accounts} />;
-}
-
-function Accounts({ accounts }: { accounts: AccountsApi }) {
+/** Who may sign in, and what they may do. For the System Administrator (ICT) only. */
+export function AccountsPanel({ accounts }: { accounts: AccountsApi }) {
   const { api } = useApp();
   const me = useUser();
   const toast = useToast();
@@ -52,16 +47,12 @@ function Accounts({ accounts }: { accounts: AccountsApi }) {
 
   return (
     <>
-      <PageHeader
-        title="Accounts"
-        crumbs={[{ label: "Home", to: "/" }, { label: "System overview", to: "/admin" }, { label: "Accounts" }]}
-        description="Who may sign in, and what they may do."
-        actions={
-          <Button variant="primary" onClick={() => setAdding(true)} icon={<UserPlus aria-hidden className="size-5" />}>
-            Add account
-          </Button>
-        }
-      />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-muted">Who may sign in, and what they may do.</p>
+        <Button variant="primary" onClick={() => setAdding(true)} icon={<UserPlus aria-hidden className="size-5" />}>
+          Add account
+        </Button>
+      </div>
       {list.loading && !list.data && <LoadingBlock rows={4} />}
       {list.error && <ErrorBlock message={list.error} onRetry={list.reload} />}
       {list.data && (

@@ -17,7 +17,7 @@ branch_labels = None
 depends_on = None
 
 TABLES = [
-    "accounts", "agenda_item_resolutions", "agenda_items", "announcements", "app_state", "attendance", "audit_log",
+    "accounts", "agenda_item_resolutions", "agenda_items", "announcements", "app_state", "attendance", "audit_log", "committees",
     "councillor_committees", "councillor_contacts", "councillors", "documents", "meetings", "progress_notes", "resolutions",
 ]
 
@@ -51,6 +51,15 @@ def upgrade() -> None:
     schema='councilconnect'
     )
     op.create_index('ix_audit_log_at', 'audit_log', ['at'], unique=False, schema='councilconnect')
+    op.create_table('committees',
+    sa.Column('code', sa.Text(), nullable=False),
+    sa.Column('name', sa.Text(), nullable=False),
+    sa.Column('kind', sa.Text(), nullable=False),
+    sa.Column('seq', sa.BigInteger(), sa.Identity(always=True), nullable=False),
+    sa.PrimaryKeyConstraint('code', name=op.f('pk_committees')),
+    sa.UniqueConstraint('name', name=op.f('uq_committees_name')),
+    schema='councilconnect'
+    )
     op.create_table('councillors',
     sa.Column('id', sa.Text(), nullable=False),
     sa.Column('name', sa.Text(), nullable=False),
@@ -237,6 +246,7 @@ def downgrade() -> None:
     op.drop_table('accounts', schema='councilconnect')
     op.drop_table('meetings', schema='councilconnect')
     op.drop_table('councillors', schema='councilconnect')
+    op.drop_table('committees', schema='councilconnect')
     op.drop_index('ix_audit_log_at', table_name='audit_log', schema='councilconnect')
     op.drop_table('audit_log', schema='councilconnect')
     op.drop_table('app_state', schema='councilconnect')

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.api.deps import store_errors
 from app.core.config import Settings, get_settings
@@ -13,7 +13,11 @@ from app.schemas.models import (
     ActivityEntry,
     AdminOverview,
     Announcement,
+    Committee,
+    CommitteeCreate,
+    CommitteeUpdate,
     Councillor,
+    CouncillorInput,
     CouncillorProfile,
     Resolution,
     ResolutionCreate,
@@ -72,6 +76,46 @@ def archive_search(
 @router.get("/councillors", response_model=list[Councillor], tags=["reference"])
 def councillors(_: User = Depends(any_signed_in), store: RecordsSession = Depends(get_store)) -> list[dict[str, Any]]:
     return store.councillors
+
+
+@router.post("/councillors", response_model=Councillor, status_code=status.HTTP_201_CREATED, tags=["admin"])
+def add_councillor(body: CouncillorInput, _: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        return store.add_councillor(body.name, body.ward)
+
+
+@router.put("/councillors/{councillor_id}", response_model=Councillor, tags=["admin"])
+def update_councillor(councillor_id: str, body: CouncillorInput, _: User = Depends(admins), services: Services = Depends(get_services),
+                      store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        councillor = store.update_councillor(councillor_id, body.name, body.ward)
+    if services.accounts:
+        services.accounts.follow_councillor(councillor)
+    return councillor
+
+
+@router.get("/committees", response_model=list[Committee], tags=["reference"])
+def committees(_: User = Depends(any_signed_in), store: RecordsSession = Depends(get_store)) -> list[dict[str, Any]]:
+    return store.committees
+
+
+@router.post("/committees", response_model=Committee, status_code=status.HTTP_201_CREATED, tags=["admin"])
+def add_committee(body: CommitteeCreate, _: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        return store.add_committee(body.code, body.name, body.kind, [m.model_dump(by_alias=True) for m in body.members])
+
+
+@router.put("/committees/{code}", response_model=Committee, tags=["admin"])
+def update_committee(code: str, body: CommitteeUpdate, _: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        return store.update_committee(code, body.name, body.kind, [m.model_dump(by_alias=True) for m in body.members])
+
+
+@router.delete("/committees/{code}", status_code=status.HTTP_204_NO_CONTENT, tags=["admin"])
+def remove_committee(code: str, _: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> Response:
+    with store_errors():
+        store.remove_committee(code)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/councillors/{councillor_id}/profile", response_model=CouncillorProfile, tags=["reference"])

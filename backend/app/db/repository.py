@@ -24,7 +24,7 @@ Rows = dict[str, dict[tuple[Any, ...], Row]]
 
 # Parents before children: rows are added in this order and removed in reverse.
 RECORD_TABLES: list[Table] = [
-    t.councillors, t.councillor_committees, t.councillor_contacts, t.meetings, t.agenda_items, t.documents,
+    t.committees, t.councillors, t.councillor_committees, t.councillor_contacts, t.meetings, t.agenda_items, t.documents,
     t.resolutions, t.progress_notes, t.agenda_item_resolutions, t.attendance, t.announcements,
 ]
 
@@ -90,6 +90,7 @@ def load(conn: Connection) -> State:
     return {
         "councilName": conn.execute(select(t.app_state.c.council_name)).scalar_one(),
         "demoUsers": [],
+        "committees": [_record(r) for r in rows(t.committees)],
         "councillors": councillors,
         "councillorContacts": {r["councillor_id"]: {"phone": r["phone"], "email": r["email"]} for r in rows(t.councillor_contacts)},
         "meetings": [_record(r) for r in rows(t.meetings)],
@@ -112,6 +113,8 @@ def _flatten(state: State) -> Rows:
         row = {name: record.get(to_camel(name)) for name in _columns(table)}
         out[table.name][tuple(row[c.name] for c in table.primary_key.columns)] = row
 
+    for committee in state["committees"]:
+        add(t.committees, committee)
     for c in state["councillors"]:
         add(t.councillors, c)
         for seat in c["committees"]:

@@ -18,7 +18,7 @@ const ROLE_SUMMARY: Record<Role, string> = {
   councillor: "Read meeting packs, minutes, resolutions and budget papers.",
   secretary: "Create meetings, prepare agendas, upload and publish papers.",
   management: "Review agenda packs, departmental reports and resolution progress.",
-  admin: "Everything above, plus the system overview.",
+  admin: "Everything above, plus Settings.",
 };
 
 export function LoginPage() {

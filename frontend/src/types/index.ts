@@ -11,20 +11,22 @@ export const MEETING_TYPES = [
 ] as const;
 export type MeetingType = (typeof MEETING_TYPES)[number];
 
-/** The council's committees. The backend keeps the same list (app/schemas/models.py). */
-export const COMMITTEES = [
-  { name: "Finance, Valuation and Commercial Undertaking Committee", code: "FIN", kind: "Standing" },
-  { name: "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee", code: "LPE", kind: "Standing" },
-  { name: "Audit Committee", code: "AUD", kind: "Standing" },
-  { name: "Environmental and Natural Resources Committee", code: "ENR", kind: "Standing" },
-  { name: "Community Development and Social Services Committee", code: "CDS", kind: "Standing" },
-  { name: "Health Services Committee", code: "HLT", kind: "Standing" },
-  { name: "Human Resource Management Committee", code: "HRM", kind: "Standing" },
-  { name: "Education Services Committee", code: "EDU", kind: "Standing" },
-  { name: "Constituency Development Fund Committee (CDFC)", code: "CDF", kind: "Special" },
-  { name: "Disaster Management Committee", code: "DMC", kind: "Special" },
-] as const;
-export type CommitteeName = (typeof COMMITTEES)[number]["name"];
+export const COMMITTEE_KINDS = ["Standing", "Special"] as const;
+export const COMMITTEE_ROLES = ["Chairperson", "Vice Chairperson", "Member"] as const;
+export type CommitteeRole = (typeof COMMITTEE_ROLES)[number];
+
+export interface Committee {
+  code: string; // in meeting reference numbers; fixed once the committee is made
+  name: string;
+  kind: (typeof COMMITTEE_KINDS)[number];
+}
+
+/** The whole committee as it should be, members included. */
+export interface CommitteeInput {
+  name: string;
+  kind: Committee["kind"];
+  members: { councillorId: string; role: CommitteeRole }[];
+}
 
 export const MEETING_STATUSES = [
   "Draft",
@@ -145,7 +147,7 @@ export interface Meeting {
   reference: string;
   title: string;
   type: MeetingType;
-  committee: CommitteeName | null;
+  committee: string | null;
   date: string; // ISO date, Africa/Lusaka
   startTime: string; // HH:MM
   venue: string;
@@ -217,7 +219,7 @@ export interface Resolution {
 
 export interface CommitteeSeat {
   name: string;
-  role: string;
+  role: CommitteeRole;
 }
 
 export interface Councillor {
@@ -226,6 +228,8 @@ export interface Councillor {
   ward: string;
   committees: CommitteeSeat[];
 }
+
+export type CouncillorInput = Pick<Councillor, "name" | "ward">;
 
 export interface CouncillorProfile {
   councillor: Councillor;
@@ -320,7 +324,7 @@ export interface MeetingInput {
   description: string;
   notice: string;
   chair: string;
-  committee: CommitteeName | null;
+  committee: string | null;
 }
 export type MeetingPatch = Partial<Omit<MeetingInput, "status">> & { status?: MeetingStatus };
 
@@ -378,7 +382,7 @@ export interface MeetingFilters {
   type?: MeetingType | "";
   year?: number | "";
   status?: MeetingStatus | "";
-  committee?: CommitteeName | "";
+  committee?: string;
 }
 
 export interface DocumentFilters {
@@ -401,6 +405,7 @@ export interface ResolutionFilters {
 export interface SeedData {
   councilName: string;
   demoUsers: DemoUser[];
+  committees: Committee[];
   councillors: Councillor[];
   councillorContacts: Record<string, { phone: string; email: string }>;
   meetings: Meeting[];

@@ -6,10 +6,9 @@ import { useToast } from "../../components/Toast";
 import { useApp } from "../../app/AppContext";
 import { ApiError } from "../../services";
 import { errorText, useAsync } from "../../lib/useAsync";
-import { CouncillorSelect } from "../shared";
+import { CommitteeSelect, CouncillorSelect } from "../shared";
 import {
   AGENDA_STATUSES,
-  COMMITTEES,
   DEPARTMENTS,
   MEETING_TYPES,
   type AgendaItem,
@@ -137,24 +136,12 @@ export function MeetingFormDialog({
         </Field>
         {form.type === "Committee Meeting" && (
           <Field label="Committee" htmlFor="mf-committee" hint="The reference number uses the committee's code">
-            <select
+            <CommitteeSelect
               id="mf-committee"
-              className="field"
               value={form.committee ?? ""}
-              onChange={(e) => {
-                const committee = (e.target.value || null) as MeetingInput["committee"];
-                setForm((f) => ({ ...f, committee, title: f.title.trim() ? f.title : (committee ?? "") }));
-              }}
-            >
-              <option value="">Choose a committee</option>
-              {(["Standing", "Special"] as const).map((kind) => (
-                <optgroup key={kind} label={`${kind} committees`}>
-                  {COMMITTEES.filter((c) => c.kind === kind).map((c) => (
-                    <option key={c.name}>{c.name}</option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
+              none="Choose a committee"
+              onChange={(name) => setForm((f) => ({ ...f, committee: name || null, title: f.title.trim() ? f.title : name }))}
+            />
           </Field>
         )}
         <Field label="Chairperson" htmlFor="mf-chair" hint="Optional">

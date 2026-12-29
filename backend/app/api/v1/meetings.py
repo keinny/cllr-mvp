@@ -7,7 +7,6 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from app.api.deps import store_errors
 from app.core.security import admins, any_signed_in, csrf_guard, editors, get_store
 from app.schemas.models import (
-    CommitteeName,
     AgendaItem,
     AgendaItemCreate,
     AgendaItemUpdate,
@@ -37,7 +36,7 @@ def list_meetings(
     type: MeetingType | None = None,
     year: int | None = Query(None, ge=2000, le=2100),
     status_: MeetingStatus | None = Query(None, alias="status"),
-    committee: CommitteeName | None = None,
+    committee: str | None = Query(None, max_length=200),
     user: User = Depends(any_signed_in),
     store: RecordsSession = Depends(get_store),
 ) -> list[dict[str, Any]]:
@@ -46,7 +45,8 @@ def list_meetings(
 
 @router.post("", response_model=Meeting, status_code=status.HTTP_201_CREATED)
 def create_meeting(body: MeetingCreate, _: User = Depends(editors), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
-    return store.create_meeting(body.model_dump(by_alias=True))
+    with store_errors():
+        return store.create_meeting(body.model_dump(by_alias=True))
 
 
 @router.get("/{meeting_id}", response_model=MeetingDetail)

@@ -41,7 +41,6 @@ def test_sample_records_survive_the_round_trip(database: Engine) -> None:
     with database.connect() as conn:
         loaded = repository.load(conn)
     expected = {**sample_records(), "demoUsers": []}
-    del expected["committees"]  # the committee list is part of the code (schemas/models.py)
     # Meetings without a time of unlocking say so explicitly once they have been in the database.
     expected["meetings"] = [{"attendanceOpenedAt": None, **m} for m in expected["meetings"]]
     assert loaded == expected

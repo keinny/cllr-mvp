@@ -24,7 +24,6 @@ from typing import Any, TypeVar
 from zoneinfo import ZoneInfo
 
 from app.sample_data import seed as seed_module
-from app.schemas.models import COMMITTEES
 from app.services.storage import SAMPLE_FILES, SAMPLE_PREFIX
 
 LUSAKA = ZoneInfo("Africa/Lusaka")
@@ -71,7 +70,11 @@ def writes(action: str | Callable[..., str]) -> Callable[[F], F]:
     return mark
 
 
-COMMITTEE_CODES = {name: code for name, code, _ in COMMITTEES}
+# Reference codes of meetings that are not a committee's.
+MEETING_CODES = {
+    "Full Council Meeting": "FC", "Ordinary Council Meeting": "FC", "Special Council Meeting": "SP",
+    "Committee Meeting": "CM", "Management Meeting": "MGT",
+}
 
 
 class Store:
@@ -80,6 +83,7 @@ class Store:
         data = data or sample_records()
         self.council_name: str = data["councilName"]
         self.demo_users: list[dict[str, Any]] = data["demoUsers"]
+        self.committees: list[dict[str, Any]] = data["committees"]
         self.councillors: list[dict[str, Any]] = data["councillors"]
         self.councillor_contacts: dict[str, dict[str, str]] = data["councillorContacts"]
         self.meetings: list[dict[str, Any]] = data["meetings"]
@@ -93,7 +97,7 @@ class Store:
 
     def records(self) -> dict[str, Any]:
         return {
-            "councilName": self.council_name, "demoUsers": self.demo_users, "councillors": self.councillors,
+            "councilName": self.council_name, "demoUsers": self.demo_users, "committees": self.committees, "councillors": self.councillors,
             "councillorContacts": self.councillor_contacts, "meetings": self.meetings, "agenda": self.agenda,
             "documents": self.documents, "resolutions": self.resolutions, "attendance": self.attendance,
             "announcements": self.announcements, "fileKeys": self.file_keys,
@@ -101,10 +105,13 @@ class Store:
 
     def label(self, item_id: str) -> str:
         """How the activity log names a record."""
-        for items in (self.meetings, self.resolutions, self.documents, self.agenda):
+        committee = next((c for c in self.committees if c["code"] == item_id), None)
+        if committee is not None:
+            return committee["name"]
+        for items in (self.meetings, self.resolutions, self.documents, self.agenda, self.councillors):
             item = self._find(items, item_id)
             if item is not None:
-                return " · ".join(str(item[k]) for k in ("reference", "title", "subject") if item.get(k))
+                return " · ".join(str(item[k]) for k in ("reference", "title", "subject", "name") if item.get(k))
         return item_id
 
     # ------------------------------------------------------------ helpers
@@ -256,11 +263,8 @@ class Store:
     def create_meeting(self, data: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
             year = str(data["date"])[:4]
-            prefix = {
-                "Full Council Meeting": "FC", "Ordinary Council Meeting": "FC", "Special Council Meeting": "SP",
-                "Committee Meeting": "CM", "Management Meeting": "MGT",
-            }[data["type"]]
-            prefix = COMMITTEE_CODES.get(data.get("committee") or "", prefix)
+            committee = self._committee_named(data.get("committee"))
+            prefix = committee["code"] if committee else MEETING_CODES[data["type"]]
             count = sum(1 for m in self.meetings if m["reference"].startswith(f"MMC/{prefix}/") and m["reference"].endswith(year)) + 1
             stamp = now_iso()
             meeting = {
@@ -286,6 +290,7 @@ class Store:
             new_type = changes.get("type", meeting["type"])
             if new_type != "Committee Meeting":
                 changes["committee"] = None  # only committee meetings belong to a committee
+            self._committee_named(changes.get("committee"))
             for key, value in changes.items():
                 meeting[key] = str(value) if key == "date" else value
             meeting["updatedAt"] = now_iso()
@@ -560,6 +565,101 @@ class Store:
                 raise Conflict(f"{councillor['name']} is not marked present at this meeting.")
         if proposed_by and proposed_by == seconded_by:
             raise Conflict("The proposer and the seconder must be different councillors.")
+
+    # ------------------------------------------------------------ committees and councillors (Settings, ICT only)
+
+    def _committee_named(self, name: str | None) -> dict[str, Any] | None:
+        if not name:
+            return None
+        found = next((c for c in self.committees if c["name"] == name), None)
+        if found is None:
+            raise Conflict("There is no such committee. It may have been renamed.")
+        return found
+
+    def _committee(self, code: str) -> dict[str, Any]:
+        found = next((c for c in self.committees if c["code"] == code), None)
+        if found is None:
+            raise NotFound
+        return found
+
+    def _check_committee_name(self, name: str, own: dict[str, Any] | None = None) -> None:
+        if any(c is not own and c["name"].casefold() == name.casefold() for c in self.committees):
+            raise Conflict("There is already a committee with this name.")
+
+    def _seat_members(self, committee: str, members: list[dict[str, str]]) -> None:
+        roles = {m["councillorId"]: m["role"] for m in members}
+        if roles.keys() - {c["id"] for c in self.councillors}:
+            raise Conflict("Unknown councillor.")
+        for councillor in self.councillors:
+            seats, role = councillor["committees"], roles.get(councillor["id"])
+            seat = next((s for s in seats if s["name"] == committee), None)
+            if seat and role:
+                seat["role"] = role
+            elif seat:
+                seats.remove(seat)
+            elif role:
+                seats.append({"name": committee, "role": role})
+
+    @writes("Added committee")
+    def add_committee(self, code: str, name: str, kind: str, members: list[dict[str, str]]) -> dict[str, Any]:
+        with self._lock:
+            if code in MEETING_CODES.values() or any(c["code"] == code for c in self.committees):
+                raise Conflict(f"The code {code} is already used. Choose another.")
+            self._check_committee_name(name)
+            self._seat_members(name, members)
+            committee = {"name": name, "code": code, "kind": kind}
+            self.committees.append(committee)
+            return committee
+
+    @writes("Changed committee")
+    def update_committee(self, code: str, name: str, kind: str, members: list[dict[str, str]]) -> dict[str, Any]:
+        """A new name also goes on the committee's meetings, past ones too, so its archive stays together."""
+        with self._lock:
+            committee = self._committee(code)
+            self._check_committee_name(name, own=committee)
+            old = committee["name"]
+            self._seat_members(old, members)
+            for record, key in [*((m, "committee") for m in self.meetings),
+                                *((seat, "name") for c in self.councillors for seat in c["committees"])]:
+                if record.get(key) == old:
+                    record[key] = name
+            committee.update(name=name, kind=kind)
+            return committee
+
+    @writes("Removed committee")
+    def remove_committee(self, code: str) -> dict[str, Any]:
+        with self._lock:
+            committee = self._committee(code)
+            if any(m.get("committee") == committee["name"] for m in self.meetings):
+                raise Conflict("This committee has meetings on record, so it cannot be removed.")
+            self._seat_members(committee["name"], [])
+            self.committees.remove(committee)
+            return {"id": committee["name"]}  # what the activity log names, now that the committee is gone
+
+    def _check_councillor_name(self, name: str, own: dict[str, Any] | None = None) -> None:
+        if any(c is not own and c["name"].casefold() == name.casefold() for c in self.councillors):
+            raise Conflict("There is already a councillor with this name.")
+
+    @writes("Added councillor")
+    def add_councillor(self, name: str, ward: str) -> dict[str, Any]:
+        with self._lock:
+            self._check_councillor_name(name)
+            councillor = {"id": new_id("c"), "name": name, "ward": ward, "committees": []}
+            self.councillors.append(councillor)
+            return councillor
+
+    @writes("Changed councillor")
+    def update_councillor(self, councillor_id: str, name: str, ward: str) -> dict[str, Any]:
+        with self._lock:
+            councillor = self._find(self.councillors, councillor_id)
+            if councillor is None:
+                raise NotFound
+            self._check_councillor_name(name, own=councillor)
+            councillor.update(name=name, ward=ward)
+            for user in self.demo_users:
+                if user["councillorId"] == councillor_id:
+                    user.update(name=name, title=f"Councillor, {ward}")
+            return councillor
 
     def councillor_profile(self, councillor_id: str, viewer: Viewer) -> dict[str, Any]:
         with self._lock:

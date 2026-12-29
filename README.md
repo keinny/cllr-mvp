@@ -15,7 +15,7 @@ A tablet-first portal for council meetings. Councillors open the **meeting pack*
 | **Budgets** | Everyone | Document library: approved and supplementary budgets, allocations, estimates, expenditure and performance reports (fictional ZMW figures) |
 | **Search** | Everyone | Meeting titles, paper titles and categories, departments, agenda items and resolution wording. It does **not** search inside PDFs |
 | **Secretary Desk** | Secretary, Admin | Create/edit/publish meetings; add, edit, reorder and remove agenda items; 3-step upload with Word→PDF guidance; publish/unpublish; new versions (old ones kept as *Superseded*); resolutions; attendance |
-| **System overview** | Admin | Counts, storage notes and, in the live version, accounts and recent activity; in the demo, reset demo data |
+| **Settings** | Admin (ICT) | Accounts, committees and their members, councillors, activity log, and system details: counts, storage and upload limit. In the demo: the sample people, and reset demo data |
 
 ## Repository layout
 
@@ -90,7 +90,7 @@ Without a database, pick a person on the sign-in screen. No passwords.
 | Cllr. Yellow | Councillor | Read published meetings, papers, minutes, resolutions, budgets; private notes |
 | Mrs. Blue | Council Secretary | All of the above + Secretary Desk |
 | Mr. Brown | Management | Read meetings, packs, reports, resolution progress |
-| Mr. White | System Administrator | Everything + System overview |
+| Mr. White | System Administrator | Everything + Settings |
 
 Use the name menu at the top right to sign out and switch role.
 
@@ -124,7 +124,7 @@ This regenerates the sample PDFs/Word/Excel files (stamped *fictional sample dat
 
 - **Live:** records are in PostgreSQL and papers in a private Supabase bucket, only served through the API after a role check.
 - **API mode without a database** (development): records live in server memory and reset on restart; uploads go to `backend/uploads/`.
-- **Demo mode:** records live in the browser's localStorage and uploaded files in its IndexedDB. Nothing is sent anywhere. *System overview → Reset demo data* restores the sample records.
+- **Demo mode:** records live in the browser's localStorage and uploaded files in its IndexedDB. Nothing is sent anywhere. *Settings → System → Reset demo data* restores the sample records.
 - Accepted: PDF (preferred for publishing), .docx, .xlsx, .pptx, PNG, JPG. Limit: 15 MB (`MAX_UPLOAD_MB`). Type is checked from the file's content, not just its name. Word files are **not** converted to PDF; the interface says so.
 
 ## Security

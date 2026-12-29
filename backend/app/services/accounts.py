@@ -98,6 +98,12 @@ class Accounts:
             changes["session_version"] = row["session_version"] + 1
         return self._save(account_id, changes) if changes else _account(row)
 
+    def follow_councillor(self, councillor: dict[str, Any]) -> None:
+        """Keep the account's name the same as the councillor's."""
+        with self._engine.begin() as conn:
+            conn.execute(update(accounts).where(accounts.c.councillor_id == councillor["id"])
+                         .values(name=councillor["name"], title=f"Councillor, {councillor['ward']}"))
+
     def reset_password(self, account_id: str, by: dict[str, Any]) -> tuple[dict[str, Any], str]:
         if account_id == by["id"]:
             raise Conflict("Use Change password for your own account.")

@@ -2,8 +2,6 @@ import type { ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { useApp } from "./AppContext";
 import { AppShell } from "../layouts/AppShell";
-import { AccountsPage } from "../pages/AccountsPage";
-import { AdminPage } from "../pages/AdminPage";
 import { BudgetsPage } from "../pages/BudgetsPage";
 import { DeskHomePage } from "../pages/desk/DeskHomePage";
 import { DeskMeetingPage } from "../pages/desk/DeskMeetingPage";
@@ -17,6 +15,7 @@ import { MeetingsPage } from "../pages/MeetingsPage";
 import { AgendaItemPage, DocumentPage, NotFoundPage, SearchPage } from "../pages/RecordPages";
 import { ProfilePage } from "../pages/ProfilePage";
 import { ResolutionDetailPage, ResolutionsPage } from "../pages/ResolutionsPages";
+import { SettingsPage } from "../pages/SettingsPage";
 import { EmptyState, ButtonLink } from "../components/ui";
 import type { Role } from "../types";
 
@@ -36,7 +35,7 @@ function RequireRole({ roles, children }: { roles: Role[]; children: ReactNode }
   if (!can(...roles)) {
     return (
       <EmptyState title="This area is not available for your role" action={<ButtonLink to="/" variant="primary">Back to Home</ButtonLink>}>
-        It is used by the Council Secretary and System Administrator.
+        {roles.length === 1 ? "It is used by ICT." : "It is used by the Council Secretary and ICT."}
       </EmptyState>
     );
   }
@@ -101,21 +100,14 @@ export function App() {
           }
         />
         <Route
-          path="admin"
+          path="settings"
           element={
             <RequireRole roles={["admin"]}>
-              <AdminPage />
+              <SettingsPage />
             </RequireRole>
           }
         />
-        <Route
-          path="admin/accounts"
-          element={
-            <RequireRole roles={["admin"]}>
-              <AccountsPage />
-            </RequireRole>
-          }
-        />
+        <Route path="admin" element={<Navigate to="/settings" replace />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

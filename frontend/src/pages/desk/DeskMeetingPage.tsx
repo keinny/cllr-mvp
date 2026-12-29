@@ -8,7 +8,7 @@ import { Badge, Button, ButtonLink, ConfirmDialog, EmptyState, ErrorBlock, FileI
 import { useToast } from "../../components/Toast";
 import { AgendaItemDialog, MeetingFormDialog, ResolutionDialog } from "../../features/desk/forms";
 import { AttendanceRegister } from "../../features/attendanceRegister";
-import { CommitteeRegister, meetingMembers } from "../../features/committee";
+import { attendanceList, CommitteeRegister } from "../../features/committee";
 import { AttendanceLockCard, SignatureImage } from "../../features/signIn";
 import { MeetingMeta, ResolutionRow } from "../../features/shared";
 import { formatBytes, formatDateTime, formatShortDate } from "../../lib/format";
@@ -129,7 +129,7 @@ export function DeskMeetingPage() {
             <ResolutionsManager detail={detail} reload={state.reload} />
           ))}
         {tab === "register" && <AttendanceRegister detail={detail} />}
-        {tab === "attendance" && <AttendanceEditor detail={detail} councillors={meetingMembers(meeting, councillors)} reload={state.reload} />}
+        {tab === "attendance" && <AttendanceEditor detail={detail} councillors={attendanceList(detail, councillors)} reload={state.reload} />}
       </div>
 
       {editing && (

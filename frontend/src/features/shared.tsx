@@ -2,11 +2,12 @@
 
 import { Link } from "react-router";
 import { CalendarDays, Clock, MapPin, ChevronRight } from "lucide-react";
-import { useUser } from "../app/AppContext";
+import { useApp, useUser } from "../app/AppContext";
 import { Badge, FILE_KIND_LABEL, FileIcon, StatusBadge } from "../components/ui";
 import { formatBytes, formatDate, formatShortDate, formatWeekday, isOverdue } from "../lib/format";
 import { freshness } from "../lib/personal";
-import type { AgendaItem, CouncilDocument, Councillor, Meeting, Resolution } from "../types";
+import { useAsync } from "../lib/useAsync";
+import { COMMITTEE_KINDS, type AgendaItem, type CouncilDocument, type Councillor, type Meeting, type Resolution } from "../types";
 
 export function MeetingMeta({ meeting, className = "" }: { meeting: Meeting; className?: string }) {
   return (
@@ -155,6 +156,26 @@ export function CouncillorSelect({
             {c.name}
           </option>
         ))}
+    </select>
+  );
+}
+
+/** Drop-down of the council's committees, by name. */
+export function CommitteeSelect({ id, value, none, onChange }: { id: string; value: string; none: string; onChange: (name: string) => void }) {
+  const { api } = useApp();
+  const committees = useAsync(() => api.committees(), [api]).data ?? [];
+  return (
+    <select id={id} className="field" value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="">{none}</option>
+      {COMMITTEE_KINDS.map((kind) => (
+        <optgroup key={kind} label={`${kind} committees`}>
+          {committees
+            .filter((c) => c.kind === kind)
+            .map((c) => (
+              <option key={c.code}>{c.name}</option>
+            ))}
+        </optgroup>
+      ))}
     </select>
   );
 }

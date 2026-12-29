@@ -15,7 +15,10 @@ import type {
   Announcement,
   AttendanceEntry,
   AttendanceRecord,
+  Committee,
+  CommitteeInput,
   Councillor,
+  CouncillorInput,
   CouncillorProfile,
   CouncilDocument,
   DocumentFilters,
@@ -93,6 +96,13 @@ export interface CouncilApi {
 
   search(q: string): Promise<SearchHit[]>;
   councillors(): Promise<Councillor[]>;
+  // Changing committees and councillors is for ICT only.
+  committees(): Promise<Committee[]>;
+  addCommittee(input: CommitteeInput & { code: string }): Promise<Committee>;
+  updateCommittee(code: string, input: CommitteeInput): Promise<Committee>;
+  removeCommittee(code: string): Promise<void>;
+  addCouncillor(input: CouncillorInput): Promise<Councillor>;
+  updateCouncillor(id: string, input: CouncillorInput): Promise<Councillor>;
   councillorProfile(id: string): Promise<CouncillorProfile>;
   announcements(): Promise<Announcement[]>;
   adminOverview(): Promise<AdminOverview>;

@@ -1,14 +1,79 @@
 import { useState } from "react";
-import { Database, History, RotateCcw, ShieldCheck, Users } from "lucide-react";
+import { useSearchParams } from "react-router";
+import { Database, RotateCcw, ShieldCheck } from "lucide-react";
 import { ROLE_LABELS, useApp } from "../app/AppContext";
-import { Button, ButtonLink, ConfirmDialog, ErrorBlock, LoadingBlock, Notice, PageHeader } from "../components/ui";
+import { Button, ConfirmDialog, ErrorBlock, LoadingBlock, Notice, PageHeader, Tabs } from "../components/ui";
 import { useToast } from "../components/Toast";
+import { AccountsPanel } from "../features/accounts";
+import { CommitteesPanel, CouncillorsPanel } from "../features/settings";
 import type { AccountsApi } from "../services";
 import { MockApi } from "../services/mockApi";
 import { formatDateTime } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
 
-export function AdminPage() {
+type TabId = "accounts" | "committees" | "councillors" | "activity" | "system";
+
+/** Everything ICT looks after, in one place. */
+export function SettingsPage() {
+  const { api } = useApp();
+  const [params, setParams] = useSearchParams();
+  const tabs: { id: TabId; label: string }[] = [
+    { id: "accounts", label: "Accounts" },
+    { id: "committees", label: "Committees" },
+    { id: "councillors", label: "Councillors" },
+    ...(api.accounts ? [{ id: "activity" as const, label: "Activity" }] : []),
+    { id: "system", label: "System" },
+  ];
+  const active = tabs.find((t) => t.id === params.get("tab"))?.id ?? "accounts";
+
+  return (
+    <>
+      <PageHeader
+        title="Settings"
+        crumbs={[{ label: "Home", to: "/" }, { label: "Settings" }]}
+        description="For ICT only: accounts, committees, councillors and system details."
+      />
+      <Tabs tabs={tabs} active={active} onChange={(tab) => setParams({ tab }, { replace: true })} label="Settings" />
+      <div role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`}>
+        {active === "accounts" && (api.accounts ? <AccountsPanel accounts={api.accounts} /> : <SamplePeople />)}
+        {active === "committees" && <CommitteesPanel />}
+        {active === "councillors" && <CouncillorsPanel />}
+        {active === "activity" && api.accounts && <ActivityLog accounts={api.accounts} />}
+        {active === "system" && <SystemPanel />}
+      </div>
+    </>
+  );
+}
+
+/** The demo has no accounts, only people to sign in as. */
+function SamplePeople() {
+  const { api } = useApp();
+  const state = useAsync(() => api.adminOverview(), [api]);
+  return (
+    <>
+      <p className="mb-4 text-muted">This demonstration uses sample people without passwords. In the live version, ICT adds accounts here.</p>
+      {state.loading && !state.data && <LoadingBlock rows={3} />}
+      {state.error && <ErrorBlock message={state.error} onRetry={state.reload} />}
+      {state.data && (
+        <section className="card px-5 py-2">
+          <ul className="divide-y divide-line">
+            {state.data.users.map((u) => (
+              <li key={u.id} className="flex flex-wrap justify-between gap-2 py-3">
+                <span>
+                  <span className="font-semibold">{u.name}</span>
+                  <span className="block text-sm text-muted">{u.title}</span>
+                </span>
+                <span className="text-sm font-semibold text-muted">{ROLE_LABELS[u.role]}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
+function SystemPanel() {
   const { api } = useApp();
   const toast = useToast();
   const state = useAsync(() => api.adminOverview(), [api]);
@@ -25,11 +90,6 @@ export function AdminPage() {
 
   return (
     <>
-      <PageHeader
-        title="System overview"
-        crumbs={[{ label: "Home", to: "/" }, { label: "System overview" }]}
-        description="Accounts, activity, storage and configuration."
-      />
       {state.loading && !state.data && <LoadingBlock rows={3} />}
       {state.error && <ErrorBlock message={state.error} onRetry={state.reload} />}
       {state.data && (
@@ -42,34 +102,6 @@ export function AdminPage() {
               </div>
             ))}
           </div>
-
-          {api.accounts && state.data.accountsEnabled && (
-            <>
-              <ButtonLink to="/admin/accounts" variant="primary" icon={<Users aria-hidden className="size-5" />}>
-                Manage accounts
-              </ButtonLink>
-              <ActivityLog accounts={api.accounts} />
-            </>
-          )}
-
-          {!state.data.accountsEnabled && (
-            <section className="card p-5">
-              <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-navy-900">
-                <Users aria-hidden className="size-5" /> Demonstration users
-              </h2>
-              <ul className="divide-y divide-line">
-                {state.data.users.map((u) => (
-                  <li key={u.id} className="flex flex-wrap justify-between gap-2 py-3">
-                    <span>
-                      <span className="font-semibold">{u.name}</span>
-                      <span className="block text-sm text-muted">{u.title}</span>
-                    </span>
-                    <span className="text-sm font-semibold text-muted">{ROLE_LABELS[u.role]}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
 
           <section className="card space-y-3 p-5">
             <h2 className="flex items-center gap-2 text-lg font-bold text-navy-900">
@@ -118,17 +150,14 @@ export function AdminPage() {
   );
 }
 
-/** Who did what, newest first. */
+/** Who did what, newest first. The server sends the last 50. */
 function ActivityLog({ accounts }: { accounts: AccountsApi }) {
   const log = useAsync(() => accounts.activity(), [accounts]);
   return (
     <section className="card p-5">
-      <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-navy-900">
-        <History aria-hidden className="size-5" /> Recent activity
-      </h2>
       {log.loading && !log.data && <LoadingBlock rows={3} />}
       {log.error && <ErrorBlock message={log.error} onRetry={log.reload} />}
-      <ul className="max-h-96 divide-y divide-line overflow-y-auto">
+      <ul className="divide-y divide-line">
         {log.data?.map((entry) => (
           <li key={entry.id} className="flex flex-wrap justify-between gap-x-4 py-2">
             <span>

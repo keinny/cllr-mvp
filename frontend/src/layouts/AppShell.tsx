@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import { CalendarDays, FolderKanban, Gavel, Home, KeyRound, LogOut, Search, Settings2, UserRound, Users, Wallet } from "lucide-react";
+import { CalendarDays, FolderKanban, Gavel, Home, KeyRound, LogOut, Search, Settings2, UserRound, Wallet } from "lucide-react";
 import { ROLE_LABELS, useApp, useUser } from "../app/AppContext";
 import { APP_NAME, COUNCIL_NAME, CouncilEmblem } from "../components/brand";
 import { Button } from "../components/ui";
@@ -71,14 +71,14 @@ export function AppShell() {
       ))}
       {can("admin") && (
         <NavLink
-          to="/admin"
+          to="/settings"
           className={({ isActive }) =>
             `tap mt-auto flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold ${
               isActive ? "bg-brand text-white" : "text-white/75 hover:bg-white/10 hover:text-white"
             }`
           }
         >
-          <Settings2 aria-hidden className="size-5" /> System overview
+          <Settings2 aria-hidden className="size-5" /> Settings
         </NavLink>
       )}
     </nav>
@@ -136,7 +136,16 @@ export function AppShell() {
               minLength={2}
             />
           </form>
-          <div className="relative ml-auto">
+          {can("admin") && (
+            <Link
+              to="/settings"
+              className="tap ml-auto flex shrink-0 items-center justify-center gap-2 rounded-lg px-3 font-semibold text-navy-700 hover:bg-navy-50"
+            >
+              <Settings2 aria-hidden className="size-5" />
+              <span className="sr-only sm:not-sr-only">Settings</span>
+            </Link>
+          )}
+          <div className={`relative ${can("admin") ? "" : "ml-auto"}`}>
             <Button
               variant="ghost"
               aria-haspopup="menu"
@@ -164,26 +173,6 @@ export function AppShell() {
                     className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 hover:bg-navy-50"
                   >
                     <UserRound aria-hidden className="size-5" /> My profile
-                  </Link>
-                )}
-                {can("admin") && (
-                  <Link
-                    role="menuitem"
-                    to="/admin"
-                    onClick={() => setMenuOpen(false)}
-                    className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 hover:bg-navy-50"
-                  >
-                    <Settings2 aria-hidden className="size-5" /> System overview
-                  </Link>
-                )}
-                {api.accounts && can("admin") && (
-                  <Link
-                    role="menuitem"
-                    to="/admin/accounts"
-                    onClick={() => setMenuOpen(false)}
-                    className="tap mt-1 flex w-full items-center gap-2 rounded-lg px-3 hover:bg-navy-50"
-                  >
-                    <Users aria-hidden className="size-5" /> Accounts
                   </Link>
                 )}
                 {user.email && (

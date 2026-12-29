@@ -2,10 +2,10 @@ import { useSearchParams } from "react-router";
 import { CalendarDays, RotateCcw } from "lucide-react";
 import { useApp } from "../app/AppContext";
 import { Button, EmptyState, ErrorBlock, LoadingBlock, PageHeader } from "../components/ui";
-import { MeetingRow } from "../features/shared";
+import { CommitteeSelect, MeetingRow } from "../features/shared";
 import { todayIso } from "../lib/format";
 import { useAsync, useDebouncedInput } from "../lib/useAsync";
-import { COMMITTEES, MEETING_STATUSES, MEETING_TYPES, type CommitteeName, type MeetingStatus, type MeetingType } from "../types";
+import { MEETING_STATUSES, MEETING_TYPES, type MeetingStatus, type MeetingType } from "../types";
 
 const YEARS = [2027, 2026, 2025];
 
@@ -16,7 +16,7 @@ export function MeetingsPage() {
   const type = (params.get("type") ?? "") as MeetingType | "";
   const year = params.get("year") ? Number(params.get("year")) : "";
   const status = (params.get("status") ?? "") as MeetingStatus | "";
-  const committee = (params.get("committee") ?? "") as CommitteeName | "";
+  const committee = params.get("committee") ?? "";
 
   const state = useAsync(() => api.listMeetings({ q, type, year, status, committee }), [api, q, type, year, status, committee]);
 
@@ -52,16 +52,7 @@ export function MeetingsPage() {
           <label htmlFor="mcommittee" className="label">
             Committee
           </label>
-          <select id="mcommittee" className="field" value={committee} onChange={(e) => setFilter("committee", e.target.value)}>
-            <option value="">All committees</option>
-            {(["Standing", "Special"] as const).map((kind) => (
-              <optgroup key={kind} label={`${kind} committees`}>
-                {COMMITTEES.filter((c) => c.kind === kind).map((c) => (
-                  <option key={c.name}>{c.name}</option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
+          <CommitteeSelect id="mcommittee" value={committee} none="All committees" onChange={(name) => setFilter("committee", name)} />
         </div>
         <div>
           <label htmlFor="mtype" className="label">

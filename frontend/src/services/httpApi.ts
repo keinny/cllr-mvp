@@ -10,7 +10,10 @@ import type {
   Announcement,
   AttendanceEntry,
   AttendanceRecord,
+  Committee,
+  CommitteeInput,
   Councillor,
+  CouncillorInput,
   CouncillorProfile,
   CouncilDocument,
   DocumentFilters,
@@ -221,6 +224,24 @@ export class HttpApi implements CouncilApi {
   }
   councillors() {
     return this.request<Councillor[]>("/councillors");
+  }
+  committees() {
+    return this.request<Committee[]>("/committees");
+  }
+  addCommittee(input: CommitteeInput & { code: string }) {
+    return this.request<Committee>("/committees", this.json("POST", input));
+  }
+  updateCommittee(code: string, input: CommitteeInput) {
+    return this.request<Committee>(`/committees/${encodeURIComponent(code)}`, this.json("PUT", input));
+  }
+  removeCommittee(code: string) {
+    return this.request<void>(`/committees/${encodeURIComponent(code)}`, { method: "DELETE" });
+  }
+  addCouncillor(input: CouncillorInput) {
+    return this.request<Councillor>("/councillors", this.json("POST", input));
+  }
+  updateCouncillor(id: string, input: CouncillorInput) {
+    return this.request<Councillor>(`/councillors/${encodeURIComponent(id)}`, this.json("PUT", input));
   }
   councillorProfile(id: string) {
     return this.request<CouncillorProfile>(`/councillors/${encodeURIComponent(id)}/profile`);

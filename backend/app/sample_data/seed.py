@@ -9,10 +9,22 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.schemas.models import COMMITTEES
-
 COUNCIL_NAME = "Mansa Municipal Council"
 CHAMBER = "Council Chamber, Civic Centre"
+# The council's committees: (name, reference code, kind). ICT can change them later in Settings.
+COMMITTEES: list[tuple[str, str, str]] = [
+    ("Finance, Valuation and Commercial Undertaking Committee", "FIN", "Standing"),
+    ("Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee", "LPE", "Standing"),
+    ("Audit Committee", "AUD", "Standing"),
+    ("Environmental and Natural Resources Committee", "ENR", "Standing"),
+    ("Community Development and Social Services Committee", "CDS", "Standing"),
+    ("Health Services Committee", "HLT", "Standing"),
+    ("Human Resource Management Committee", "HRM", "Standing"),
+    ("Education Services Committee", "EDU", "Standing"),
+    ("Constituency Development Fund Committee (CDFC)", "CDF", "Special"),
+    ("Disaster Management Committee", "DMC", "Special"),
+]
+
 COMMITTEE_ROOM = "Committee Room 2, Civic Centre"
 
 DEMO_USERS: list[dict[str, Any]] = [

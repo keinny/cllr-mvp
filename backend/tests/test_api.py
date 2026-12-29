@@ -550,11 +550,11 @@ def test_meetings_filter_by_committee(login) -> None:
     client = login("cllr-mulenga")
     audit = client.get("/api/v1/meetings", params={"committee": "Audit Committee"}).json()
     assert [m["id"] for m in audit] == ["m-2026-11-aud"]
-    assert client.get("/api/v1/meetings", params={"committee": "No such committee"}).status_code == 422
+    assert client.get("/api/v1/meetings", params={"committee": "No such committee"}).json() == []
 
 
 def test_every_committee_has_a_meeting_and_members(login) -> None:
-    from app.schemas.models import COMMITTEES
+    from app.sample_data.seed import COMMITTEES
 
     client = login("sec-mwale")
     councillors = client.get("/api/v1/councillors").json()

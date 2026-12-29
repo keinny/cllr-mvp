@@ -21,31 +21,6 @@ MeetingType = Literal[
     "Committee Meeting",
     "Management Meeting",
 ]
-# The council's committees: (name, reference code, kind). The frontend keeps the same list.
-COMMITTEES: list[tuple[str, str, str]] = [
-    ("Finance, Valuation and Commercial Undertaking Committee", "FIN", "Standing"),
-    ("Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee", "LPE", "Standing"),
-    ("Audit Committee", "AUD", "Standing"),
-    ("Environmental and Natural Resources Committee", "ENR", "Standing"),
-    ("Community Development and Social Services Committee", "CDS", "Standing"),
-    ("Health Services Committee", "HLT", "Standing"),
-    ("Human Resource Management Committee", "HRM", "Standing"),
-    ("Education Services Committee", "EDU", "Standing"),
-    ("Constituency Development Fund Committee (CDFC)", "CDF", "Special"),
-    ("Disaster Management Committee", "DMC", "Special"),
-]
-CommitteeName = Literal[
-    "Finance, Valuation and Commercial Undertaking Committee",
-    "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
-    "Audit Committee",
-    "Environmental and Natural Resources Committee",
-    "Community Development and Social Services Committee",
-    "Health Services Committee",
-    "Human Resource Management Committee",
-    "Education Services Committee",
-    "Constituency Development Fund Committee (CDFC)",
-    "Disaster Management Committee",
-]
 MeetingStatus = Literal[
     "Draft", "Awaiting approval", "Published", "In progress", "Adjourned", "Completed", "Archived"
 ]
@@ -90,7 +65,10 @@ Department = Literal[
     "Human Resources and Administration",
 ]
 
+CommitteeKind = Literal["Standing", "Special"]
+
 ShortText = Field(min_length=1, max_length=200)
+TrimmedText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
 class CamelModel(BaseModel):
@@ -211,7 +189,7 @@ class Meeting(CamelModel):
     reference: str
     title: str
     type: MeetingType
-    committee: CommitteeName | None = None
+    committee: str | None = None
     date: Date
     start_time: str
     venue: str
@@ -234,7 +212,7 @@ class MeetingCreate(CamelModel):
     description: str = Field(default="", max_length=2000)
     notice: str = Field(default="", max_length=4000)
     chair: str = Field(default="", max_length=120)
-    committee: CommitteeName | None = None
+    committee: str | None = Field(default=None, max_length=200)
 
     @model_validator(mode="after")
     def committee_needs_committee_type(self) -> "MeetingCreate":
@@ -253,7 +231,7 @@ class MeetingUpdate(CamelModel):
     description: str | None = Field(default=None, max_length=2000)
     notice: str | None = Field(default=None, max_length=4000)
     chair: str | None = Field(default=None, max_length=120)
-    committee: CommitteeName | None = None
+    committee: str | None = Field(default=None, max_length=200)
 
 
 class AgendaItem(CamelModel):
@@ -380,6 +358,43 @@ class Councillor(CamelModel):
     name: str
     ward: str
     committees: list[CommitteeSeat] = []
+
+
+class CouncillorInput(CamelModel):
+    name: TrimmedText
+    ward: TrimmedText
+
+
+class Committee(CamelModel):
+    code: str  # used in meeting reference numbers, and fixed once the committee is made
+    name: str
+    kind: CommitteeKind
+
+
+class CommitteeMember(CamelModel):
+    councillor_id: str = Field(min_length=1, max_length=40)
+    role: Literal["Chairperson", "Vice Chairperson", "Member"]
+
+
+class CommitteeUpdate(CamelModel):
+    """The whole committee as it should be, members included."""
+
+    name: TrimmedText
+    kind: CommitteeKind
+    members: list[CommitteeMember] = Field(max_length=200)
+
+    @model_validator(mode="after")
+    def one_seat_each(self) -> "CommitteeUpdate":
+        if len({m.councillor_id for m in self.members}) != len(self.members):
+            raise ValueError("A councillor can have only one place on a committee.")
+        for role in ("Chairperson", "Vice Chairperson"):
+            if sum(m.role == role for m in self.members) > 1:
+                raise ValueError(f"A committee has only one {role}.")
+        return self
+
+
+class CommitteeCreate(CommitteeUpdate):
+    code: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z]{2,5}$")]
 
 
 class CouncillorProfile(CamelModel):

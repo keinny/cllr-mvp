@@ -56,10 +56,10 @@ Tables live in the `councilconnect` schema (`db/tables.py`) and change only thro
 - Anything hidden returns **404**, not 403, so its existence is not revealed.
 - **Committee meetings are read first and attended later.** Councillors can read a published meeting's agenda and papers at any time ("Read through"). "Attend meeting" stays locked until ICT (the Admin role) unlocks it, which the server allows only from the meeting's date and start time. A member then ticks present and signs. Until they do, the meeting's resolutions are hidden from them everywhere (meeting, register, profiles, search). When the meeting is over (*Completed*, *Archived* or a past date) it opens to every councillor. Staff are never locked out. The status *In progress* does not unlock anything.
 - A signature is stored with the attendance record. Everyone sees who signed and when; only its owner, Secretary and Admin receive the signature. Only the member can create it, and it is removed if the Secretary changes them from *Present*.
-- The committee list is in `app/schemas/models.py` and `src/types/index.ts`. The Local Government Act No. 2 of 2019 (Third Schedule, paragraph 10) requires only a finance committee and lets each council set up others; the ministry's Standing Orders for Councils in Zambia (2021) add a required Audit Committee and give terms of reference for the other standing committees. The labels follow Mongu Municipal Council's Standing Committees page, which combines legal, planning and engineering in one committee. The CDF Act No. 1 of 2024 sets up the CDF committee.
+- ICT keeps the committees, their members and the councillors in Settings; the first list is in `app/sample_data/seed.py`. A committee's code is part of its meeting references, so it is fixed. A new name also goes on its earlier meetings. A committee with meetings on record cannot be removed. The Local Government Act No. 2 of 2019 (Third Schedule, paragraph 10) requires only a finance committee and lets each council set up others; the ministry's Standing Orders for Councils in Zambia (2021) add a required Audit Committee and give terms of reference for the other standing committees. The labels follow Mongu Municipal Council's Standing Committees page, which combines legal, planning and engineering in one committee. The CDF Act No. 1 of 2024 sets up the CDF committee.
 - At a committee meeting only members marked *Present* can propose or second. Names already on the record are not checked again when attendance is corrected later.
 - Councillors' phone numbers and emails are personal data: they are kept apart from the councillor list and returned only by the attendance register, to Secretary and Admin. The sample ones are made up. In the live version they are in their own table, `councillor_contacts`.
-- Except for signing in, only Secretary and Admin can write. Only Admin can read the system overview.
+- Except for signing in, only Secretary and Admin can write. Only Admin can open Settings and change committees, councillors and accounts.
 
 ### Versioning
 
@@ -88,7 +88,9 @@ Versioned under `/api/v1` (plus `/health`). Swagger UI at `/docs` in development
 | PATCH | `/documents/{id}` | editors |
 | GET, POST | `/resolutions` · GET, PATCH `/resolutions/{id}` | all / editors |
 | GET | `/archive?q=` (metadata search) | all |
-| GET | `/councillors`, `/announcements` | all |
+| GET | `/councillors`, `/committees`, `/announcements` | all |
+| POST, PUT | `/councillors`, `/councillors/{id}` | admin |
+| POST, PUT, DELETE | `/committees`, `/committees/{code}` (name, kind and members together) | admin |
 | GET | `/councillors/{id}/profile` (committees, motions, decisions at meetings attended) | all |
 | GET | `/admin/overview`, `/admin/activity` | admin |
 

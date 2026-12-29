@@ -37,13 +37,13 @@ The free plan sleeps after 15 minutes and takes about a minute to wake. Move the
 
 1. **Add new site → Import an existing project → GitHub**, choose the repository. `netlify.toml` holds the settings.
 2. Check the server's address in the `/api/*` rule in `netlify.toml`.
-3. Open the site, sign in as ICT, choose a new password, then **System overview → Manage accounts** to add everyone else.
+3. Open the site, sign in as ICT, choose a new password, then add everyone else in **Settings**: councillors first, then their committees, then **Accounts**.
 
 ## 4. Check it
 
 - Sign in as each role on a tablet and a phone.
 - Upload a paper, restart the server in Render, and open the paper again.
-- As a councillor, open `/desk` and `/admin/accounts`: both must refuse.
+- As a councillor, open `/desk` and `/settings`: both must refuse.
 - `https://<service>.onrender.com/docs` must return 404.
 
 ## Settings

@@ -27,7 +27,7 @@ def first_records(settings: Settings) -> dict:
     if settings.load_sample_records:
         return data
     empty = {k: type(v)() for k, v in data.items()}
-    return {**empty, "councilName": data["councilName"]}
+    return {**empty, "councilName": data["councilName"], "committees": data["committees"]}
 
 
 def prepare(settings: Settings) -> None:

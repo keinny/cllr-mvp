@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { COMMITTEES } from "../types";
 import { formatDate, formatZmw, greeting, isOverdue, whenFromToday } from "../lib/format";
 import { checkFile, sniffKind } from "../lib/files";
 import { MockApi } from "../services/mockApi";
@@ -188,13 +187,11 @@ describe("demo data saved by an earlier release", () => {
 });
 
 describe("committees", () => {
-  it("match the sample data and every committee has a meeting", async () => {
-    const { default: seedData } = await import("../data/seed.json");
-    expect(seedData.committees).toEqual(COMMITTEES.map((c) => ({ ...c })));
+  it("each have a meeting in the sample data", async () => {
     localStorage.clear();
     const api = new MockApi(localStorage);
     await api.login("sec-mwale");
-    for (const c of COMMITTEES) {
+    for (const c of await api.committees()) {
       expect((await api.listMeetings({ committee: c.name })).length).toBeGreaterThan(0);
     }
   });
@@ -208,6 +205,39 @@ describe("committees", () => {
       startTime: "09:30", venue: "Room", status: "Draft", description: "", notice: "", chair: "",
     });
     expect(m.reference).toBe("MMC/AUD/01/2027");
+  });
+});
+
+describe("changing committees and councillors", () => {
+  const roads = { code: "RDS", name: "Roads Committee", kind: "Special" as const, members: [{ councillorId: "c04", role: "Chairperson" as const }] };
+  const seats = async (api: MockApi, name: string) => (await api.councillors()).filter((c) => c.committees.some((s) => s.name === name)).map((c) => c.id);
+
+  it("follows the server's rules", async () => {
+    localStorage.clear();
+    const api = new MockApi(localStorage);
+    await api.login("admin-kalaba");
+    await api.addCommittee(roads);
+    expect(await seats(api, "Roads Committee")).toEqual(["c04"]);
+    await expect(api.addCommittee({ ...roads, name: "Other" })).rejects.toThrow("already used");
+    await expect(api.addCommittee({ ...roads, code: "RDX", name: "roads committee" })).rejects.toThrow("already a committee");
+    await api.updateCommittee("RDS", { ...roads, members: [{ councillorId: "c06", role: "Member" }] });
+    expect(await seats(api, "Roads Committee")).toEqual(["c06"]);
+    await api.removeCommittee("RDS");
+    expect(await seats(api, "Roads Committee")).toEqual([]);
+
+    await expect(api.removeCommittee("AUD")).rejects.toThrow("meetings on record");
+    const members = (await api.councillors()).flatMap((c) => c.committees.filter((s) => s.name === "Audit Committee").map((s) => ({ councillorId: c.id, role: s.role })));
+    await api.updateCommittee("AUD", { name: "Audit and Risk Committee", kind: "Standing", members });
+    expect((await api.listMeetings({ committee: "Audit and Risk Committee" })).length).toBeGreaterThan(0);
+    expect(await seats(api, "Audit and Risk Committee")).toEqual(members.map((m) => m.councillorId));
+  });
+
+  it("is for ICT only", async () => {
+    const api = new MockApi(localStorage);
+    await api.login("sec-mwale");
+    await expect(api.addCommittee(roads)).rejects.toThrow("role");
+    await expect(api.removeCommittee("AUD")).rejects.toThrow("role");
+    await expect(api.addCouncillor({ name: "Cllr. White", ward: "Fig Ward" })).rejects.toThrow("role");
   });
 });
 

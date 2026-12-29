@@ -143,3 +143,13 @@ You can publish or unpublish a paper later from the **Papers & minutes** tab, an
 ### Publishing the meeting
 
 When the agenda and papers are ready, tap **Publish to councillors** at the top of the meeting page. Use **Preview meeting pack** first to see exactly what councillors will see.
+
+## For ICT
+
+Tap **Settings** at the top of any page. Only ICT sees it.
+
+- **Accounts**: add people, give a new temporary password, or switch an account off.
+- **Committees**: add a committee, change its name, and choose its members, Chairperson and Vice Chairperson. The code cannot be changed later, because it is in the meeting references. A committee that has meetings on record cannot be removed.
+- **Councillors**: add a new councillor here first, then choose their committees and make their account. When a councillor leaves, take them off their committees and switch off their account; their past motions and attendance stay on record.
+- **Activity**: who changed what (live version only).
+- **System**: counts, storage and the upload limit.

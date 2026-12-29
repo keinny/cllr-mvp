@@ -64,6 +64,14 @@ app_state = Table(
     CheckConstraint("id = 1", name="one_row"),
 )
 
+committees = Table(
+    "committees", metadata,
+    Column("code", Text, primary_key=True),  # part of meeting reference numbers
+    Column("name", Text, nullable=False, unique=True),
+    Column("kind", Text, nullable=False),
+    _seq(),
+)
+
 councillors = Table(
     "councillors", metadata,
     Column("id", Text, primary_key=True),

@@ -252,16 +252,16 @@ export function Dialog({
         e.preventDefault();
         onClose();
       }}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-2xl" : "max-w-lg"} rounded-2xl border border-line p-0 text-ink shadow-xl backdrop:bg-navy-950/45`}
+      className={`m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col overflow-hidden open:flex ${wide ? "max-w-2xl" : "max-w-lg"} rounded-2xl border border-line p-0 text-ink shadow-xl backdrop:bg-navy-950/45`}
     >
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
+      <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-3">
         <h2 id={titleId} className="text-lg font-semibold text-navy-900">
           {title}
         </h2>
         <Button variant="ghost" aria-label="Close" onClick={onClose} icon={<X className="size-5" />} />
       </div>
-      <div className="max-h-[70vh] overflow-y-auto px-5 py-4">{children}</div>
-      {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>}
+      <div className="min-h-0 overflow-y-auto px-5 py-4">{children}</div>
+      {footer && <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>}
     </dialog>
   );
 }

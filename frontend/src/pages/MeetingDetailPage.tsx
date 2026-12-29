@@ -3,7 +3,7 @@ import { BookOpenText, FileText, FolderKanban, Gavel, Info, LockKeyhole, PenLine
 import { useApp, useUser } from "../app/AppContext";
 import { Badge, Button, ButtonLink, EmptyState, ErrorBlock, LoadingBlock, Notice, PageHeader, StatusBadge, Tabs } from "../components/ui";
 import { AttendanceRegister } from "../features/attendanceRegister";
-import { CommitteeRegister, meetingMembers } from "../features/committee";
+import { attendanceList, CommitteeRegister, meetingMembers } from "../features/committee";
 import { AttendanceLockCard, SignInForm, useWaitForUnlock } from "../features/signIn";
 import { DocumentRow, MeetingMeta, ResolutionRow } from "../features/shared";
 import { formatDateTime } from "../lib/format";
@@ -164,7 +164,7 @@ export function MeetingDetailPage() {
         {tab === "attendance" && (
           <div className="space-y-6">
             {can("secretary", "admin") && <AttendanceRegister detail={detail} />}
-            <AttendancePanel attendance={attendance} councillors={meetingMembers(meeting, councillors)} />
+            <AttendancePanel attendance={attendance} councillors={attendanceList(detail, councillors)} />
           </div>
         )}
       </div>
