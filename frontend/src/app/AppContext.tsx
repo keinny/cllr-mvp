@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { CouncilApi } from "../services";
-import type { Role, SessionUser } from "../types";
+import type { Meeting, Role, SessionUser } from "../types";
 
 interface AppState {
   api: CouncilApi;
@@ -76,7 +76,16 @@ export function useUser(): SessionUser {
 
 export const ROLE_LABELS: Record<Role, string> = {
   councillor: "Councillor",
+  clerk: "Committee Clerk",
   secretary: "Council Secretary",
   management: "Management",
   admin: "System Administrator",
 };
+
+/** Who writes a meeting's record: the Secretary and ICT, and the clerk for committee meetings. */
+export function useCanMinute(): (meeting: Meeting | undefined) => boolean {
+  const { can } = useApp();
+  return (meeting) => can("secretary", "admin") || (can("clerk") && meeting?.type === "Committee Meeting");
+}
+
+export const MINUTE_TAKERS: Role[] = ["clerk", "secretary", "admin"];

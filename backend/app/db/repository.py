@@ -25,7 +25,7 @@ Rows = dict[str, dict[tuple[Any, ...], Row]]
 # Parents before children: rows are added in this order and removed in reverse.
 RECORD_TABLES: list[Table] = [
     t.committees, t.councillors, t.councillor_committees, t.councillor_contacts, t.meetings, t.agenda_items, t.documents,
-    t.resolutions, t.progress_notes, t.agenda_item_resolutions, t.attendance, t.announcements,
+    t.resolutions, t.progress_notes, t.agenda_item_resolutions, t.attendance, t.minutes, t.announcements,
 ]
 
 
@@ -98,6 +98,7 @@ def load(conn: Connection) -> State:
         "documents": documents,
         "resolutions": resolutions,
         "attendance": attendance,
+        "minutes": [_record(r) for r in rows(t.minutes)],
         "announcements": [_record(r) for r in rows(t.announcements)],
         "fileKeys": file_keys,
     }
@@ -136,6 +137,8 @@ def _flatten(state: State) -> Rows:
     for meeting_id, records in state["attendance"].items():
         for record in records:
             add(t.attendance, {"meetingId": meeting_id, **record})
+    for m in state["minutes"]:
+        add(t.minutes, m)
     for n in state["announcements"]:
         add(t.announcements, n)
     return out

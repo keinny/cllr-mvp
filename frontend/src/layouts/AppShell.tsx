@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import { CalendarDays, FolderKanban, Gavel, Home, KeyRound, LogOut, Search, Settings2, UserRound, Wallet } from "lucide-react";
+import { CalendarDays, FilePenLine, FolderKanban, Gavel, Home, KeyRound, LogOut, Search, Settings2, UserRound, Wallet } from "lucide-react";
 import { ROLE_LABELS, useApp, useUser } from "../app/AppContext";
 import { APP_NAME, COUNCIL_NAME, CouncilEmblem } from "../components/brand";
 import { Button } from "../components/ui";
@@ -22,6 +22,7 @@ const NAV: NavItem[] = [
   { to: "/resolutions", label: "Resolutions", short: "Resolutions", icon: Gavel },
   { to: "/budgets", label: "Budgets", short: "Budgets", icon: Wallet },
   { to: "/desk", label: "Secretary Desk", short: "Desk", icon: FolderKanban, roles: ["secretary", "admin"] },
+  { to: "/clerk", label: "Committee Clerk", short: "Clerk", icon: FilePenLine, roles: ["clerk", "secretary", "admin"] },
   { to: "/profile", label: "My profile", short: "Profile", icon: UserRound, roles: ["councillor"] },
 ];
 
@@ -95,19 +96,19 @@ export function AppShell() {
   );
 
   return (
-    <div className="min-h-dvh side:pl-64">
+    <div className="min-h-dvh side:pl-64 print:pl-0!">
       <a href="#main" className="sr-only z-50 rounded bg-white px-4 py-2 focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
         Skip to content
       </a>
 
       {/* Sidebar: computers only. Phones and tablets use the bottom bar. */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-navy-900 side:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-navy-900 side:flex print:hidden!">
         {brand}
         {nav}
         <p className="px-4 pb-4 text-xs text-white/70">Demonstration · sample data only</p>
       </aside>
 
-      <header className="sticky top-0 z-20 border-b border-line bg-white">
+      <header className="sticky top-0 z-20 border-b border-line bg-white print:hidden">
         {api.mode === "mock" && (
           <div className="border-b border-line bg-navy-50 px-4 py-1 text-center text-sm text-muted">
             Demonstration with sample data. Changes are saved only in this browser.
@@ -199,12 +200,12 @@ export function AppShell() {
         </div>
       </header>
 
-      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 outline-none sm:px-6 lg:px-8 side:pb-6">
+      <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 outline-none sm:px-6 lg:px-8 side:pb-6 print:p-0!">
         <Outlet />
       </main>
 
       {/* Phones and tablets: the main sections always one tap away. */}
-      <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] side:hidden">
+      <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] side:hidden print:hidden">
         <ul className="mx-auto flex max-w-xl">
           {NAV.filter((n) => !n.roles || can(...n.roles)).map((n) => (
             <li key={n.to} className="min-w-0 flex-1">
@@ -212,7 +213,7 @@ export function AppShell() {
                 to={n.to}
                 end={n.end}
                 className={({ isActive }) =>
-                  `flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold sm:text-[0.8rem] ${
+                  `flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-[0.65rem] font-semibold min-[23rem]:text-[0.7rem] min-[26rem]:text-xs sm:text-[0.8rem] ${
                     isActive ? "text-navy-700" : "text-muted hover:text-navy-900"
                   }`
                 }

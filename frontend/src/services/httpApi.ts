@@ -23,6 +23,9 @@ import type {
   MeetingFilters,
   MeetingInput,
   MeetingPatch,
+  Minutes,
+  MinutesInput,
+  MinutesStatusInput,
   RegisterEntry,
   Resolution,
   ResolutionFilters,
@@ -155,6 +158,16 @@ export class HttpApi implements CouncilApi {
       `/meetings/${encodeURIComponent(meetingId)}/attendance`,
       this.json("PUT", { records }),
     );
+  }
+
+  listMinutes() {
+    return this.request<Minutes[]>("/minutes");
+  }
+  saveMinutes(meetingId: string, input: MinutesInput) {
+    return this.request<Minutes>(`/meetings/${encodeURIComponent(meetingId)}/minutes`, this.json("PUT", input));
+  }
+  setMinutesStatus(meetingId: string, input: MinutesStatusInput) {
+    return this.request<MeetingDetail>(`/meetings/${encodeURIComponent(meetingId)}/minutes/status`, this.json("PUT", input));
   }
 
   listDocuments(filters: DocumentFilters = {}) {

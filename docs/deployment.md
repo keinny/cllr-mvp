@@ -2,12 +2,11 @@
 
 | Part | Where | Notes |
 |---|---|---|
-| Website (React) | Netlify | Forwards `/api/*` to the server, so the browser sees one address and the session cookie is first-party |
-| Server (FastAPI) | Render | The only part that can reach Supabase |
+| Website (React) and server (FastAPI) | Render | One service, one address. FastAPI serves the built website; only the server can reach Supabase |
 | Records, passwords, papers | Supabase | PostgreSQL, Auth and a private Storage bucket |
 | Public demo | GitHub Pages | Separate. No server, no accounts; data stays in each visitor's browser |
 
-Use an email address the council controls for all three services, and turn on two-step verification on each.
+Use an email address the council controls for both services, and turn on two-step verification on each.
 
 > **Sample records only, for now.** Section 70 of the Data Protection Act No. 3 of 2021 says personal data must be stored in Zambia unless an exception applies, and Supabase has no African region. Do not enter real councillors, contacts or council papers until the council has settled this. See [Before real council records](#before-real-council-records).
 
@@ -21,30 +20,26 @@ Use an email address the council controls for all three services, and turn on tw
 
 Nothing else is set up by hand: the server makes its own tables and the private `papers` bucket.
 
-## 2. Server on Render
+## 2. Website and server on Render
 
-1. **New → Blueprint**, choose the repository. `render.yaml` describes the service.
+1. **New → Blueprint**, choose the repository. `render.yaml` describes the service: it builds the website, then starts the server.
 2. Fill in the values Render asks for: the three from Supabase, and `FIRST_ADMIN_EMAIL`, `FIRST_ADMIN_NAME` and `FIRST_ADMIN_PASSWORD` for the first ICT account (at least 10 characters; it must be changed at first sign-in).
 3. Wait for the deploy, then open `https://<service>.onrender.com/health`. It should show `"status":"ok"`.
-4. If Render gave the service another address, set `ALLOWED_HOSTS` to it and use it in `netlify.toml`.
-5. After the first sign-in, delete `FIRST_ADMIN_PASSWORD` in Render.
+4. Open `https://<service>.onrender.com`, sign in as ICT and choose a new password. Then delete `FIRST_ADMIN_PASSWORD` in Render.
+5. Add everyone else in **Settings**: councillors first, then their committees, then **Accounts**.
+
+The server accepts the address Render gives it. For the council's own address (for example `cllr.mansacouncil.gov.zm`), add it in Render under **Custom Domains** and set `ALLOWED_HOSTS` to it.
 
 On every deploy `python -m app.prepare` runs first. It applies new migrations; the first time, it also loads the sample records and makes the first account.
 
 The free plan sleeps after 15 minutes and takes about a minute to wake. Move the service to a paid plan before showing it to anyone.
 
-## 3. Website on Netlify
-
-1. **Add new site → Import an existing project → GitHub**, choose the repository. `netlify.toml` holds the settings.
-2. Check the server's address in the `/api/*` rule in `netlify.toml`.
-3. Open the site, sign in as ICT, choose a new password, then add everyone else in **Settings**: councillors first, then their committees, then **Accounts**.
-
-## 4. Check it
+## 3. Check it
 
 - Sign in as each role on a tablet and a phone.
 - Upload a paper, restart the server in Render, and open the paper again.
-- As a councillor, open `/desk` and `/settings`: both must refuse.
-- `https://<service>.onrender.com/docs` must return 404.
+- As a councillor, open `/desk`, `/clerk` and `/settings`: all must refuse.
+- `https://<service>.onrender.com/docs` must show the app's "not found" page, not the API documentation.
 
 ## Settings
 
@@ -54,7 +49,7 @@ See `backend/.env.example` for every setting. The server refuses to start in pro
 
 ## Going back
 
-- **Bad release:** Render → the service → **Rollback**; Netlify → **Deploys** → publish the earlier one.
+- **Bad release:** Render → the service → **Rollback**. The website goes back with it.
 - **Database change:** add a new migration that reverses it. Take a copy first with `pg_dump "$DATABASE_URL" --schema councilconnect`.
 - The free Supabase plan has **no automatic backups**.
 

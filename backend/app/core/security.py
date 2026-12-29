@@ -98,8 +98,9 @@ def require_roles(*roles: str) -> Callable[..., dict[str, Any]]:
     return checker
 
 
-any_signed_in = require_roles("councillor", "secretary", "management", "admin")
+any_signed_in = require_roles("councillor", "clerk", "secretary", "management", "admin")
 editors = require_roles("secretary", "admin")
+minute_takers = require_roles("clerk", "secretary", "admin")  # a clerk for committee meetings only: see Store.check_clerk
 admins = require_roles("admin")
 
 

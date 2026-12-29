@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Navigate, useLocation } from "react-router";
-import { Briefcase, FolderKanban, Settings2, UserRound } from "lucide-react";
+import { Briefcase, FilePenLine, FolderKanban, Settings2, UserRound } from "lucide-react";
 import { ROLE_LABELS, useApp } from "../app/AppContext";
 import { APP_NAME, COUNCIL_NAME, CouncilEmblem } from "../components/brand";
 import { Button, ErrorBlock, Field, LoadingBlock } from "../components/ui";
@@ -9,6 +9,7 @@ import type { DemoUser, Role } from "../types";
 
 const ROLE_ICON: Record<Role, typeof UserRound> = {
   councillor: UserRound,
+  clerk: FilePenLine,
   secretary: FolderKanban,
   management: Briefcase,
   admin: Settings2,
@@ -16,6 +17,7 @@ const ROLE_ICON: Record<Role, typeof UserRound> = {
 
 const ROLE_SUMMARY: Record<Role, string> = {
   councillor: "Read meeting packs, minutes, resolutions and budget papers.",
+  clerk: "Write and upload committee minutes, and record recommendations to Council.",
   secretary: "Create meetings, prepare agendas, upload and publish papers.",
   management: "Review agenda packs, departmental reports and resolution progress.",
   admin: "Everything above, plus Settings.",

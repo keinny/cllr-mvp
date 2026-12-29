@@ -7,6 +7,7 @@ in one database transaction and are entered in the activity log.
 Visibility rule (enforced here, server side): councillors and management only
 see published material. Draft meetings, draft agenda items and unpublished
 documents are visible to the Council Secretary and the System Administrator.
+A committee clerk has the same view and works on committee meetings only.
 
 Committee meetings have a sign-in register. Until the meeting is over, a
 councillor sees its agenda, papers and resolutions only after signing in as
@@ -29,6 +30,7 @@ from app.services.storage import SAMPLE_FILES, SAMPLE_PREFIX
 LUSAKA = ZoneInfo("Africa/Lusaka")
 
 EDITOR_ROLES = {"secretary", "admin"}
+CLERK_CATEGORIES = {"Draft minutes", "Confirmed minutes", "Committee report"}  # what a committee clerk may upload
 HIDDEN_MEETING_STATUSES = {"Draft", "Awaiting approval"}
 VISIBLE_DOC_STATUSES = {"Published", "Superseded", "Archived"}
 
@@ -57,6 +59,10 @@ class Conflict(Exception):
     pass
 
 
+class NotAllowed(Exception):
+    pass
+
+
 F = TypeVar("F", bound=Callable[..., Any])
 
 
@@ -71,6 +77,7 @@ def writes(action: str | Callable[..., str]) -> Callable[[F], F]:
 
 
 # Reference codes of meetings that are not a committee's.
+COUNCIL_MEETINGS = {"Full Council Meeting", "Ordinary Council Meeting", "Special Council Meeting"}
 MEETING_CODES = {
     "Full Council Meeting": "FC", "Ordinary Council Meeting": "FC", "Special Council Meeting": "SP",
     "Committee Meeting": "CM", "Management Meeting": "MGT",
@@ -91,6 +98,7 @@ class Store:
         self.documents: list[dict[str, Any]] = data["documents"]
         self.resolutions: list[dict[str, Any]] = data["resolutions"]
         self.attendance: dict[str, list[dict[str, Any]]] = data["attendance"]
+        self.minutes: list[dict[str, Any]] = data["minutes"]
         self.announcements: list[dict[str, Any]] = data["announcements"]
         # Where each document's file is kept (never exposed to clients).
         self.file_keys: dict[str, str] = data["fileKeys"]
@@ -100,7 +108,7 @@ class Store:
             "councilName": self.council_name, "demoUsers": self.demo_users, "committees": self.committees, "councillors": self.councillors,
             "councillorContacts": self.councillor_contacts, "meetings": self.meetings, "agenda": self.agenda,
             "documents": self.documents, "resolutions": self.resolutions, "attendance": self.attendance,
-            "announcements": self.announcements, "fileKeys": self.file_keys,
+            "minutes": self.minutes, "announcements": self.announcements, "fileKeys": self.file_keys,
         }
 
     def label(self, item_id: str) -> str:
@@ -117,26 +125,46 @@ class Store:
     # ------------------------------------------------------------ helpers
 
     @staticmethod
-    def can_edit(viewer: Viewer) -> bool:
+    def can_edit(viewer: Viewer, meeting: dict[str, Any] | None) -> bool:
+        if viewer["role"] == "clerk":
+            return meeting is not None and meeting["type"] == "Committee Meeting"
         return viewer["role"] in EDITOR_ROLES
 
+    def check_clerk(self, viewer: Viewer, meeting_id: str | None) -> None:
+        """A committee clerk changes committee meetings only. Other editors are not limited."""
+        if viewer["role"] == "clerk" and not self.can_edit(viewer, self.get_meeting(meeting_id or "", viewer)):
+            raise NotAllowed
+
+    def check_clerk_paper(self, viewer: Viewer, doc_id: str | None, meeting_id: str | None, category: str | None) -> None:
+        """A clerk uploads and changes only the minutes and reports of committee meetings."""
+        if viewer["role"] != "clerk":
+            return
+        if doc_id:
+            doc = self.get_document(doc_id, viewer)
+            if doc["category"] not in CLERK_CATEGORIES or (meeting_id and doc["meetingId"] != meeting_id):
+                raise NotAllowed
+            meeting_id = doc["meetingId"]
+        if not meeting_id or (category and category not in CLERK_CATEGORIES):
+            raise NotAllowed
+        self.check_clerk(viewer, meeting_id)
+
     def _meeting_visible(self, meeting: dict[str, Any], viewer: Viewer) -> bool:
-        return self.can_edit(viewer) or meeting["status"] not in HIDDEN_MEETING_STATUSES
+        return self.can_edit(viewer, meeting) or meeting["status"] not in HIDDEN_MEETING_STATUSES
 
     def _doc_visible(self, doc: dict[str, Any], viewer: Viewer) -> bool:
-        if self.can_edit(viewer):
+        meeting = self._find(self.meetings, doc["meetingId"]) if doc["meetingId"] else None
+        if self.can_edit(viewer, meeting):
             return True
         if doc["status"] not in VISIBLE_DOC_STATUSES:
             return False
         if doc["meetingId"]:
-            meeting = self._find(self.meetings, doc["meetingId"])
             return meeting is not None and self._meeting_visible(meeting, viewer)
         return True
 
     def _agenda_visible(self, item: dict[str, Any], viewer: Viewer) -> bool:
-        if self.can_edit(viewer):
-            return True
         meeting = self._find(self.meetings, item["meetingId"])
+        if self.can_edit(viewer, meeting):
+            return True
         return item["status"] != "Draft" and meeting is not None and self._meeting_visible(meeting, viewer)
 
     def _resolution_visible(self, res: dict[str, Any], viewer: Viewer) -> bool:
@@ -257,6 +285,7 @@ class Store:
             "resolutions": self.list_resolutions(viewer, meeting_id=meeting_id),
             "attendance": self.get_attendance(meeting_id, viewer),
             "access": self.meeting_access(meeting, viewer),
+            "minutes": self._minutes_seen_by(meeting, viewer),
         }
 
     @writes("Created meeting")
@@ -289,6 +318,8 @@ class Store:
                 raise NotFound
             new_type = changes.get("type", meeting["type"])
             if new_type != "Committee Meeting":
+                if self._minutes_of(meeting_id):
+                    raise Conflict("This meeting has committee minutes, so its type cannot be changed.")
                 changes["committee"] = None  # only committee meetings belong to a committee
             self._committee_named(changes.get("committee"))
             for key, value in changes.items():
@@ -307,6 +338,7 @@ class Store:
     @writes("Added agenda item")
     def add_agenda_item(self, meeting_id: str, data: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
+            self._check_not_confirmed(meeting_id)
             if self._find(self.meetings, meeting_id) is None:
                 raise NotFound
             numbers = [a["number"] for a in self.agenda if a["meetingId"] == meeting_id]
@@ -323,6 +355,7 @@ class Store:
     @writes("Changed agenda item")
     def update_agenda_item(self, meeting_id: str, item_id: str, changes: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
+            self._check_not_confirmed(meeting_id)
             item = self._find(self.agenda, item_id)
             if item is None or item["meetingId"] != meeting_id:
                 raise NotFound
@@ -332,10 +365,14 @@ class Store:
     @writes("Removed agenda item")
     def delete_agenda_item(self, meeting_id: str, item_id: str) -> None:
         with self._lock:
+            self._check_not_confirmed(meeting_id)
             item = self._find(self.agenda, item_id)
             if item is None or item["meetingId"] != meeting_id:
                 raise NotFound
             self.agenda.remove(item)
+            minutes = self._minutes_of(meeting_id)
+            if minutes and minutes["itemNotes"].pop(item_id, None) is not None:
+                minutes["version"] += 1
             # Papers and resolutions stay with the meeting; they are just no longer tied to the item.
             for doc in self.documents:
                 if doc["agendaItemId"] == item_id:
@@ -349,6 +386,7 @@ class Store:
     @writes("Reordered agenda")
     def reorder_agenda(self, meeting_id: str, item_ids: list[str]) -> list[dict[str, Any]]:
         with self._lock:
+            self._check_not_confirmed(meeting_id)
             if self._find(self.meetings, meeting_id) is None:
                 raise NotFound
             current = {a["id"] for a in self.agenda if a["meetingId"] == meeting_id}
@@ -502,6 +540,7 @@ class Store:
                 item = self._find(self.agenda, data["agendaItemId"])
                 if item is None or item["meetingId"] != meeting["id"]:
                     raise Conflict("The agenda item does not belong to the selected meeting.")
+            self._check_not_confirmed(meeting["id"])
             self._check_movers(meeting, data.get("proposedBy"), data.get("secondedBy"))
             prefix = meeting["reference"].split("/", 1)[1]
             count = sum(1 for r in self.resolutions if r["meetingId"] == meeting["id"]) + 1
@@ -512,9 +551,13 @@ class Store:
                 "status": "Pending",
                 "dateAdopted": str(meeting["date"]) if recorded else None,
                 "progressNotes": [],
+                "kind": "Resolution",
+                "councilDecision": None,
+                "councilMeetingId": None,
                 **data,
                 "targetDate": str(data["targetDate"]) if data.get("targetDate") else None,
             }
+            self._check_recommendation(res, meeting)
             self.resolutions.append(res)
             if res["agendaItemId"]:
                 item = self._find(self.agenda, res["agendaItemId"])
@@ -535,6 +578,15 @@ class Store:
             if "proposedBy" in changes or "secondedBy" in changes:
                 self._check_movers(self._find(self.meetings, res["meetingId"]), changes.get("proposedBy", res["proposedBy"]),
                                    changes.get("secondedBy", res["secondedBy"]), keep={res["proposedBy"], res["secondedBy"]})
+            if any(changes.get(k, res[k]) != res[k] for k in ("proposedBy", "secondedBy")):
+                self._check_not_confirmed(res["meetingId"])
+            if changes.get("kind") is None:
+                changes.pop("kind", None)
+            elif changes["kind"] != res["kind"] and res["recordStatus"] == "Recorded":
+                raise Conflict("A recorded decision cannot be changed.")
+            home = self._find(self.meetings, res["meetingId"])
+            if home and {"kind", "councilDecision", "councilMeetingId"} & changes.keys():
+                self._check_recommendation({**res, **changes}, home)
             note = changes.pop("progressNote", None)
             if "targetDate" in changes and changes["targetDate"] is not None:
                 changes["targetDate"] = str(changes["targetDate"])
@@ -565,6 +617,81 @@ class Store:
                 raise Conflict(f"{councillor['name']} is not marked present at this meeting.")
         if proposed_by and proposed_by == seconded_by:
             raise Conflict("The proposer and the seconder must be different councillors.")
+
+    # ------------------------------------------------------------ minutes of committee meetings
+
+    def _minutes_of(self, meeting_id: str) -> dict[str, Any] | None:
+        return next((m for m in self.minutes if m["meetingId"] == meeting_id), None)
+
+    def _minutes_seen_by(self, meeting: dict[str, Any], viewer: Viewer) -> dict[str, Any] | None:
+        minutes = self._minutes_of(meeting["id"])
+        if minutes is None or self.can_edit(viewer, meeting):
+            return minutes
+        return None if minutes["status"] == "Draft" or self.meeting_access(meeting, viewer)["locked"] else minutes
+
+    def _check_not_confirmed(self, meeting_id: str) -> None:
+        minutes = self._minutes_of(meeting_id)
+        if minutes and minutes["status"] == "Confirmed":
+            raise Conflict("The minutes of this meeting are confirmed and signed, so its record cannot be changed.")
+
+    @writes("Wrote minutes")
+    def save_minutes(self, meeting_id: str, viewer: Viewer, data: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            meeting = self.get_meeting(meeting_id, viewer)
+            if meeting["type"] != "Committee Meeting":
+                raise Conflict("Minutes are written here for committee meetings only.")
+            self._check_not_confirmed(meeting_id)
+            items = {a["id"] for a in self.agenda if a["meetingId"] == meeting_id}
+            if data["itemNotes"].keys() - items:
+                raise Conflict("An item of this meeting was removed. Open the minutes again.")
+            minutes = self._minutes_of(meeting_id)
+            if data["version"] != (minutes["version"] if minutes else 0):
+                raise Conflict("Someone else has saved these minutes since you opened them. Copy your text, then open the minutes again.")
+            if minutes is None:
+                minutes = {"meetingId": meeting_id, "status": "Draft", "confirmedOn": None, "signedBy": None}
+                self.minutes.append(minutes)
+            minutes.update(data, version=data["version"] + 1, updatedAt=now_iso(), updatedBy=viewer["name"])
+            return minutes
+
+    @writes(lambda meeting_id, viewer, status, *_: {
+        "Draft": "Took back minutes", "Circulated": "Sent minutes to members", "Confirmed": "Confirmed minutes"}[status])
+    def set_minutes_status(self, meeting_id: str, viewer: Viewer, status: str, confirmed_on: str | None = None,
+                           signed_by: str | None = None) -> dict[str, Any]:
+        """Draft, then circulated to members, then confirmed and signed. Confirming records every resolution in them."""
+        with self._lock:
+            meeting = self.get_meeting(meeting_id, viewer)
+            minutes = self._minutes_of(meeting_id)
+            if minutes is None:
+                raise Conflict("Write the minutes first.")
+            self._check_not_confirmed(meeting_id)
+            if status == "Confirmed":
+                if minutes["status"] != "Circulated":
+                    raise Conflict("Send the minutes to members before they are confirmed.")
+                if not str(meeting["date"]) <= str(confirmed_on) <= str(now_local().date()):
+                    raise Conflict("The date of confirmation must be between the meeting and today.")
+                minutes.update(confirmedOn=str(confirmed_on), signedBy=(signed_by or "").strip())
+                for res in self.resolutions:
+                    if res["meetingId"] == meeting_id and res["recordStatus"] == "Draft":
+                        res.update(recordStatus="Recorded", dateAdopted=res["dateAdopted"] or str(meeting["date"]))
+            minutes.update(status=status, version=minutes["version"] + 1, updatedAt=now_iso(), updatedBy=viewer["name"])
+            return minutes
+
+    def list_minutes(self, viewer: Viewer) -> list[dict[str, Any]]:
+        """For the clerk's list of work."""
+        return [m for m in self.minutes if self.can_edit(viewer, self._find(self.meetings, m["meetingId"]))]
+
+    def _check_recommendation(self, res: dict[str, Any], meeting: dict[str, Any]) -> None:
+        if res["kind"] == "Recommendation":
+            if meeting["type"] != "Committee Meeting":
+                raise Conflict("Only a committee makes recommendations to Council.")
+        elif res["councilDecision"] or res["councilMeetingId"]:
+            raise Conflict("Council's decision is recorded on recommendations only.")
+        if res["councilDecision"] and not res["councilMeetingId"]:
+            raise Conflict("Choose the Council meeting that decided on it.")
+        if res["councilMeetingId"]:
+            council = self._find(self.meetings, res["councilMeetingId"])
+            if council is None or council["type"] not in COUNCIL_MEETINGS or str(council["date"]) < str(meeting["date"]):
+                raise Conflict("Choose a Council meeting held on or after the committee's meeting.")
 
     # ------------------------------------------------------------ committees and councillors (Settings, ICT only)
 
@@ -681,11 +808,11 @@ class Store:
     # ------------------------------------------------------------ attendance and search
 
     def get_attendance(self, meeting_id: str, viewer: Viewer) -> list[dict[str, Any]]:
-        self.get_meeting(meeting_id, viewer)
+        meeting = self.get_meeting(meeting_id, viewer)
         with self._lock:
             records = copy.deepcopy(self.attendance.get(
                 meeting_id, [{"councillorId": c["id"], "status": "Not yet recorded"} for c in self.councillors]))
-        if not self.can_edit(viewer):
+        if not self.can_edit(viewer, meeting):
             # Everyone sees who signed and when; the signature itself only its owner and the Secretariat.
             for record in records:
                 if record["councillorId"] != viewer.get("councillorId"):
@@ -708,6 +835,7 @@ class Store:
     @writes("Recorded attendance")
     def set_attendance(self, meeting_id: str, records: list[dict[str, str]]) -> list[dict[str, Any]]:
         with self._lock:
+            self._check_not_confirmed(meeting_id)
             if self._find(self.meetings, meeting_id) is None:
                 raise NotFound
             known = {c["id"] for c in self.councillors}

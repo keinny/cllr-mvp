@@ -1,16 +1,19 @@
 import type { ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
-import { useApp } from "./AppContext";
+import { MINUTE_TAKERS, useApp } from "./AppContext";
 import { AppShell } from "../layouts/AppShell";
 import { BudgetsPage } from "../pages/BudgetsPage";
 import { DeskHomePage } from "../pages/desk/DeskHomePage";
 import { DeskMeetingPage } from "../pages/desk/DeskMeetingPage";
 import { UploadPage } from "../pages/desk/UploadPage";
+import { ClerkHomePage } from "../pages/clerk/ClerkHomePage";
+import { ClerkMeetingPage } from "../pages/clerk/ClerkMeetingPage";
 import { HomePage } from "../pages/HomePage";
 import { ChangePasswordPage } from "../pages/ChangePasswordPage";
 import { LoginPage } from "../pages/LoginPage";
 import { MeetingDetailPage } from "../pages/MeetingDetailPage";
 import { MeetingPackPage } from "../pages/MeetingPackPage";
+import { MinutesPage } from "../pages/MinutesPage";
 import { MeetingsPage } from "../pages/MeetingsPage";
 import { AgendaItemPage, DocumentPage, NotFoundPage, SearchPage } from "../pages/RecordPages";
 import { ProfilePage } from "../pages/ProfilePage";
@@ -35,7 +38,7 @@ function RequireRole({ roles, children }: { roles: Role[]; children: ReactNode }
   if (!can(...roles)) {
     return (
       <EmptyState title="This area is not available for your role" action={<ButtonLink to="/" variant="primary">Back to Home</ButtonLink>}>
-        {roles.length === 1 ? "It is used by ICT." : "It is used by the Council Secretary and ICT."}
+        {roles.length === 1 ? "It is used by ICT." : roles.includes("clerk") ? "It is used by the Committee Clerk, the Council Secretary and ICT." : "It is used by the Council Secretary and ICT."}
       </EmptyState>
     );
   }
@@ -67,6 +70,7 @@ export function App() {
         <Route path="meetings" element={<MeetingsPage />} />
         <Route path="meetings/:meetingId" element={<MeetingDetailPage />} />
         <Route path="meetings/:meetingId/agenda/:itemId" element={<AgendaItemPage />} />
+        <Route path="meetings/:meetingId/minutes" element={<MinutesPage />} />
         <Route path="documents/:documentId" element={<DocumentPage />} />
         <Route path="resolutions" element={<ResolutionsPage />} />
         <Route path="resolutions/:resolutionId" element={<ResolutionDetailPage />} />
@@ -95,10 +99,19 @@ export function App() {
           path="desk/upload"
           element={
             <RequireRole roles={EDITORS}>
-              <UploadPage />
+              <UploadPage area="/desk" />
             </RequireRole>
           }
         />
+        {(
+          [
+            ["clerk", <ClerkHomePage />],
+            ["clerk/meetings/:meetingId", <ClerkMeetingPage />],
+            ["clerk/upload", <UploadPage area="/clerk" />],
+          ] as const
+        ).map(([path, page]) => (
+          <Route key={path} path={path} element={<RequireRole roles={MINUTE_TAKERS}>{page}</RequireRole>} />
+        ))}
         <Route
           path="settings"
           element={

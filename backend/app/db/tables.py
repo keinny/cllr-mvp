@@ -109,7 +109,7 @@ accounts = Table(
     Column("must_change_password", Boolean, nullable=False, server_default=text("true")),
     Column("session_version", Integer, nullable=False, server_default=text("1")),  # raised to end every session
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
-    CheckConstraint("role IN ('councillor', 'secretary', 'management', 'admin')", name="known_role"),
+    CheckConstraint("role IN ('councillor', 'clerk', 'secretary', 'management', 'admin')", name="known_role"),
     CheckConstraint("(role = 'councillor') = (councillor_id IS NOT NULL)", name="councillor_link"),
     CheckConstraint("email = lower(email)", name="email_lowercase"),
 )
@@ -188,6 +188,9 @@ resolutions = Table(
     Column("target_date", Date),
     Column("status", Text, nullable=False),
     Column("record_status", Text, nullable=False),
+    Column("kind", Text, nullable=False, server_default="Resolution"),
+    Column("council_decision", Text),
+    Column("council_meeting_id", Text, _fk("meetings.id", "RESTRICT")),
     _seq(),
     CheckConstraint("proposed_by <> seconded_by", name="different_movers"),
 )
@@ -216,6 +219,27 @@ attendance = Table(
     Column("status", Text, nullable=False),
     Column("signed_at", DateTime(timezone=True)),
     Column("signature", JSONB(none_as_null=True)),
+    _seq(),
+)
+
+# What the committee clerk writes; one row a meeting.
+minutes = Table(
+    "minutes", metadata,
+    Column("meeting_id", Text, _fk("meetings.id", "RESTRICT"), primary_key=True),
+    Column("status", Text, nullable=False),
+    Column("opened_at", Text),
+    Column("closed_at", Text),
+    Column("in_attendance", Text, nullable=False),
+    Column("opening", Text, nullable=False),
+    Column("matters_arising", Text, nullable=False),
+    Column("item_notes", JSONB, nullable=False),
+    Column("other_business", Text, nullable=False),
+    Column("closing", Text, nullable=False),
+    Column("confirmed_on", Date),
+    Column("signed_by", Text),
+    Column("version", Integer, nullable=False),
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+    Column("updated_by", Text, nullable=False),
     _seq(),
 )
 

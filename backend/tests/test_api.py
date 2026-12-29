@@ -609,6 +609,6 @@ def test_seed_matches_frontend_copy() -> None:
     front = Path(__file__).resolve().parents[2] / "frontend" / "src" / "data" / "seed.json"
     exported = json.loads(front.read_text(encoding="utf-8"))
     ours = seed()
-    for key in ("meetings", "agenda", "resolutions", "councillors", "demoUsers", "announcements", "committees"):
+    for key in ("meetings", "agenda", "resolutions", "councillors", "demoUsers", "announcements", "committees", "minutes"):
         assert exported[key] == ours[key], f"{key} differs: run python scripts/build_sample_data.py"
     assert [d["id"] for d in exported["documents"]] == [d["id"] for d in ours["documents"]]

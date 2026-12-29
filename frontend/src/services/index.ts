@@ -13,7 +13,7 @@ const BASE = (import.meta.env.VITE_API_BASE_URL ?? "/api/v1").replace(/\/$/, "")
  * - "api": always the FastAPI backend
  * - "mock": always the in-browser demo store
  * - "auto" (default): the backend if it answers /health, otherwise demo mode,
- *   so a stand-alone Netlify deploy still works end to end.
+ *   so a stand-alone copy of the site still works end to end.
  */
 export async function createApi(): Promise<CouncilApi> {
   if (MODE === "mock") return new MockApi();

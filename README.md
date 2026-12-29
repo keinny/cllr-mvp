@@ -15,6 +15,7 @@ A tablet-first portal for council meetings. Councillors open the **meeting pack*
 | **Budgets** | Everyone | Document library: approved and supplementary budgets, allocations, estimates, expenditure and performance reports (fictional ZMW figures) |
 | **Search** | Everyone | Meeting titles, paper titles and categories, departments, agenda items and resolution wording. It does **not** search inside PDFs |
 | **Secretary Desk** | Secretary, Admin | Create/edit/publish meetings; add, edit, reorder and remove agenda items; 3-step upload with Word→PDF guidance; publish/unpublish; new versions (old ones kept as *Superseded*); resolutions; attendance |
+| **Committee Clerk** | Clerk, Secretary, Admin | Write the minutes of committee meetings in the council layout, send them to members, confirm and lock them, print or save as PDF; upload signed minutes; record recommendations and what Council decided on them |
 | **Settings** | Admin (ICT) | Accounts, committees and their members, councillors, activity log, and system details: counts, storage and upload limit. In the demo: the sample people, and reset demo data |
 
 ## Repository layout
@@ -47,8 +48,7 @@ councilconnect/
 │   ├── tests/               pytest
 │   └── uploads/             development uploads (git-ignored)
 ├── docs/                    architecture.md, user-guide.md, deployment.md
-├── netlify.toml             frontend build, SPA fallback, security headers, optional /api proxy
-├── render.yaml              optional backend blueprint
+├── render.yaml              the live service on Render: website and server together
 └── CHANGELOG.md
 ```
 
@@ -89,6 +89,7 @@ Without a database, pick a person on the sign-in screen. No passwords.
 |---|---|---|
 | Cllr. Yellow | Councillor | Read published meetings, papers, minutes, resolutions, budgets; private notes |
 | Mrs. Blue | Council Secretary | All of the above + Secretary Desk |
+| Ms. Olive | Committee Clerk | Read as above + minutes, attendance, resolutions and recommendations of committee meetings |
 | Mr. Brown | Management | Read meetings, packs, reports, resolution progress |
 | Mr. White | System Administrator | Everything + Settings |
 
@@ -157,4 +158,4 @@ See the list at the end of [docs/deployment.md](docs/deployment.md#before-real-c
 
 ## Deployment
 
-Netlify (website), Render (server) and Supabase (database, passwords, papers): follow [docs/deployment.md](docs/deployment.md). Every push to `main` also publishes the demo to GitHub Pages.
+Render (website and server) and Supabase (database, passwords, papers): follow [docs/deployment.md](docs/deployment.md). Every push to `main` also publishes the demo to GitHub Pages.

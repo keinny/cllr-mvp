@@ -1,5 +1,5 @@
 // Shows one paper. PDFs use the browser's own PDF viewer in an iframe (no PDF.js
-// worker to configure, so nothing breaks in Vite/Netlify builds). Files a browser
+// worker to configure, so nothing breaks in the build). Files a browser
 // cannot show inline (Word, Excel, PowerPoint) get a clear card with a download.
 
 import { useEffect, useState } from "react";

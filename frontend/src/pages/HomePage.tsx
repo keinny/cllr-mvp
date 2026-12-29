@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
+  FilePenLine,
   FolderKanban,
   Gavel,
   ListOrdered,
@@ -102,6 +103,9 @@ export function HomePage() {
                     <Shortcut to="/budgets" icon={<Wallet className="size-7" />} title="Budgets" text="Budget and money reports" />
                     {user.councillorId && (
                       <Shortcut to="/profile" icon={<UserRound className="size-7" />} title="My profile" text="My committees and motions" />
+                    )}
+                    {can("clerk", "secretary", "admin") && (
+                      <Shortcut to="/clerk" icon={<FilePenLine className="size-7" />} title="Committee Clerk" text="Minutes and recommendations" />
                     )}
                     {can("secretary", "admin") && (
                       <Shortcut to="/desk" icon={<FolderKanban className="size-7" />} title="Secretary Desk" text="Add meetings and papers" />

@@ -31,6 +31,7 @@ DEMO_USERS: list[dict[str, Any]] = [
     {"id": "cllr-mulenga", "name": "Cllr. Yellow", "role": "councillor", "title": "Councillor, Banana Ward",
      "councillorId": "c04"},
     {"id": "sec-mwale", "name": "Mrs. Blue", "role": "secretary", "title": "Council Secretary", "councillorId": None},
+    {"id": "clerk-olive", "name": "Ms. Olive", "role": "clerk", "title": "Committee Clerk", "councillorId": None},
     {"id": "mgmt-siame", "name": "Mr. Brown", "role": "management", "title": "Director of Finance", "councillorId": None},
     {"id": "admin-kalaba", "name": "Mr. White", "role": "admin", "title": "ICT Officer (System Administrator)", "councillorId": None},
 ]
@@ -310,6 +311,9 @@ def _res(id_, ref, meeting_id, agenda_item_id, subject, wording, department, ado
         "targetDate": target,
         "status": status,
         "recordStatus": record,
+        "kind": "Recommendation" if "Committee RECOMMENDS" in wording else "Resolution",
+        "councilDecision": None,
+        "councilMeetingId": None,
         "proposedBy": proposed,
         "secondedBy": seconded,
         "progressNotes": notes or [],
@@ -579,6 +583,35 @@ ATTENDANCE: dict[str, list[dict[str, str]]] = {
     "m-2026-11-dmc": _members_present(DMC),
 }
 
+
+
+def _minutes(meeting_id, status, opened, closed, in_attendance, opening, matters_arising, notes, other, closing, confirmed_on=None, signed_by=None):
+    return {
+        "meetingId": meeting_id, "status": status, "openedAt": opened, "closedAt": closed, "inAttendance": in_attendance,
+        "opening": opening, "mattersArising": matters_arising, "itemNotes": {f"{meeting_id}-a{n:02d}": text for n, text in notes.items()},
+        "otherBusiness": other, "closing": closing, "confirmedOn": confirmed_on, "signedBy": signed_by, "version": 1,
+        "updatedAt": "2026-12-04T10:00:00+02:00", "updatedBy": "Ms. Olive",
+    }
+
+
+MINUTES: list[dict[str, Any]] = [
+    _minutes("m-2026-12-fgp", "Circulated", "09:30", "11:45", "Director of Finance\nChief Internal Auditor\nCommittee Clerk",
+             "The Chairperson called the meeting to order and the notice of meeting was read. No interest was declared.",
+             "There were no matters arising.",
+             {1: "The Director of Finance presented the 2027 draft budget estimates for the consideration of the Committee.\n\n"
+                 "Members observed that the estimate for market fees was higher than collections in 2026 and asked for it to be revised.",
+              2: "The Director of Finance reported on revenue and expenditure for July to September 2026. The report was noted."},
+             "There was no other business.", "There being no other business, the Chairperson closed the meeting."),
+    _minutes("m-2026-11-hrm", "Confirmed", "10:00", "12:10", "Director of Human Resources\nCommittee Clerk",
+             "The Chairperson called the meeting to order and the notice of meeting was read. No interest was declared.",
+             "There were no matters arising.",
+             {1: "The Director of Human Resources reported on vacant and frozen positions. Members were concerned that critical positions had been vacant for over a year.",
+              2: "The proposed training plan for 2027 was presented and noted.",
+              3: "The item was deferred to the next meeting to allow the Director to bring up-to-date figures."},
+             "There was no other business.", "There being no other business, the Chairperson closed the meeting.",
+             confirmed_on="2026-12-10", signed_by="Cllr. Yellow, Chairperson"),
+]
+
 ANNOUNCEMENTS: list[dict[str, Any]] = [
     {"id": "n1", "date": "2026-12-09", "title": "Revised committee report uploaded",
      "body": "Version 2 of the Finance, Valuation and Commercial Undertaking Committee report has been published for the 17 December Full Council Meeting."},
@@ -602,5 +635,6 @@ def seed() -> dict[str, Any]:
         "documents": DOCUMENTS,
         "resolutions": RESOLUTIONS,
         "attendance": ATTENDANCE,
+        "minutes": MINUTES,
         "announcements": ANNOUNCEMENTS,
     }

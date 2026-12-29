@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Gavel, RotateCcw } from "lucide-react";
-import { useApp } from "../app/AppContext";
+import { useApp, useCanMinute } from "../app/AppContext";
 import { Button, EmptyState, ErrorBlock, Field, LoadingBlock, Notice, PageHeader, StatusBadge } from "../components/ui";
 import { useToast } from "../components/Toast";
 import { CouncillorSelect, ResolutionStatusBadges } from "../features/shared";
@@ -156,7 +156,8 @@ export function ResolutionsPage() {
 
 export function ResolutionDetailPage() {
   const { resolutionId = "" } = useParams();
-  const { api, can } = useApp();
+  const { api } = useApp();
+  const canMinute = useCanMinute();
   const toast = useToast();
   const state = useAsync(async () => {
     const res = await api.getResolution(resolutionId);
@@ -172,6 +173,8 @@ export function ResolutionDetailPage() {
   const { res, detail, councillors } = state.data;
   const item = detail?.agenda.find((a) => a.id === res.agendaItemId);
   const movers = eligibleMovers(detail, councillors, [res.proposedBy, res.secondedBy]);
+
+  const canEdit = canMinute(detail?.meeting);
 
   const save = async () => {
     setBusy(true);
@@ -209,7 +212,7 @@ export function ResolutionDetailPage() {
     try {
       const updated = await api.updateResolution(res.id, { recordStatus: "Recorded" });
       state.setData((d) => (d ? { ...d, res: updated } : d));
-      toast("Marked as a recorded decision of Council.");
+      toast("Marked as a recorded decision.");
     } catch (e) {
       toast(errorText(e), "error");
     } finally {
@@ -228,11 +231,11 @@ export function ResolutionDetailPage() {
         <div className="space-y-5 lg:col-span-2">
           {res.recordStatus === "Draft" && (
             <Notice tone="amber" title="Draft record">
-              This is a draft entry prepared by the Secretariat. It is not an adopted resolution of Council until it is recorded in the confirmed minutes.
+              This is a draft entry prepared by the Secretariat. It is not an adopted decision until it is recorded in the confirmed minutes.
             </Notice>
           )}
           <section className="card p-5">
-            <h2 className="mb-2 font-bold text-navy-900">Resolution wording</h2>
+            <h2 className="mb-2 font-bold text-navy-900">{res.kind === "Recommendation" ? "Recommendation to Council" : "Resolution wording"}</h2>
             <blockquote className="border-l-4 border-navy-900 pl-4 text-[1.05rem] leading-relaxed">{res.wording}</blockquote>
           </section>
           <section className="card p-5">
@@ -251,7 +254,7 @@ export function ResolutionDetailPage() {
             ) : (
               <p className="text-muted">No progress has been reported yet.</p>
             )}
-            {can("secretary", "admin") && (
+            {canEdit && (
               <div className="mt-5 space-y-3 border-t border-line pt-4">
                 <h3 className="font-semibold">Update progress</h3>
                 <Field label="Status" htmlFor="res-status">
@@ -335,6 +338,20 @@ export function ResolutionDetailPage() {
               <dt className="text-sm text-muted">Target completion</dt>
               <dd className={isOverdue(res.targetDate, res.status) ? "font-semibold text-danger-700" : ""}>{formatDate(res.targetDate)}</dd>
             </div>
+            {res.kind === "Recommendation" && (
+              <div>
+                <dt className="text-sm text-muted">Council’s decision</dt>
+                <dd>
+                  {res.councilDecision && res.councilMeetingId ? (
+                    <Link to={`/meetings/${res.councilMeetingId}`} className="font-semibold text-navy-900 underline">
+                      {res.councilDecision}
+                    </Link>
+                  ) : (
+                    "Waiting for Council"
+                  )}
+                </dd>
+              </div>
+            )}
             <div>
               <dt className="text-sm text-muted">Record status</dt>
               <dd>
@@ -342,7 +359,7 @@ export function ResolutionDetailPage() {
               </dd>
             </div>
           </dl>
-          {can("secretary", "admin") && (
+          {canEdit && detail?.minutes?.status !== "Confirmed" && (
             <fieldset disabled={busy} className="mt-5 space-y-3 border-t border-line pt-4">
               <legend className="sr-only">Who moved the motion</legend>
               <Field label="Change proposer" htmlFor="res-proposed">

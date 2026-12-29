@@ -1,6 +1,6 @@
 // Shared domain types. They mirror the FastAPI Pydantic models (camelCase JSON).
 
-export type Role = "councillor" | "secretary" | "management" | "admin";
+export type Role = "councillor" | "clerk" | "secretary" | "management" | "admin";
 
 export const MEETING_TYPES = [
   "Full Council Meeting",
@@ -200,6 +200,39 @@ export interface ProgressNote {
   author: string;
 }
 
+/** A committee decides what Council has delegated to it, and recommends the rest to Council. */
+export type ResolutionKind = "Resolution" | "Recommendation";
+export const COUNCIL_DECISIONS = ["Adopted", "Adopted with changes", "Not adopted", "Referred back"] as const;
+export type CouncilDecision = (typeof COUNCIL_DECISIONS)[number];
+export const COUNCIL_MEETING_TYPES: MeetingType[] = ["Full Council Meeting", "Ordinary Council Meeting", "Special Council Meeting"];
+
+/** What the committee clerk writes. Attendance, items and resolutions come from their own records. */
+export interface MinutesText {
+  openedAt: string | null;
+  closedAt: string | null;
+  inAttendance: string;
+  opening: string;
+  mattersArising: string;
+  itemNotes: Record<string, string>; // by agenda item id
+  otherBusiness: string;
+  closing: string;
+}
+export type MinutesStatus = "Draft" | "Circulated" | "Confirmed";
+
+export interface Minutes extends MinutesText {
+  meetingId: string;
+  status: MinutesStatus;
+  confirmedOn: string | null;
+  signedBy: string | null;
+  version: number;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+/** `version` is the one the clerk started from (0 for new minutes), so two people cannot overwrite each other. */
+export type MinutesInput = MinutesText & { version: number };
+export type MinutesStatusInput = { status: "Draft" | "Circulated" } | { status: "Confirmed"; confirmedOn: string; signedBy: string };
+
 export interface Resolution {
   id: string;
   reference: string;
@@ -212,6 +245,9 @@ export interface Resolution {
   targetDate: string | null;
   status: ResolutionStatus;
   recordStatus: RecordStatus;
+  kind: ResolutionKind;
+  councilDecision: CouncilDecision | null; // for a recommendation: what Council made of it, and at which meeting
+  councilMeetingId: string | null;
   proposedBy: string | null; // councillor ids
   secondedBy: string | null;
   progressNotes: ProgressNote[];
@@ -291,6 +327,8 @@ export interface MeetingDetail {
   resolutions: Resolution[];
   attendance: AttendanceRecord[];
   access: MeetingAccess;
+  /** Null until there are minutes this person may read. */
+  minutes: Minutes | null;
 }
 
 export interface SearchHit {
@@ -362,6 +400,7 @@ export interface ResolutionInput {
   department: Department;
   targetDate: string | null;
   recordStatus: RecordStatus;
+  kind?: ResolutionKind;
   proposedBy: string | null;
   secondedBy: string | null;
 }
@@ -371,6 +410,9 @@ export interface ResolutionPatch {
   wording?: string;
   status?: ResolutionStatus;
   recordStatus?: RecordStatus;
+  kind?: ResolutionKind;
+  councilDecision?: CouncilDecision | null;
+  councilMeetingId?: string | null;
   targetDate?: string | null;
   proposedBy?: string | null;
   secondedBy?: string | null;
@@ -413,5 +455,6 @@ export interface SeedData {
   documents: CouncilDocument[];
   resolutions: Resolution[];
   attendance: Record<string, AttendanceRecord[]>;
+  minutes: Minutes[];
   announcements: Announcement[];
 }

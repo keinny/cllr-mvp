@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 
 from app.api.deps import store_errors
 from app.core.config import Settings, get_settings
-from app.core.security import any_signed_in, csrf_guard, editors, get_store
+from app.core.security import any_signed_in, csrf_guard, get_store, minute_takers
 from app.schemas.models import Document, DocumentCategory, DocumentStatus, DocumentUpdate
 from app.services.files import MIME_BY_KIND_EXT, UploadRejected, save_upload
 from app.services.container import Services, get_services
@@ -47,13 +47,19 @@ async def upload_document(
     agenda_item_id: str | None = Form(None, alias="agendaItemId", max_length=40),
     description: str = Form("", max_length=1000),
     replaces_id: str | None = Form(None, alias="replacesId", max_length=40),
-    user: User = Depends(editors),
+    user: User = Depends(minute_takers),
     settings: Settings = Depends(get_settings),
     services: Services = Depends(get_services),
     store: RecordsSession = Depends(get_store),
 ) -> dict[str, Any]:
     if status_ == "Superseded":
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "A new upload cannot start as superseded.")
+
+    def check_clerk() -> None:
+        with store_errors():
+            store.check_clerk_paper(user, replaces_id or None, meeting_id or None, category)
+
+    await run_in_threadpool(check_clerk)
     try:
         path, rule, display_name, size = await save_upload(file, settings.upload_dir, settings.max_upload_bytes)
     except UploadRejected as exc:
@@ -98,8 +104,9 @@ def document_versions(doc_id: str, user: User = Depends(any_signed_in), store: R
 
 
 @router.patch("/{doc_id}", response_model=Document)
-def update_document(doc_id: str, body: DocumentUpdate, _: User = Depends(editors), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+def update_document(doc_id: str, body: DocumentUpdate, user: User = Depends(minute_takers), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
     with store_errors():
+        store.check_clerk_paper(user, doc_id, None, None)
         return store.update_document(doc_id, body.model_dump(by_alias=True, exclude_unset=True))
 
 

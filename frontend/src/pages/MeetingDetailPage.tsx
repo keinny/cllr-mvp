@@ -1,6 +1,6 @@
 import { useParams, useSearchParams, Link } from "react-router";
 import { BookOpenText, FileText, FolderKanban, Gavel, Info, LockKeyhole, PenLine, Users } from "lucide-react";
-import { useApp, useUser } from "../app/AppContext";
+import { useApp, useCanMinute, useUser } from "../app/AppContext";
 import { Badge, Button, ButtonLink, EmptyState, ErrorBlock, LoadingBlock, Notice, PageHeader, StatusBadge, Tabs } from "../components/ui";
 import { AttendanceRegister } from "../features/attendanceRegister";
 import { attendanceList, CommitteeRegister, meetingMembers } from "../features/committee";
@@ -17,6 +17,7 @@ export function MeetingDetailPage() {
   const { meetingId = "" } = useParams();
   const { api, can } = useApp();
   const user = useUser();
+  const canMinute = useCanMinute();
   const [params, setParams] = useSearchParams();
   const tab = (params.get("tab") ?? "overview") as Tab;
   const attending = params.get("attend") === "1";
@@ -88,8 +89,8 @@ export function MeetingDetailPage() {
                 Attend meeting
               </Button>
             )}
-            {can("secretary", "admin") && (
-              <ButtonLink to={`/desk/meetings/${meeting.id}`} size="lg" icon={<FolderKanban aria-hidden className="size-5" />}>
+            {canMinute(meeting) && (
+              <ButtonLink to={`/${can("clerk") ? "clerk" : "desk"}/meetings/${meeting.id}`} size="lg" icon={<FolderKanban aria-hidden className="size-5" />}>
                 Manage
               </ButtonLink>
             )}
@@ -120,7 +121,7 @@ export function MeetingDetailPage() {
         tabs={[
           { id: "overview", label: "Overview" },
           { id: "agenda", label: "Agenda & Papers", count: agenda.length },
-          { id: "minutes", label: "Minutes", count: minutes.length },
+          { id: "minutes", label: "Minutes", count: minutes.length + (detail.minutes ? 1 : 0) },
           { id: "resolutions", label: isCommittee ? "Items & Resolutions" : "Resolutions", count: access.locked ? undefined : resolutions.length },
           { id: "attendance", label: "Attendance" },
         ]}
@@ -130,16 +131,23 @@ export function MeetingDetailPage() {
         {tab === "overview" && <Overview detail={detail} papers={current.length} />}
         {tab === "agenda" && <AgendaPanel meetingId={meeting.id} agenda={agenda} documents={documents} />}
         {tab === "minutes" &&
-          (minutes.length ? (
+          (minutes.length || detail.minutes ? (
             <div className="space-y-2">
-              <Notice>Draft minutes are not an official record until Council confirms them at a later meeting.</Notice>
+              <Notice>Draft minutes are not an official record until they are confirmed and signed at a later meeting.</Notice>
+              {detail.minutes && (
+                <Link to={`/meetings/${meeting.id}/minutes`} className="card flex flex-wrap items-center gap-3 p-4 transition hover:border-brand">
+                  <FileText aria-hidden className="size-6 text-brand" />
+                  <span className="font-semibold text-navy-900">Minutes of this meeting</span>
+                  <StatusBadge status={detail.minutes.status} />
+                </Link>
+              )}
               {minutes.map((d) => (
                 <DocumentRow key={d.id} doc={d} to={`/meetings/${meeting.id}/pack?doc=${d.id}`} />
               ))}
             </div>
           ) : (
             <EmptyState icon={<FileText />} title="No minutes yet">
-              Minutes are uploaded by the Council Secretary after the meeting.
+              {isCommittee ? "The Committee Clerk sends them to members after the meeting." : "Minutes are uploaded by the Council Secretary after the meeting."}
             </EmptyState>
           ))}
         {tab === "resolutions" && access.locked && (
@@ -163,7 +171,7 @@ export function MeetingDetailPage() {
           ))}
         {tab === "attendance" && (
           <div className="space-y-6">
-            {can("secretary", "admin") && <AttendanceRegister detail={detail} />}
+            {canMinute(meeting) && <AttendanceRegister detail={detail} />}
             <AttendancePanel attendance={attendance} councillors={attendanceList(detail, councillors)} />
           </div>
         )}

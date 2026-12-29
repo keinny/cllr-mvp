@@ -15,7 +15,12 @@ import { DOCUMENT_CATEGORIES, type CouncilDocument, type DocumentCategory, type 
 type Step = 1 | 2 | 3;
 const STEPS = ["Meeting", "File", "Details"];
 
-export function UploadPage() {
+/** What a committee clerk uploads; the server refuses anything else. */
+export const CLERK_CATEGORIES: DocumentCategory[] = ["Draft minutes", "Confirmed minutes", "Committee report"];
+
+export function UploadPage({ area }: { area: "/desk" | "/clerk" }) {
+  const clerk = area === "/clerk";
+  const categories = clerk ? CLERK_CATEGORIES : DOCUMENT_CATEGORIES;
   const { api } = useApp();
   const toast = useToast();
   const navigate = useNavigate();
@@ -29,7 +34,7 @@ export function UploadPage() {
   const [kind, setKind] = useState<FileKind | null>(null);
   const [fileError, setFileError] = useState("");
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState<DocumentCategory>("Departmental report");
+  const [category, setCategory] = useState<DocumentCategory>(clerk ? "Draft minutes" : "Departmental report");
   const [status, setStatus] = useState<UploadInput["status"]>("Draft");
   const [description, setDescription] = useState("");
   const [titleError, setTitleError] = useState("");
@@ -37,7 +42,7 @@ export function UploadPage() {
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
-  const meetings = useAsync(() => api.listMeetings(), [api]);
+  const meetings = useAsync(async () => (await api.listMeetings()).filter((m) => !clerk || m.type === "Committee Meeting"), [api, clerk]);
   const detail = useAsync(() => (meetingId ? api.getMeeting(meetingId) : Promise.resolve(null)), [api, meetingId]);
   const replacing = useAsync<CouncilDocument | null>(() => (replacesId ? api.getDocument(replacesId) : Promise.resolve(null)), [api, replacesId]);
 
@@ -92,7 +97,7 @@ export function UploadPage() {
           ? `"${doc.title}" is published${doc.version > 1 ? ` as version ${doc.version}` : ""}.`
           : `"${doc.title}" is saved as ${status.toLowerCase()}. Councillors cannot see it yet.`,
       );
-      navigate(meetingId ? `/desk/meetings/${meetingId}?tab=papers` : "/desk");
+      navigate(meetingId ? `${area}/meetings/${meetingId}?tab=papers` : area);
     } catch (e) {
       setProgress(null);
       toast(errorText(e), "error");
@@ -106,10 +111,10 @@ export function UploadPage() {
   return (
     <>
       <PageHeader
-        title={replacing.data ? `Upload a new version of "${replacing.data.title}"` : "Upload document"}
+        title={replacing.data ? `Upload a new version of "${replacing.data.title}"` : clerk ? "Upload minutes" : "Upload document"}
         crumbs={[
-          { label: "Secretary Desk", to: "/desk" },
-          ...(meeting ? [{ label: meeting.reference, to: `/desk/meetings/${meeting.id}?tab=papers` }] : []),
+          { label: clerk ? "Committee Clerk" : "Secretary Desk", to: area },
+          ...(meeting ? [{ label: meeting.reference, to: `${area}/meetings/${meeting.id}?tab=papers` }] : []),
           { label: "Upload" },
         ]}
       />
@@ -237,7 +242,7 @@ export function UploadPage() {
         {step === 3 && file && kind && (
           <div className="space-y-4">
             <h2 className="text-lg font-bold text-navy-900">Describe and publish</h2>
-            <Field label="Title" htmlFor="up-title" error={titleError} hint="As councillors will see it, e.g. Engineering Services Quarterly Report">
+            <Field label="Title" htmlFor="up-title" error={titleError} hint={`As councillors will see it, e.g. ${clerk ? "Minutes of the Audit Committee, 26 November 2026" : "Engineering Services Quarterly Report"}`}>
               <input
                 id="up-title"
                 className="field"
@@ -251,7 +256,7 @@ export function UploadPage() {
             </Field>
             <Field label="Category" htmlFor="up-category">
               <select id="up-category" className="field" value={category} onChange={(e) => setCategory(e.target.value as DocumentCategory)} disabled={Boolean(replacing.data)}>
-                {DOCUMENT_CATEGORIES.map((c) => (
+                {categories.map((c) => (
                   <option key={c}>{c}</option>
                 ))}
               </select>

@@ -1,6 +1,6 @@
 # CouncilConnect: a short guide
 
-This guide is for councillors and for the Council Secretary's office. You do not need any technical knowledge.
+This guide is for councillors and for the Council Secretary's office and the Committee Clerk. You do not need any technical knowledge.
 
 > In this demonstration all meetings, papers and names are fictional sample data.
 
@@ -130,19 +130,38 @@ You can publish or unpublish a paper later from the **Papers & minutes** tab, an
 - Upload minutes taken at the meeting as **Draft minutes**.
 - After Council confirms them at the next meeting, upload the signed version as **Confirmed minutes**.
 - Draft minutes are not an official record; CouncilConnect labels them clearly.
+- For **committee meetings**, tap **Write minutes** on the meeting to write them in CouncilConnect instead. See [For the Committee Clerk](#for-the-committee-clerk).
 
 ### Resolutions and attendance
 
-- For a **committee meeting**, open **Items & Resolutions**. Tap **Add item** to write an item, the resolution made, and who proposed and seconded it, or tap **Write resolution** on an item already on the agenda. Only members marked **Present** at that meeting can be chosen. Tick **Confirmed in the minutes** once the minutes are confirmed; after that the wording is locked.
+- For a **committee meeting**, open **Items & Resolutions**. Tap **Add item** to write an item, the resolution made, and who proposed and seconded it, or tap **Write** on an item already on the agenda. Only members marked **Present** at that meeting can be chosen. Tick **Confirmed in the minutes** once the minutes are confirmed; after that the wording is locked.
 - For other meetings, in the **Resolutions** tab, tap **Add resolution**. Save it as a **Draft** until the minutes are confirmed, then open it and tap **Mark as recorded decision**. Departments' progress can be added as notes with a new status.
 - When you add a resolution, choose who **proposed** and who **seconded** it. It then shows on those councillors' profiles. You can correct the names later on the resolution's page.
 - Members of a committee mark themselves present with **Attend meeting**. Only the **ICT officer** can unlock it: from the meeting's start time, open the meeting and tap **Unlock Attend meeting**. If the meeting starts early, correct the start time under **Edit details** first. Signatures appear in the **Attendance** tab. If a member cannot sign, choose *Present* for them there so that they can propose and second.
-- The **Register** tab lists everyone who attended, with name, ward, phone number, email and signature. The details come from each councillor's account. Only the Secretary and the ICT Officer can see it.
+- The **Register** tab lists everyone who attended, with name, ward, phone number, email and signature. The details come from each councillor's account. Only the Secretary and the ICT Officer can see it, and the Committee Clerk for committee meetings.
 - In the **Attendance** tab, choose *Present*, *Absent*, *Apology received* or *Not yet recorded* for each councillor and tap **Save attendance**. CouncilConnect does not calculate a quorum; that depends on the Standing Orders.
 
 ### Publishing the meeting
 
 When the agenda and papers are ready, tap **Publish to councillors** at the top of the meeting page. Use **Preview meeting pack** first to see exactly what councillors will see.
+
+## For the Committee Clerk
+
+Tap **Committee Clerk** in the menu (**Clerk** on a phone). The Secretary and ICT can use this page too.
+
+1. Under **Minutes to finish**, tap **Write minutes** beside the meeting.
+2. In **Attendance**, mark who was present. Only members marked *Present* can propose or second.
+3. In **Write minutes**, fill in the times, the officers in attendance, the opening, matters arising and what was said on each item. Write the decision, not every word.
+4. Under an item, tap **Write recommendation or resolution**. Choose **Recommendation to Council** when the Council must decide, or **Committee resolution** when the committee may decide by itself. Then choose who proposed and seconded it.
+5. Tap **Save**. If you leave the page for another one, your text is saved for you.
+6. Tap **Send to members** when the draft is ready. Councillors can then read it under **Minutes**. **Take back** hides it again.
+7. When the committee has agreed the minutes and they are signed, tap **Confirm minutes** and write the date and who signed. This locks the record and cannot be undone.
+
+**View and print** shows the minutes in the council layout. To keep the signed paper copy too, tap **Upload minutes** and choose *Confirmed minutes*.
+
+**Recommendations waiting for Council** lists what the Council has not decided yet. After the Council meeting, tap **Record Council’s decision**.
+
+The Local Government Act says a committee reports to the Council at one of its next two ordinary meetings, and a copy of confirmed minutes goes to the Minister within one month. CouncilConnect does not send that copy.
 
 ## For ICT
 

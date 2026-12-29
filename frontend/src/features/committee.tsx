@@ -1,14 +1,14 @@
 // Committee meetings: each item with the resolution made on it, who proposed
-// it and who seconded it. Everyone reads it; the Secretary writes it here.
+// it and who seconded it. Everyone reads it; the clerk and the Secretary write it.
 
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { Pencil, Plus } from "lucide-react";
-import { useApp } from "../app/AppContext";
+import { useApp, useCanMinute } from "../app/AppContext";
 import { Badge, Button, Dialog, EmptyState, Field } from "../components/ui";
 import { useToast } from "../components/Toast";
 import { errorText } from "../lib/useAsync";
-import { DEPARTMENTS, type AgendaItem, type Councillor, type Department, type Meeting, type MeetingDetail, type Resolution } from "../types";
+import { DEPARTMENTS, type AgendaItem, type Councillor, type Department, type Meeting, type MeetingDetail, type Resolution, type ResolutionKind } from "../types";
 import { CouncillorSelect } from "./shared";
 
 /** The councillors a meeting belongs to: the committee's own members, or everyone for other meetings. */
@@ -35,8 +35,9 @@ export function eligibleMovers(detail: MeetingDetail | null, councillors: Counci
 type Entry = { item?: AgendaItem; res?: Resolution };
 
 export function CommitteeRegister({ detail, councillors, reload }: { detail: MeetingDetail; councillors: Councillor[]; reload: () => void }) {
-  const { can } = useApp();
-  const canWrite = can("secretary", "admin");
+  const canMinute = useCanMinute();
+  // Confirmed minutes close the record; only progress and Council's decision change after that.
+  const canWrite = canMinute(detail.meeting) && detail.minutes?.status !== "Confirmed";
   const [entry, setEntry] = useState<Entry | null>(null);
   const { meeting, agenda, resolutions } = detail;
   // An item can be removed after its resolution was written; the resolution stays on record.
@@ -57,7 +58,7 @@ export function CommitteeRegister({ detail, councillors, reload }: { detail: Mee
         </div>
       )}
       {agenda.length === 0 && resolutions.length === 0 && (
-        <EmptyState title="No items yet">Items and resolutions appear here once the Council Secretary writes them.</EmptyState>
+        <EmptyState title="No items yet">Items and resolutions appear here once the Committee Clerk writes them.</EmptyState>
       )}
       {agenda.length > 0 && (
         <ol className="space-y-3">
@@ -75,10 +76,10 @@ export function CommitteeRegister({ detail, councillors, reload }: { detail: Mee
                   <div className="divide-y divide-line">{made.map(row)}</div>
                 ) : (
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-muted">No resolution recorded.</p>
+                    <p className="text-muted">No recommendation or resolution recorded.</p>
                     {canWrite && (
-                      <Button onClick={() => setEntry({ item })} aria-label={`Write resolution for item ${item.number}`} icon={<Pencil aria-hidden className="size-4" />}>
-                        Write resolution
+                      <Button onClick={() => setEntry({ item })} aria-label={`Write recommendation or resolution for item ${item.number}`} icon={<Pencil aria-hidden className="size-4" />}>
+                        Write
                       </Button>
                     )}
                   </div>
@@ -126,11 +127,12 @@ function ResolutionEntry({ res, councillors, onEdit }: { res: Resolution; counci
     <div className="py-3 last:pb-0">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <Link to={`/resolutions/${res.id}`} className="font-semibold text-navy-700 underline">
-          Resolution {res.reference}
+          {res.kind} {res.reference}
         </Link>
+        {res.councilDecision && <Badge tone="blue">Council: {res.councilDecision}</Badge>}
         {res.recordStatus === "Draft" && <Badge tone="amber">Draft (not adopted)</Badge>}
         {onEdit && (
-          <Button variant="ghost" className="ml-auto" onClick={onEdit} aria-label={`Edit resolution ${res.reference}`} icon={<Pencil aria-hidden className="size-4" />}>
+          <Button variant="ghost" className="ml-auto" onClick={onEdit} aria-label={`Edit ${res.kind.toLowerCase()} ${res.reference}`} icon={<Pencil aria-hidden className="size-4" />}>
             Edit
           </Button>
         )}
@@ -150,7 +152,7 @@ function ResolutionEntry({ res, councillors, onEdit }: { res: Resolution; counci
   );
 }
 
-function CommitteeEntryDialog({
+export function CommitteeEntryDialog({
   meeting,
   entry,
   movers,
@@ -172,6 +174,7 @@ function CommitteeEntryDialog({
   const [item, setItem] = useState(entry.item);
   const [title, setTitle] = useState("");
   const [department, setDepartment] = useState<Department>(DEPARTMENTS[0]);
+  const [kind, setKind] = useState<ResolutionKind>(res?.kind ?? "Recommendation");
   const [wording, setWording] = useState(res?.wording ?? "");
   const [proposedBy, setProposedBy] = useState(res?.proposedBy ?? null);
   const [secondedBy, setSecondedBy] = useState(res?.secondedBy ?? null);
@@ -187,14 +190,14 @@ function CommitteeEntryDialog({
     const found: typeof errors = {};
     if (isNewItem && !title.trim()) found.title = "Write the item.";
     // A new item may be written before the meeting, with the resolution added later.
-    if (!text && (!isNewItem || proposedBy || secondedBy || recorded)) found.wording = "Write the resolution.";
+    if (!text && (!isNewItem || proposedBy || secondedBy || recorded)) found.wording = "Write the wording.";
     setErrors(found);
     if (Object.keys(found).length) return;
     setBusy(true);
     try {
       const recordStatus = recorded ? ("Recorded" as const) : ("Draft" as const);
       if (res) {
-        await api.updateResolution(res.id, { ...(locked ? {} : { wording: text, recordStatus }), proposedBy, secondedBy });
+        await api.updateResolution(res.id, { ...(locked ? {} : { kind, wording: text, recordStatus }), proposedBy, secondedBy });
       } else {
         let target = item;
         if (!target) {
@@ -211,12 +214,13 @@ function CommitteeEntryDialog({
             department: target.department,
             targetDate: null,
             recordStatus,
+            kind,
             proposedBy,
             secondedBy,
           });
         }
       }
-      toast(text ? "Resolution saved." : "Item added.");
+      toast(text ? `${kind} saved.` : "Item added.");
       onSaved();
     } catch (err) {
       toast(errorText(err), "error");
@@ -230,7 +234,7 @@ function CommitteeEntryDialog({
       open
       wide
       onClose={onClose}
-      title={res ? `Edit resolution ${res.reference}` : item ? "Write resolution" : "Add item"}
+      title={res ? `Edit ${res.kind.toLowerCase()} ${res.reference}` : item ? "Write recommendation or resolution" : "Add item"}
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
@@ -264,12 +268,29 @@ function CommitteeEntryDialog({
             <span className="font-semibold text-navy-900">{item ? `${item.number}. ${item.title}` : res?.subject}</span>
           </p>
         )}
+        <fieldset disabled={locked} className="grid gap-2 sm:col-span-2 sm:grid-cols-2">
+          <legend className="label">What did the committee make?</legend>
+          {(
+            [
+              ["Recommendation", "Recommendation to Council", "Council must decide on it."],
+              ["Resolution", "Committee resolution", "The committee may decide this itself."],
+            ] as const
+          ).map(([value, label, help]) => (
+            <label key={value} className={`tap flex cursor-pointer gap-2 rounded-lg border p-3 ${kind === value ? "border-navy-900 bg-navy-50" : "border-line"}`}>
+              <input type="radio" name="ce-kind" className="mt-1 size-5 shrink-0" checked={kind === value} onChange={() => setKind(value)} />
+              <span>
+                <span className="block font-semibold">{label}</span>
+                <span className="block text-sm text-muted">{help}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
         <div className="sm:col-span-2">
           <Field
-            label="Resolution made"
+            label="Wording"
             htmlFor="ce-wording"
             error={errors.wording}
-            hint={locked ? "This is a recorded decision, so its wording cannot be changed." : isNewItem ? "Leave empty if the item has not been decided yet." : 'For example: "That the Committee RECOMMENDS…"'}
+            hint={locked ? "This is a recorded decision, so its wording cannot be changed." : isNewItem ? "Leave empty if the item has not been decided yet." : kind === "Recommendation" ? 'For example: "That Council approves the 2027 estimates."' : 'For example: "That the report be adopted."'}
           >
             <textarea id="ce-wording" className="field" rows={4} maxLength={4000} readOnly={locked} value={wording} onChange={(e) => setWording(e.target.value)} />
           </Field>
@@ -283,12 +304,12 @@ function CommitteeEntryDialog({
         <p className="text-sm text-muted sm:col-span-2">
           {movers.length > 0
             ? "Only members marked present at this meeting are listed."
-            : "No member is marked present yet. Members sign in with Attend meeting on their own tablets, or you can record attendance in the Secretary Desk."}
+            : "No member is marked present yet. Members sign in with Attend meeting on their own tablets, or you can record it under Attendance."}
         </p>
         {!locked && (
           <label className="tap flex cursor-pointer items-center gap-3 sm:col-span-2">
             <input type="checkbox" className="size-5 shrink-0" checked={recorded} onChange={(e) => setRecorded(e.target.checked)} />
-            Confirmed in the minutes. Until this is ticked, the resolution shows as a draft.
+            Confirmed in the minutes. Until this is ticked, it shows as a draft.
           </label>
         )}
       </form>

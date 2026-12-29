@@ -1,7 +1,7 @@
 // The one interface every page talks to. Two implementations exist:
 //   HttpApi  - the FastAPI backend (server enforces roles and visibility)
 //   MockApi  - an in-browser store persisted to localStorage, for the
-//              stand-alone Netlify demo. Its role checks are demo-only.
+//              stand-alone demo. Its role checks are demo-only.
 // Pages never import sample data directly.
 
 import type {
@@ -28,6 +28,9 @@ import type {
   MeetingFilters,
   MeetingInput,
   MeetingPatch,
+  Minutes,
+  MinutesInput,
+  MinutesStatusInput,
   RegisterEntry,
   Resolution,
   ResolutionFilters,
@@ -80,6 +83,12 @@ export interface CouncilApi {
   setAttendanceOpen(meetingId: string, open: boolean): Promise<MeetingDetail>;
   /** Mark the signed-in councillor present, with their signature. Returns the meeting with its resolutions. */
   signIn(meetingId: string, signature: Signature): Promise<MeetingDetail>;
+
+  /** The minutes a clerk is working on. */
+  listMinutes(): Promise<Minutes[]>;
+  saveMinutes(meetingId: string, input: MinutesInput): Promise<Minutes>;
+  /** Send to members, take back, or record as confirmed and signed (which closes the meeting's record). */
+  setMinutesStatus(meetingId: string, input: MinutesStatusInput): Promise<MeetingDetail>;
 
   listDocuments(filters?: DocumentFilters): Promise<CouncilDocument[]>;
   getDocument(id: string): Promise<CouncilDocument>;

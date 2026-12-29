@@ -5,7 +5,7 @@ from contextlib import contextmanager
 
 from fastapi import HTTPException, status
 
-from app.services.store import Conflict, NotFound
+from app.services.store import Conflict, NotAllowed, NotFound
 from app.services.supabase import ServiceUnavailable
 
 
@@ -16,6 +16,8 @@ def store_errors() -> Iterator[None]:
         yield
     except NotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found.") from None
+    except NotAllowed:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Your role does not allow this action.") from None
     except Conflict as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
     except ServiceUnavailable:

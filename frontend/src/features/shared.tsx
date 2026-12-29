@@ -110,6 +110,7 @@ export function ResolutionStatusBadges({ res }: { res: Resolution }) {
     <span className="flex flex-wrap gap-1.5">
       <StatusBadge status={res.status} />
       {overdue && <Badge tone="red">Overdue</Badge>}
+      {res.kind === "Recommendation" && <Badge tone="blue">{res.councilDecision ? `Council: ${res.councilDecision}` : "Waiting for Council"}</Badge>}
       {res.recordStatus === "Draft" && <Badge tone="amber">Draft record (not adopted)</Badge>}
     </span>
   );
@@ -119,7 +120,7 @@ export function ResolutionRow({ res, meeting }: { res: Resolution; meeting?: Mee
   return (
     <Link to={`/resolutions/${res.id}`} className="card block p-4 transition hover:border-brand">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-muted">Resolution {res.reference}</span>
+        <span className="text-sm font-semibold text-muted">{res.kind} {res.reference}</span>
         <ResolutionStatusBadges res={res} />
       </div>
       <p className="mt-1 font-semibold text-navy-900">{res.subject}</p>

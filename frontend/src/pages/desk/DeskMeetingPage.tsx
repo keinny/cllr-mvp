@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
-import { ArrowDown, ArrowUp, BookOpenText, CalendarCheck, FilePlus2, FileUp, Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpenText, CalendarCheck, FilePenLine, FilePlus2, FileUp, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { useApp } from "../../app/AppContext";
 import { Badge, Button, ButtonLink, ConfirmDialog, EmptyState, ErrorBlock, FileIcon, LoadingBlock, PageHeader, StatusBadge, Tabs } from "../../components/ui";
 import { useToast } from "../../components/Toast";
@@ -13,7 +13,7 @@ import { AttendanceLockCard, SignatureImage } from "../../features/signIn";
 import { MeetingMeta, ResolutionRow } from "../../features/shared";
 import { formatBytes, formatDateTime, formatShortDate } from "../../lib/format";
 import { errorText, useAsync } from "../../lib/useAsync";
-import { ATTENDANCE_STATUSES, type AgendaItem, type AttendanceStatus, type CouncilDocument, type MeetingDetail, type MeetingStatus } from "../../types";
+import { ATTENDANCE_STATUSES, type AgendaItem, type AttendanceStatus, type CouncilDocument, type DocumentCategory, type MeetingDetail, type MeetingStatus } from "../../types";
 
 type Tab = "agenda" | "papers" | "resolutions" | "attendance" | "register";
 
@@ -67,6 +67,11 @@ export function DeskMeetingPage() {
             <Button onClick={() => setEditing(true)} icon={<Pencil aria-hidden className="size-4" />}>
               Edit details
             </Button>
+            {isCommittee && (
+              <ButtonLink to={`/clerk/meetings/${meeting.id}`} icon={<FilePenLine aria-hidden className="size-5" />}>
+                Write minutes
+              </ButtonLink>
+            )}
             <ButtonLink to={`/meetings/${meeting.id}/pack`} icon={<BookOpenText aria-hidden className="size-5" />}>
               Preview meeting pack
             </ButtonLink>
@@ -271,12 +276,23 @@ function AgendaManager({ detail, reload }: { detail: MeetingDetail; reload: () =
 
 // ------------------------------------------------------------------ Papers
 
-function PapersManager({ detail, reload }: { detail: MeetingDetail; reload: () => void }) {
+export function PapersManager({
+  detail,
+  reload,
+  area = "/desk",
+  categories,
+}: {
+  detail: MeetingDetail;
+  reload: () => void;
+  area?: "/desk" | "/clerk";
+  /** Only these kinds of paper; all of them when left out. */
+  categories?: DocumentCategory[];
+}) {
   const { api } = useApp();
   const toast = useToast();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [archiving, setArchiving] = useState<CouncilDocument | null>(null);
-  const current = detail.documents.filter((d) => d.status !== "Superseded");
+  const current = detail.documents.filter((d) => d.status !== "Superseded" && (!categories || categories.includes(d.category)));
   const itemById = new Map(detail.agenda.map((a) => [a.id, a]));
 
   const update = async (doc: CouncilDocument, patch: Parameters<typeof api.updateDocument>[1], message: string) => {
@@ -297,7 +313,7 @@ function PapersManager({ detail, reload }: { detail: MeetingDetail; reload: () =
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-muted">Draft papers are hidden from councillors until you publish them.</p>
-        <ButtonLink to={`/desk/upload?meetingId=${detail.meeting.id}`} variant="primary" icon={<Upload aria-hidden className="size-5" />}>
+        <ButtonLink to={`${area}/upload?meetingId=${detail.meeting.id}`} variant="primary" icon={<Upload aria-hidden className="size-5" />}>
           Upload document
         </ButtonLink>
       </div>
@@ -305,12 +321,12 @@ function PapersManager({ detail, reload }: { detail: MeetingDetail; reload: () =
         <EmptyState
           title="No papers yet"
           action={
-            <ButtonLink to={`/desk/upload?meetingId=${detail.meeting.id}`} variant="primary">
+            <ButtonLink to={`${area}/upload?meetingId=${detail.meeting.id}`} variant="primary">
               Upload the first paper
             </ButtonLink>
           }
         >
-          Upload the notice, agenda, reports and minutes for this meeting.
+          {categories ? "Upload the signed minutes or the committee's report." : "Upload the notice, agenda, reports and minutes for this meeting."}
         </EmptyState>
       ) : (
         <ul className="space-y-2">
@@ -367,7 +383,7 @@ function PapersManager({ detail, reload }: { detail: MeetingDetail; reload: () =
                         Unpublish
                       </Button>
                     )}
-                    <ButtonLink to={`/desk/upload?meetingId=${detail.meeting.id}&replaces=${doc.id}`} icon={<FilePlus2 aria-hidden className="size-4" />}>
+                    <ButtonLink to={`${area}/upload?meetingId=${detail.meeting.id}&replaces=${doc.id}`} icon={<FilePlus2 aria-hidden className="size-4" />}>
                       New version
                     </ButtonLink>
                     {doc.status !== "Archived" && (
@@ -430,7 +446,7 @@ function ResolutionsManager({ detail, reload }: { detail: MeetingDetail; reload:
 
 // ------------------------------------------------------------------ Attendance
 
-function AttendanceEditor({ detail, councillors, reload }: { detail: MeetingDetail; councillors: { id: string; name: string; ward: string }[]; reload: () => void }) {
+export function AttendanceEditor({ detail, councillors, reload }: { detail: MeetingDetail; councillors: { id: string; name: string; ward: string }[]; reload: () => void }) {
   const { api } = useApp();
   const toast = useToast();
   const initial = Object.fromEntries(detail.attendance.map((a) => [a.councillorId, a.status])) as Record<string, AttendanceStatus>;

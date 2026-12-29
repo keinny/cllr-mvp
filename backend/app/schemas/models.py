@@ -13,7 +13,7 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from pydantic.alias_generators import to_camel
 
-Role = Literal["councillor", "secretary", "management", "admin"]
+Role = Literal["councillor", "clerk", "secretary", "management", "admin"]
 MeetingType = Literal[
     "Ordinary Council Meeting",
     "Special Council Meeting",
@@ -43,6 +43,10 @@ DocumentStatus = Literal["Draft", "Awaiting review", "Published", "Superseded", 
 FileKind = Literal["pdf", "docx", "xlsx", "pptx", "image"]
 ResolutionStatus = Literal["Pending", "In progress", "Completed", "Deferred", "Not implemented"]
 RecordStatus = Literal["Draft", "Recorded"]
+# A committee decides what Council has delegated to it, and recommends the rest to Council.
+ResolutionKind = Literal["Resolution", "Recommendation"]
+CouncilDecision = Literal["Adopted", "Adopted with changes", "Not adopted", "Referred back"]
+MinutesStatus = Literal["Draft", "Circulated", "Confirmed"]
 AttendanceStatus = Literal["Present", "Absent", "Apology received", "Not yet recorded"]
 BudgetType = Literal[
     "Approved annual budget",
@@ -318,6 +322,9 @@ class Resolution(CamelModel):
     target_date: Date | None
     status: ResolutionStatus
     record_status: RecordStatus
+    kind: ResolutionKind = "Resolution"
+    council_decision: CouncilDecision | None = None  # for a recommendation: what Council made of it, and at which meeting
+    council_meeting_id: str | None = None
     proposed_by: str | None = None  # councillor ids
     seconded_by: str | None = None
     progress_notes: list[ProgressNote] = []
@@ -331,6 +338,7 @@ class ResolutionCreate(CamelModel):
     department: Department
     target_date: Date | None = None
     record_status: RecordStatus = "Draft"
+    kind: ResolutionKind = "Resolution"
     proposed_by: str | None = Field(default=None, max_length=40)
     seconded_by: str | None = Field(default=None, max_length=40)
 
@@ -339,6 +347,9 @@ class ResolutionUpdate(CamelModel):
     wording: str | None = Field(default=None, min_length=1, max_length=4000)
     status: ResolutionStatus | None = None
     record_status: RecordStatus | None = None
+    kind: ResolutionKind | None = None
+    council_decision: CouncilDecision | None = None
+    council_meeting_id: str | None = Field(default=None, max_length=40)
     target_date: Date | None = None
     proposed_by: str | None = Field(default=None, max_length=40)
     seconded_by: str | None = Field(default=None, max_length=40)
@@ -475,6 +486,49 @@ class Announcement(CamelModel):
     date: Date
 
 
+MinuteText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=20000)]
+ClockTime = Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+
+
+class MinutesText(CamelModel):
+    """What the clerk writes. Attendance, items and resolutions are taken from their own records."""
+
+    opened_at: ClockTime | None = None
+    closed_at: ClockTime | None = None
+    in_attendance: MinuteText = ""  # officers and guests
+    opening: MinuteText = ""
+    matters_arising: MinuteText = ""
+    item_notes: dict[str, MinuteText] = Field(default={}, max_length=200)  # by agenda item id
+    other_business: MinuteText = ""
+    closing: MinuteText = ""
+
+
+class MinutesUpdate(MinutesText):
+    version: int = Field(ge=0)  # the version the clerk started from; 0 for new minutes
+
+
+class Minutes(MinutesText):
+    meeting_id: str
+    status: MinutesStatus
+    confirmed_on: Date | None = None
+    signed_by: str | None = None
+    version: int
+    updated_at: datetime
+    updated_by: str
+
+
+class MinutesStatusUpdate(CamelModel):
+    status: MinutesStatus
+    confirmed_on: Date | None = None
+    signed_by: str | None = Field(default=None, max_length=200)
+
+    @model_validator(mode="after")
+    def confirmation_is_complete(self) -> "MinutesStatusUpdate":
+        if self.status == "Confirmed" and not (self.confirmed_on and (self.signed_by or "").strip()):
+            raise ValueError("Give the date of confirmation and who signed.")
+        return self
+
+
 class MeetingDetail(CamelModel):
     meeting: Meeting
     agenda: list[AgendaItem]
@@ -482,6 +536,7 @@ class MeetingDetail(CamelModel):
     resolutions: list[Resolution]
     attendance: list[AttendanceRecord]
     access: MeetingAccess
+    minutes: Minutes | None = None
 
 
 class SearchHit(CamelModel):

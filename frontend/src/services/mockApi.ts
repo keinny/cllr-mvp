@@ -9,6 +9,7 @@ import { checkFile } from "../lib/files";
 import { todayIso } from "../lib/format";
 import { ApiError, MAX_UPLOAD_MB, type CouncilApi } from "./api";
 import { clearFiles, getFile, putFile } from "./fileStore";
+import { COUNCIL_MEETING_TYPES } from "../types";
 import type {
   AgendaItem,
   AgendaItemInput,
@@ -26,6 +27,8 @@ import type {
   MeetingFilters,
   MeetingInput,
   MeetingPatch,
+  MinutesInput,
+  MinutesStatusInput,
   MeetingType,
   RegisterEntry,
   Resolution,
@@ -40,8 +43,8 @@ import type {
 } from "../types";
 
 // Bump the version when the sample data changes: browsers then start again from the new seed.
-const STORE_KEY = "councilconnect.demo.store.v6";
-const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2", "councilconnect.demo.store.v3", "councilconnect.demo.store.v4", "councilconnect.demo.store.v5"];
+const STORE_KEY = "councilconnect.demo.store.v7";
+const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2", "councilconnect.demo.store.v3", "councilconnect.demo.store.v4", "councilconnect.demo.store.v5", "councilconnect.demo.store.v6"];
 const SESSION_KEY = "councilconnect.demo.session.v1";
 const SAMPLE_DOCS = `${import.meta.env.BASE_URL}sample-docs/`;
 
@@ -54,6 +57,9 @@ const MEETING_CODES: Record<MeetingType, string> = {
   "Management Meeting": "MGT",
 };
 
+/** What a committee clerk may upload. */
+const CLERK_CATEGORIES = ["Draft minutes", "Confirmed minutes", "Committee report"];
+
 const EDITORS: Role[] = ["secretary", "admin"];
 /** For the store's own lookups. */
 const SYSTEM: DemoUser = { id: "system", name: "System", role: "secretary", title: "", councillorId: null };
@@ -64,7 +70,7 @@ interface StoredState extends SeedData {
   uploadedIds: string[]; // documents whose bytes live in IndexedDB, not /sample-docs
 }
 
-const seed = seedJson as SeedData;
+const seed = seedJson as unknown as SeedData;
 
 function fresh(): StoredState {
   return { ...structuredClone(seed), uploadedIds: [] };
@@ -136,6 +142,15 @@ export class MockApi implements CouncilApi {
     if (this.requireUser().role !== "admin") throw forbidden();
   }
 
+  /** The Secretary, ICT, or for a committee meeting its clerk. */
+  private requireMinuteTaker(meetingId: string | null): DemoUser {
+    const user = this.requireUser();
+    if (user.role !== "clerk") return this.requireEditor();
+    const meeting = this.state.meetings.find((m) => m.id === meetingId);
+    if (!this.canEdit(user, meeting)) throw forbidden();
+    return user;
+  }
+
   private requireEditor(): DemoUser {
     const user = this.requireUser();
     if (!EDITORS.includes(user.role)) throw forbidden();
@@ -144,22 +159,24 @@ export class MockApi implements CouncilApi {
 
   // ------------------------------------------------------------ visibility (same rules as the server)
 
-  private canEdit(viewer: DemoUser) {
+  /** A committee clerk works on committee meetings only. */
+  private canEdit(viewer: DemoUser, meeting: Meeting | undefined) {
+    if (viewer.role === "clerk") return meeting?.type === "Committee Meeting";
     return EDITORS.includes(viewer.role);
   }
   private meetingVisible(m: Meeting, viewer: DemoUser) {
-    return this.canEdit(viewer) || !HIDDEN_MEETING.has(m.status);
+    return this.canEdit(viewer, m) || !HIDDEN_MEETING.has(m.status);
   }
   private docVisible(d: CouncilDocument, viewer: DemoUser) {
-    if (this.canEdit(viewer)) return true;
+    const m = this.state.meetings.find((x) => x.id === d.meetingId);
+    if (this.canEdit(viewer, m)) return true;
     if (!VISIBLE_DOC.has(d.status)) return false;
     if (!d.meetingId) return true;
-    const m = this.state.meetings.find((x) => x.id === d.meetingId);
     return Boolean(m && this.meetingVisible(m, viewer));
   }
   private agendaVisible(a: AgendaItem, viewer: DemoUser) {
-    if (this.canEdit(viewer)) return true;
     const m = this.state.meetings.find((x) => x.id === a.meetingId);
+    if (this.canEdit(viewer, m)) return true;
     return a.status !== "Draft" && Boolean(m && this.meetingVisible(m, viewer));
   }
   private resolutionVisible(r: Resolution, viewer: DemoUser) {
@@ -253,6 +270,7 @@ export class MockApi implements CouncilApi {
       resolutions: this.resolutions(viewer, { meetingId: id }),
       attendance: this.attendanceSeenBy(id, viewer),
       access: this.access(meeting, viewer),
+      minutes: this.minutesSeenBy(meeting, viewer),
     });
   }
 
@@ -283,6 +301,9 @@ export class MockApi implements CouncilApi {
     this.requireEditor();
     const meeting = this.state.meetings.find((m) => m.id === id);
     if (!meeting) throw notFound();
+    if (patch.type && patch.type !== "Committee Meeting" && this.minutesOf(id)) {
+      throw conflict("This meeting has committee minutes, so its type cannot be changed.");
+    }
     this.committeeNamed(patch.committee);
     Object.assign(meeting, patch, { updatedAt: nowIso() });
     if (meeting.type !== "Committee Meeting") meeting.committee = null;
@@ -300,7 +321,8 @@ export class MockApi implements CouncilApi {
 
   async addAgendaItem(meetingId: string, input: AgendaItemInput) {
     await delay();
-    this.requireEditor();
+    this.requireMinuteTaker(meetingId);
+    this.checkNotConfirmed(meetingId);
     if (!this.state.meetings.some((m) => m.id === meetingId)) throw notFound();
     const numbers = this.state.agenda.filter((a) => a.meetingId === meetingId).map((a) => a.number);
     const item: AgendaItem = {
@@ -317,7 +339,8 @@ export class MockApi implements CouncilApi {
 
   async updateAgendaItem(meetingId: string, itemId: string, patch: Partial<AgendaItemInput>) {
     await delay();
-    this.requireEditor();
+    this.requireMinuteTaker(meetingId);
+    this.checkNotConfirmed(meetingId);
     const item = this.state.agenda.find((a) => a.id === itemId && a.meetingId === meetingId);
     if (!item) throw notFound();
     Object.assign(item, patch);
@@ -327,7 +350,8 @@ export class MockApi implements CouncilApi {
 
   async deleteAgendaItem(meetingId: string, itemId: string) {
     await delay();
-    this.requireEditor();
+    this.requireMinuteTaker(meetingId);
+    this.checkNotConfirmed(meetingId);
     const item = this.state.agenda.find((a) => a.id === itemId && a.meetingId === meetingId);
     if (!item) throw notFound();
     this.state.agenda = this.state.agenda.filter((a) => a.id !== itemId);
@@ -337,13 +361,19 @@ export class MockApi implements CouncilApi {
     this.state.resolutions.forEach((r) => {
       if (r.agendaItemId === itemId) r.agendaItemId = null;
     });
+    const minutes = this.minutesOf(meetingId);
+    if (minutes && itemId in minutes.itemNotes) {
+      delete minutes.itemNotes[itemId];
+      minutes.version += 1;
+    }
     this.renumber(meetingId, this.agendaFor(meetingId, SYSTEM).map((a) => a.id));
     this.save();
   }
 
   async reorderAgenda(meetingId: string, itemIds: string[]) {
     await delay();
-    this.requireEditor();
+    this.requireMinuteTaker(meetingId);
+    this.checkNotConfirmed(meetingId);
     const current = new Set(this.state.agenda.filter((a) => a.meetingId === meetingId).map((a) => a.id));
     if (itemIds.length !== current.size || !itemIds.every((id) => current.has(id))) {
       throw conflict("The new order must list every agenda item of the meeting exactly once.");
@@ -370,13 +400,13 @@ export class MockApi implements CouncilApi {
   /** Everyone sees who signed and when; the signature itself only its owner and the Secretariat. */
   private attendanceSeenBy(meetingId: string, viewer: DemoUser): AttendanceRecord[] {
     return this.attendanceFor(meetingId).map(({ signature, ...record }) =>
-      signature && (this.canEdit(viewer) || record.councillorId === viewer.councillorId) ? { ...record, signature } : record,
+      signature && (this.canEdit(viewer, this.state.meetings.find((m) => m.id === meetingId)) || record.councillorId === viewer.councillorId) ? { ...record, signature } : record,
     );
   }
 
   async attendanceRegister(meetingId: string): Promise<RegisterEntry[]> {
     await delay();
-    this.findMeeting(meetingId, this.requireEditor());
+    this.findMeeting(meetingId, this.requireMinuteTaker(meetingId));
     const records = new Map(this.attendanceFor(meetingId).map((r) => [r.councillorId, r]));
     return this.state.councillors
       .filter((c) => records.get(c.id)?.status === "Present")
@@ -420,7 +450,8 @@ export class MockApi implements CouncilApi {
 
   async setAttendance(meetingId: string, records: AttendanceEntry[]) {
     await delay();
-    this.requireEditor();
+    this.requireMinuteTaker(meetingId);
+    this.checkNotConfirmed(meetingId);
     if (!this.state.meetings.some((m) => m.id === meetingId)) throw notFound();
     const merged = new Map(this.attendanceFor(meetingId).map((r) => [r.councillorId, r]));
     records.forEach(({ councillorId, status }) => {
@@ -477,7 +508,8 @@ export class MockApi implements CouncilApi {
   }
 
   async uploadDocument(input: UploadInput, onProgress?: (percent: number) => void) {
-    const user = this.requireEditor();
+    const user = this.requireUser();
+    this.checkClerkPaper(user, input.replacesId, input.meetingId, input.category);
     const check = await checkFile(input.file, MAX_UPLOAD_MB);
     if (!check.ok || !check.kind) throw new ApiError(415, check.message ?? "This file type is not accepted.");
     if (input.meetingId && !this.state.meetings.some((m) => m.id === input.meetingId)) throw notFound();
@@ -528,9 +560,18 @@ export class MockApi implements CouncilApi {
     return structuredClone(doc);
   }
 
+  /** A clerk uploads and changes only the minutes and reports of committee meetings. */
+  private checkClerkPaper(user: DemoUser, docId: string | null, meetingId: string | null, category: string | null) {
+    if (user.role !== "clerk") return void this.requireEditor();
+    const doc = docId ? this.state.documents.find((d) => d.id === docId) : undefined;
+    if (doc && (!CLERK_CATEGORIES.includes(doc.category) || (meetingId && doc.meetingId !== meetingId))) throw forbidden();
+    if (category && !CLERK_CATEGORIES.includes(category)) throw forbidden();
+    this.requireMinuteTaker(doc?.meetingId ?? meetingId);
+  }
+
   async updateDocument(id: string, patch: DocumentPatch) {
     await delay();
-    this.requireEditor();
+    this.checkClerkPaper(this.requireUser(), id, null, null);
     const doc = this.state.documents.find((d) => d.id === id);
     if (!doc) throw notFound();
     if (doc.status === "Superseded" && patch.status) {
@@ -589,9 +630,10 @@ export class MockApi implements CouncilApi {
 
   async createResolution(input: ResolutionInput) {
     await delay();
-    this.requireEditor();
+    this.requireMinuteTaker(input.meetingId);
     const meeting = this.state.meetings.find((m) => m.id === input.meetingId);
     if (!meeting) throw notFound();
+    this.checkNotConfirmed(meeting.id);
     const item = input.agendaItemId ? this.state.agenda.find((a) => a.id === input.agendaItemId) : undefined;
     if (input.agendaItemId && (!item || item.meetingId !== meeting.id)) {
       throw conflict("The agenda item does not belong to the selected meeting.");
@@ -604,8 +646,12 @@ export class MockApi implements CouncilApi {
       status: "Pending",
       dateAdopted: input.recordStatus === "Recorded" ? meeting.date : null,
       progressNotes: [],
+      kind: "Resolution",
+      councilDecision: null,
+      councilMeetingId: null,
       ...input,
     };
+    this.checkRecommendation(res, meeting);
     this.state.resolutions.push(res);
     item?.relatedResolutionIds.push(res.id);
     this.save();
@@ -614,9 +660,9 @@ export class MockApi implements CouncilApi {
 
   async updateResolution(id: string, patch: ResolutionPatch) {
     await delay();
-    const user = this.requireEditor();
     const res = this.state.resolutions.find((r) => r.id === id);
     if (!res) throw notFound();
+    const user = this.requireMinuteTaker(res.meetingId);
     const { progressNote, ...changes } = patch;
     if (changes.wording !== undefined && changes.wording !== res.wording && res.recordStatus === "Recorded") {
       throw conflict("The wording of a recorded decision cannot be changed.");
@@ -625,6 +671,11 @@ export class MockApi implements CouncilApi {
       const next = { ...res, ...changes };
       this.checkMovers(this.state.meetings.find((m) => m.id === res.meetingId), next.proposedBy, next.secondedBy, [res.proposedBy, res.secondedBy]);
     }
+    const moved = (key: "proposedBy" | "secondedBy") => changes[key] !== undefined && changes[key] !== res[key];
+    if (moved("proposedBy") || moved("secondedBy")) this.checkNotConfirmed(res.meetingId);
+    if (changes.kind && changes.kind !== res.kind && res.recordStatus === "Recorded") throw conflict("A recorded decision cannot be changed.");
+    const home = this.state.meetings.find((m) => m.id === res.meetingId);
+    if (home && ("kind" in changes || "councilDecision" in changes || "councilMeetingId" in changes)) this.checkRecommendation({ ...res, ...changes }, home);
     if (changes.recordStatus === "Recorded" && !res.dateAdopted) {
       res.dateAdopted = this.state.meetings.find((m) => m.id === res.meetingId)?.date ?? todayIso();
     }
@@ -647,6 +698,88 @@ export class MockApi implements CouncilApi {
       }
     }
     if (proposedBy && proposedBy === secondedBy) throw conflict("The proposer and the seconder must be different councillors.");
+  }
+
+  // ------------------------------------------------------------ minutes of committee meetings
+
+  private minutesOf(meetingId: string) {
+    return this.state.minutes.find((m) => m.meetingId === meetingId);
+  }
+
+  private minutesSeenBy(meeting: Meeting, viewer: DemoUser) {
+    const minutes = this.minutesOf(meeting.id);
+    if (!minutes) return null;
+    if (this.canEdit(viewer, meeting)) return minutes;
+    return minutes.status === "Draft" || this.access(meeting, viewer).locked ? null : minutes;
+  }
+
+  private checkNotConfirmed(meetingId: string) {
+    if (this.minutesOf(meetingId)?.status === "Confirmed") {
+      throw conflict("The minutes of this meeting are confirmed and signed, so its record cannot be changed.");
+    }
+  }
+
+  private checkRecommendation(res: Resolution, meeting: Meeting) {
+    if (res.kind === "Recommendation") {
+      if (meeting.type !== "Committee Meeting") throw conflict("Only a committee makes recommendations to Council.");
+    } else if (res.councilDecision || res.councilMeetingId) throw conflict("Council's decision is recorded on recommendations only.");
+    if (res.councilDecision && !res.councilMeetingId) throw conflict("Choose the Council meeting that decided on it.");
+    if (res.councilMeetingId) {
+      const council = this.state.meetings.find((m) => m.id === res.councilMeetingId);
+      if (!council || !COUNCIL_MEETING_TYPES.includes(council.type) || council.date < meeting.date) {
+        throw conflict("Choose a Council meeting held on or after the committee's meeting.");
+      }
+    }
+  }
+
+  async listMinutes() {
+    await delay();
+    const user = this.requireUser();
+    if (user.role !== "clerk") this.requireEditor();
+    return structuredClone(this.state.minutes);
+  }
+
+  async saveMinutes(meetingId: string, { version, ...text }: MinutesInput) {
+    await delay();
+    const user = this.requireMinuteTaker(meetingId);
+    if (this.findMeeting(meetingId, user).type !== "Committee Meeting") throw conflict("Minutes are written here for committee meetings only.");
+    this.checkNotConfirmed(meetingId);
+    const before = this.minutesOf(meetingId);
+    if (Object.keys(text.itemNotes).some((id) => !this.state.agenda.some((a) => a.id === id && a.meetingId === meetingId))) {
+      throw conflict("An item of this meeting was removed. Open the minutes again.");
+    }
+    if (version !== (before?.version ?? 0)) {
+      throw conflict("Someone else has saved these minutes since you opened them. Copy your text, then open the minutes again.");
+    }
+    const saved = {
+      ...(before ?? { meetingId, status: "Draft" as const, confirmedOn: null, signedBy: null }),
+      ...text,
+      version: version + 1,
+      updatedAt: nowIso(),
+      updatedBy: user.name,
+    };
+    this.state.minutes = [...this.state.minutes.filter((m) => m !== before), saved];
+    this.save();
+    return structuredClone(saved);
+  }
+
+  async setMinutesStatus(meetingId: string, input: MinutesStatusInput) {
+    await delay();
+    const user = this.requireMinuteTaker(meetingId);
+    const meeting = this.findMeeting(meetingId, user);
+    const minutes = this.minutesOf(meetingId);
+    if (!minutes) throw conflict("Write the minutes first.");
+    this.checkNotConfirmed(meetingId);
+    if (input.status === "Confirmed") {
+      if (minutes.status !== "Circulated") throw conflict("Send the minutes to members before they are confirmed.");
+      if (input.confirmedOn < meeting.date || input.confirmedOn > todayIso()) throw conflict("The date of confirmation must be between the meeting and today.");
+      for (const r of this.state.resolutions) {
+        if (r.meetingId === meetingId && r.recordStatus === "Draft") Object.assign(r, { recordStatus: "Recorded", dateAdopted: r.dateAdopted ?? meeting.date });
+      }
+    }
+    Object.assign(minutes, input, { version: minutes.version + 1, updatedAt: nowIso(), updatedBy: user.name });
+    this.save();
+    return this.getMeeting(meetingId);
   }
 
   // ------------------------------------------------------------ committees and councillors (Settings, ICT only)

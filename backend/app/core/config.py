@@ -34,13 +34,16 @@ class Settings(BaseSettings):
     environment: Literal["development", "test", "production"] = "development"
     app_name: str = "CouncilConnect API"
 
-    # Comma-separated in the environment, e.g. "http://localhost:5173,https://councilconnect.netlify.app"
+    # Comma-separated in the environment, e.g. "http://localhost:5173". Not needed when the website is served from here
     cors_origins: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
     )
     allowed_hosts: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["localhost", "127.0.0.1", "testserver"]
     )
+
+    render_external_hostname: str = ""  # Render sets this to the address it gave the service
+    website_dir: Path | None = None  # the built website to serve, normally ../frontend/dist; empty for the API alone
 
     secret_key: str = ""
     session_minutes: int = Field(default=60, ge=5, le=12 * 60)
@@ -83,6 +86,8 @@ class Settings(BaseSettings):
             log.warning("SECRET_KEY not set: using a random per-process key (development only)")
         elif len(self.secret_key) < 32:
             raise ValueError("SECRET_KEY must be at least 32 characters")
+        if self.render_external_hostname and self.render_external_hostname not in self.allowed_hosts:
+            self.allowed_hosts.append(self.render_external_hostname)
         if self.cookie_samesite == "none" and not self.cookie_secure:
             raise ValueError("COOKIE_SAMESITE=none requires COOKIE_SECURE=true")
         if "*" in self.cors_origins:

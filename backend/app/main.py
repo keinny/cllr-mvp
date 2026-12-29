@@ -15,6 +15,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from app.api.v1 import accounts, auth, documents, meetings, records
 from app.core.config import Settings, get_settings
 from app.core.middleware import SecurityHeadersMiddleware, install_error_handlers
+from app.core.website import add_website
 from app.schemas.models import Health
 from app.services.container import Services, build_services
 
@@ -55,7 +56,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     app.add_api_route("/health", health, methods=["GET"], response_model=Health, tags=["health"])
 
     v1 = APIRouter(prefix="/api/v1")
-    # Also under /api/v1 so a same-origin proxy (Netlify / Vite) that only forwards /api/* can reach it.
+    # Also under /api/v1 so a same-origin proxy (Vite) that only forwards /api/* can reach it.
     v1.add_api_route("/health", health, methods=["GET"], response_model=Health, tags=["health"])
     v1.include_router(auth.router)
     v1.include_router(accounts.router)
@@ -63,6 +64,8 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     v1.include_router(documents.router)
     v1.include_router(records.router)
     app.include_router(v1)
+    if settings.website_dir:
+        add_website(app, settings.website_dir)
     return app
 
 

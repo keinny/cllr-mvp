@@ -128,8 +128,8 @@ describe("app", () => {
     await user.selectOptions(screen.getByLabelText("Seconded by"), "Cllr. Grey");
     await user.type(screen.getByLabelText("Item"), "Bridge repairs");
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByText("Write the resolution.")).toBeInTheDocument();
-    await user.type(screen.getByLabelText("Resolution made"), "That the bridge be repaired.");
+    expect(await screen.findByText("Write the wording.")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Wording"), "That the bridge be repaired.");
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("heading", { name: "4. Bridge repairs" })).toBeInTheDocument();
     expect(await screen.findByText("That the bridge be repaired.")).toBeInTheDocument();

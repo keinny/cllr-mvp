@@ -87,6 +87,8 @@ const STATUS_TONE: Record<string, Tone> = {
   Present: "green",
   Discussed: "green",
   "Confirmed minutes": "green",
+  Confirmed: "green",
+  Circulated: "blue",
   "In progress": "blue",
   Draft: "amber",
   "Awaiting review": "amber",

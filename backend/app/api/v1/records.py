@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.api.deps import store_errors
 from app.core.config import Settings, get_settings
-from app.core.security import admins, any_signed_in, csrf_guard, editors, get_store
+from app.core.security import admins, any_signed_in, csrf_guard, get_store, minute_takers
 from app.schemas.models import (
     ActivityEntry,
     AdminOverview,
@@ -19,6 +19,7 @@ from app.schemas.models import (
     Councillor,
     CouncillorInput,
     CouncillorProfile,
+    Minutes,
     Resolution,
     ResolutionCreate,
     ResolutionStatus,
@@ -47,8 +48,9 @@ def list_resolutions(
 
 
 @router.post("/resolutions", response_model=Resolution, status_code=status.HTTP_201_CREATED, tags=["resolutions"])
-def create_resolution(body: ResolutionCreate, _: User = Depends(editors), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+def create_resolution(body: ResolutionCreate, user: User = Depends(minute_takers), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
     with store_errors():
+        store.check_clerk(user, body.meeting_id)
         return store.add_resolution(body.model_dump(by_alias=True))
 
 
@@ -59,9 +61,15 @@ def get_resolution(res_id: str, user: User = Depends(any_signed_in), store: Reco
 
 
 @router.patch("/resolutions/{res_id}", response_model=Resolution, tags=["resolutions"])
-def update_resolution(res_id: str, body: ResolutionUpdate, user: User = Depends(editors), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+def update_resolution(res_id: str, body: ResolutionUpdate, user: User = Depends(minute_takers), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
     with store_errors():
+        store.check_clerk(user, store.get_resolution(res_id, user)["meetingId"])
         return store.update_resolution(res_id, body.model_dump(by_alias=True, exclude_unset=True), user["name"])
+
+
+@router.get("/minutes", response_model=list[Minutes], tags=["minutes"])
+def list_minutes(user: User = Depends(minute_takers), store: RecordsSession = Depends(get_store)) -> list[dict[str, Any]]:
+    return store.list_minutes(user)
 
 
 @router.get("/archive", response_model=list[SearchHit], tags=["archive"])

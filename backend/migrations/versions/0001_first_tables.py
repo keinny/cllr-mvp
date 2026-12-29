@@ -18,7 +18,7 @@ depends_on = None
 
 TABLES = [
     "accounts", "agenda_item_resolutions", "agenda_items", "announcements", "app_state", "attendance", "audit_log", "committees",
-    "councillor_committees", "councillor_contacts", "councillors", "documents", "meetings", "progress_notes", "resolutions",
+    "councillor_committees", "councillor_contacts", "councillors", "documents", "meetings", "minutes", "progress_notes", "resolutions",
 ]
 
 
@@ -101,7 +101,7 @@ def upgrade() -> None:
     sa.Column('session_version', sa.Integer(), server_default=sa.text('1'), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.CheckConstraint("(role = 'councillor') = (councillor_id IS NOT NULL)", name=op.f('ck_accounts_councillor_link')),
-    sa.CheckConstraint("role IN ('councillor', 'secretary', 'management', 'admin')", name=op.f('ck_accounts_known_role')),
+    sa.CheckConstraint("role IN ('councillor', 'clerk', 'secretary', 'management', 'admin')", name=op.f('ck_accounts_known_role')),
     sa.CheckConstraint('email = lower(email)', name=op.f('ck_accounts_email_lowercase')),
     sa.ForeignKeyConstraint(['councillor_id'], ['councilconnect.councillors.id'], name=op.f('fk_accounts_councillor_id'), ondelete='RESTRICT'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_accounts')),
@@ -182,6 +182,27 @@ def upgrade() -> None:
     )
     op.create_index(op.f('ix_documents_meeting_id'), 'documents', ['meeting_id'], unique=False, schema='councilconnect')
     op.create_index(op.f('ix_documents_version_group_id'), 'documents', ['version_group_id'], unique=False, schema='councilconnect')
+    op.create_table('minutes',
+    sa.Column('meeting_id', sa.Text(), nullable=False),
+    sa.Column('status', sa.Text(), nullable=False),
+    sa.Column('opened_at', sa.Text(), nullable=True),
+    sa.Column('closed_at', sa.Text(), nullable=True),
+    sa.Column('in_attendance', sa.Text(), nullable=False),
+    sa.Column('opening', sa.Text(), nullable=False),
+    sa.Column('matters_arising', sa.Text(), nullable=False),
+    sa.Column('item_notes', postgresql.JSONB(astext_type=sa.Text()), nullable=False),
+    sa.Column('other_business', sa.Text(), nullable=False),
+    sa.Column('closing', sa.Text(), nullable=False),
+    sa.Column('confirmed_on', sa.Date(), nullable=True),
+    sa.Column('signed_by', sa.Text(), nullable=True),
+    sa.Column('version', sa.Integer(), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('updated_by', sa.Text(), nullable=False),
+    sa.Column('seq', sa.BigInteger(), sa.Identity(always=True), nullable=False),
+    sa.ForeignKeyConstraint(['meeting_id'], ['councilconnect.meetings.id'], name=op.f('fk_minutes_meeting_id'), ondelete='RESTRICT'),
+    sa.PrimaryKeyConstraint('meeting_id', name=op.f('pk_minutes')),
+    schema='councilconnect'
+    )
     op.create_table('resolutions',
     sa.Column('id', sa.Text(), nullable=False),
     sa.Column('reference', sa.Text(), nullable=False),
@@ -196,10 +217,14 @@ def upgrade() -> None:
     sa.Column('target_date', sa.Date(), nullable=True),
     sa.Column('status', sa.Text(), nullable=False),
     sa.Column('record_status', sa.Text(), nullable=False),
+    sa.Column('kind', sa.Text(), server_default='Resolution', nullable=False),
+    sa.Column('council_decision', sa.Text(), nullable=True),
+    sa.Column('council_meeting_id', sa.Text(), nullable=True),
     sa.Column('seq', sa.BigInteger(), sa.Identity(always=True), nullable=False),
     sa.CheckConstraint('proposed_by <> seconded_by', name=op.f('ck_resolutions_different_movers')),
     sa.ForeignKeyConstraint(['agenda_item_id'], ['councilconnect.agenda_items.id'], name=op.f('fk_resolutions_agenda_item_id'), ondelete='SET NULL'),
     sa.ForeignKeyConstraint(['meeting_id'], ['councilconnect.meetings.id'], name=op.f('fk_resolutions_meeting_id'), ondelete='RESTRICT'),
+    sa.ForeignKeyConstraint(['council_meeting_id'], ['councilconnect.meetings.id'], name=op.f('fk_resolutions_council_meeting_id'), ondelete='RESTRICT'),
     sa.ForeignKeyConstraint(['proposed_by'], ['councilconnect.councillors.id'], name=op.f('fk_resolutions_proposed_by'), ondelete='RESTRICT'),
     sa.ForeignKeyConstraint(['seconded_by'], ['councilconnect.councillors.id'], name=op.f('fk_resolutions_seconded_by'), ondelete='RESTRICT'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_resolutions')),
@@ -236,6 +261,7 @@ def downgrade() -> None:
     op.drop_table('agenda_item_resolutions', schema='councilconnect')
     op.drop_index(op.f('ix_resolutions_meeting_id'), table_name='resolutions', schema='councilconnect')
     op.drop_table('resolutions', schema='councilconnect')
+    op.drop_table('minutes', schema='councilconnect')
     op.drop_index(op.f('ix_documents_version_group_id'), table_name='documents', schema='councilconnect')
     op.drop_index(op.f('ix_documents_meeting_id'), table_name='documents', schema='councilconnect')
     op.drop_table('documents', schema='councilconnect')

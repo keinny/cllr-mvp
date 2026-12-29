@@ -16,6 +16,13 @@
       "councillorId": null
     },
     {
+      "id": "clerk-olive",
+      "name": "Ms. Olive",
+      "role": "clerk",
+      "title": "Committee Clerk",
+      "councillorId": null
+    },
+    {
       "id": "mgmt-siame",
       "name": "Mr. Brown",
       "role": "management",
@@ -2345,6 +2352,9 @@
       "targetDate": "2026-12-17",
       "status": "Pending",
       "recordStatus": "Draft",
+      "kind": "Recommendation",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c06",
       "secondedBy": "c04",
       "progressNotes": [
@@ -2367,6 +2377,9 @@
       "targetDate": "2027-03-31",
       "status": "In progress",
       "recordStatus": "Recorded",
+      "kind": "Resolution",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c04",
       "secondedBy": "c08",
       "progressNotes": [
@@ -2389,6 +2402,9 @@
       "targetDate": "2026-12-01",
       "status": "Completed",
       "recordStatus": "Recorded",
+      "kind": "Resolution",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c08",
       "secondedBy": "c04",
       "progressNotes": [
@@ -2411,6 +2427,9 @@
       "targetDate": null,
       "status": "Deferred",
       "recordStatus": "Recorded",
+      "kind": "Resolution",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c05",
       "secondedBy": "c07",
       "progressNotes": []
@@ -2427,6 +2446,9 @@
       "targetDate": "2026-11-30",
       "status": "In progress",
       "recordStatus": "Recorded",
+      "kind": "Resolution",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c03",
       "secondedBy": "c09",
       "progressNotes": [
@@ -2454,6 +2476,9 @@
       "targetDate": "2026-10-31",
       "status": "Completed",
       "recordStatus": "Recorded",
+      "kind": "Resolution",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c07",
       "secondedBy": "c04",
       "progressNotes": [
@@ -2476,6 +2501,9 @@
       "targetDate": "2026-09-30",
       "status": "Not implemented",
       "recordStatus": "Recorded",
+      "kind": "Resolution",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c10",
       "secondedBy": "c02",
       "progressNotes": [
@@ -2498,6 +2526,9 @@
       "targetDate": "2026-11-30",
       "status": "In progress",
       "recordStatus": "Recorded",
+      "kind": "Resolution",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c05",
       "secondedBy": "c03",
       "progressNotes": [
@@ -2520,6 +2551,9 @@
       "targetDate": "2026-09-30",
       "status": "Pending",
       "recordStatus": "Recorded",
+      "kind": "Resolution",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c04",
       "secondedBy": "c06",
       "progressNotes": []
@@ -2536,6 +2570,9 @@
       "targetDate": "2026-01-01",
       "status": "Completed",
       "recordStatus": "Recorded",
+      "kind": "Resolution",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c02",
       "secondedBy": "c10",
       "progressNotes": []
@@ -2552,6 +2589,9 @@
       "targetDate": "2026-06-30",
       "status": "Completed",
       "recordStatus": "Recorded",
+      "kind": "Resolution",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c04",
       "secondedBy": "c05",
       "progressNotes": [
@@ -2574,6 +2614,9 @@
       "targetDate": "2027-03-31",
       "status": "In progress",
       "recordStatus": "Recorded",
+      "kind": "Resolution",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c12",
       "secondedBy": "c03",
       "progressNotes": [
@@ -2596,6 +2639,9 @@
       "targetDate": "2027-02-28",
       "status": "Pending",
       "recordStatus": "Recorded",
+      "kind": "Recommendation",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c06",
       "secondedBy": "c04",
       "progressNotes": []
@@ -2612,6 +2658,9 @@
       "targetDate": "2027-04-30",
       "status": "In progress",
       "recordStatus": "Recorded",
+      "kind": "Resolution",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c03",
       "secondedBy": "c09",
       "progressNotes": []
@@ -2628,6 +2677,9 @@
       "targetDate": "2027-03-31",
       "status": "Pending",
       "recordStatus": "Recorded",
+      "kind": "Recommendation",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c06",
       "secondedBy": "c12",
       "progressNotes": []
@@ -2644,6 +2696,9 @@
       "targetDate": "2026-12-15",
       "status": "In progress",
       "recordStatus": "Recorded",
+      "kind": "Resolution",
+      "councilDecision": null,
+      "councilMeetingId": null,
       "proposedBy": "c05",
       "secondedBy": "c08",
       "progressNotes": [
@@ -3069,6 +3124,49 @@
       }
     ]
   },
+  "minutes": [
+    {
+      "meetingId": "m-2026-12-fgp",
+      "status": "Circulated",
+      "openedAt": "09:30",
+      "closedAt": "11:45",
+      "inAttendance": "Director of Finance\nChief Internal Auditor\nCommittee Clerk",
+      "opening": "The Chairperson called the meeting to order and the notice of meeting was read. No interest was declared.",
+      "mattersArising": "There were no matters arising.",
+      "itemNotes": {
+        "m-2026-12-fgp-a01": "The Director of Finance presented the 2027 draft budget estimates for the consideration of the Committee.\n\nMembers observed that the estimate for market fees was higher than collections in 2026 and asked for it to be revised.",
+        "m-2026-12-fgp-a02": "The Director of Finance reported on revenue and expenditure for July to September 2026. The report was noted."
+      },
+      "otherBusiness": "There was no other business.",
+      "closing": "There being no other business, the Chairperson closed the meeting.",
+      "confirmedOn": null,
+      "signedBy": null,
+      "version": 1,
+      "updatedAt": "2026-12-04T10:00:00+02:00",
+      "updatedBy": "Ms. Olive"
+    },
+    {
+      "meetingId": "m-2026-11-hrm",
+      "status": "Confirmed",
+      "openedAt": "10:00",
+      "closedAt": "12:10",
+      "inAttendance": "Director of Human Resources\nCommittee Clerk",
+      "opening": "The Chairperson called the meeting to order and the notice of meeting was read. No interest was declared.",
+      "mattersArising": "There were no matters arising.",
+      "itemNotes": {
+        "m-2026-11-hrm-a01": "The Director of Human Resources reported on vacant and frozen positions. Members were concerned that critical positions had been vacant for over a year.",
+        "m-2026-11-hrm-a02": "The proposed training plan for 2027 was presented and noted.",
+        "m-2026-11-hrm-a03": "The item was deferred to the next meeting to allow the Director to bring up-to-date figures."
+      },
+      "otherBusiness": "There was no other business.",
+      "closing": "There being no other business, the Chairperson closed the meeting.",
+      "confirmedOn": "2026-12-10",
+      "signedBy": "Cllr. Yellow, Chairperson",
+      "version": 1,
+      "updatedAt": "2026-12-04T10:00:00+02:00",
+      "updatedBy": "Ms. Olive"
+    }
+  ],
   "announcements": [
     {
       "id": "n1",
