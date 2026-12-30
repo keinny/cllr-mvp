@@ -172,6 +172,23 @@ describe("app", () => {
     expect(screen.queryByRole("button", { name: "Unlock Attend meeting" })).not.toBeInTheDocument();
   });
 
+  it("lets ICT give equipment to a councillor, who sees it on their profile", async () => {
+    const user = userEvent.setup();
+    const { api } = await renderAs("admin-kalaba", "/settings?tab=equipment");
+    await screen.findByText("With councillors (5)");
+    await user.click(screen.getByRole("button", { name: "Add equipment" }));
+    const dialog = within(screen.getByRole("dialog"));
+    await user.selectOptions(dialog.getByLabelText("Councillor"), "Cllr. Yellow");
+    await user.selectOptions(dialog.getByLabelText("Type"), "Laptop");
+    await user.type(dialog.getByLabelText("Make and model"), "Office laptop");
+    await user.click(dialog.getByRole("button", { name: "Add equipment" }));
+    expect(await screen.findByRole("button", { name: "Edit Office laptop, Cllr. Yellow" })).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Councillors" }));
+    expect(await screen.findByText("Council equipment: Tablet, SIM card or modem, Laptop")).toBeInTheDocument();
+    await api.login("cllr-mulenga");
+    expect((await api.councillorProfile("c04")).equipment!.map((e) => e.name)).toContain("Office laptop");
+  });
+
   it("shows the Secretary who attended, with ward, phone number and email", async () => {
     const { api } = await renderAs("sec-mwale", "/desk/meetings/m-2026-11-hrm?tab=register");
     const row = (await screen.findByText("Cllr. Yellow")).closest("tr")!;

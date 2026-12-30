@@ -21,6 +21,8 @@ from app.schemas.models import (
     Councillor,
     CouncillorInput,
     CouncillorProfile,
+    Equipment,
+    EquipmentInput,
     Minutes,
     Resolution,
     ResolutionCreate,
@@ -114,6 +116,30 @@ def update_councillor(councillor_id: str, body: CouncillorInput, _: User = Depen
     if services.accounts:
         services.accounts.follow_councillor(councillor)
     return councillor
+
+
+@router.get("/equipment", response_model=list[Equipment], tags=["admin"])
+def equipment(_: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> list[dict[str, Any]]:
+    return store.list_equipment()
+
+
+@router.post("/equipment", response_model=Equipment, status_code=status.HTTP_201_CREATED, tags=["admin"])
+def add_equipment(body: EquipmentInput, _: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        return store.add_equipment(body.model_dump(by_alias=True, mode="json"))
+
+
+@router.put("/equipment/{equipment_id}", response_model=Equipment, tags=["admin"])
+def update_equipment(equipment_id: str, body: EquipmentInput, _: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        return store.update_equipment(equipment_id, body.model_dump(by_alias=True, mode="json"))
+
+
+@router.delete("/equipment/{equipment_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["admin"])
+def remove_equipment(equipment_id: str, _: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> Response:
+    with store_errors():
+        store.remove_equipment(equipment_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/committees", response_model=list[Committee], tags=["reference"])

@@ -248,6 +248,27 @@ describe("changing committees and councillors", () => {
     }
   });
 
+  it("tracks council equipment, one holder at a time", async () => {
+    localStorage.clear();
+    const api = new MockApi(localStorage);
+    await api.login("admin-kalaba");
+    const { id, ...input } = (await api.equipment())[0]!;
+    const next = { ...input, councillorId: "c05", serialNumber: input.serialNumber.toLowerCase() };
+    await expect(api.addEquipment(next)).rejects.toThrow("Cllr. Yellow still has");
+    await expect(api.updateEquipment(id, { ...input, returnedOn: "2026-01-01" })).rejects.toThrow("before the date");
+    await api.updateEquipment(id, { ...input, returnedOn: "2026-12-01" });
+    const made = await api.addEquipment(next);
+    expect((await api.councillorProfile("c05")).equipment).toEqual([made]);
+    await api.removeEquipment(made.id);
+
+    await api.login("sec-mwale");
+    expect((await api.councillorProfile("c05")).equipment).toEqual([]);
+    await expect(api.equipment()).rejects.toThrow("role");
+    await api.login("cllr-mulenga");
+    expect((await api.councillorProfile("c04")).equipment).toHaveLength(2);
+    expect((await api.councillorProfile("c01")).equipment).toBeNull();
+  });
+
   it("is for ICT only", async () => {
     const api = new MockApi(localStorage);
     await api.login("sec-mwale");

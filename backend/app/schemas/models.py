@@ -72,9 +72,12 @@ Department = Literal[
 CommitteeKind = Literal["Standing", "Special"]
 # The groups that share a council's proportional representation seats: Electoral Process Act, s. 36E(2).
 PrCategory = Literal["Women", "Youth", "Persons with disabilities"]
+EquipmentKind = Literal["Tablet", "Laptop", "Phone", "SIM card or modem", "Other"]
 
 ShortText = Field(min_length=1, max_length=200)
 TrimmedText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+OptionalText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 
 
 class CamelModel(BaseModel):
@@ -431,8 +434,32 @@ class CommitteeCreate(CommitteeUpdate):
     code: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z]{2,5}$")]
 
 
+class EquipmentInput(CamelModel):
+    """Council property given to a councillor, and when it came back."""
+
+    councillor_id: str = Field(min_length=1, max_length=40)
+    kind: EquipmentKind
+    name: TrimmedText
+    serial_number: OptionalText = ""
+    asset_number: OptionalText = ""
+    issued_on: Date
+    returned_on: Date | None = None
+    note: OptionalText = ""
+
+    @model_validator(mode="after")
+    def returned_after_issue(self) -> "EquipmentInput":
+        if self.returned_on and self.returned_on < self.issued_on:
+            raise ValueError("The return date cannot be before the date it was given.")
+        return self
+
+
+class Equipment(EquipmentInput):
+    id: str
+
+
 class CouncillorProfile(CamelModel):
     councillor: Councillor
+    equipment: list[Equipment] | None  # None when the viewer may not see it
     proposed: list[Resolution]
     seconded: list[Resolution]
     # Recorded decisions of meetings where the councillor was marked present.

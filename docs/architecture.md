@@ -61,6 +61,7 @@ Tables live in the `councilconnect` schema (`db/tables.py`) and change only thro
 - ICT keeps the committees, their members and the councillors in Settings; the first list is in `app/sample_data/seed.py`. A committee's code is part of its meeting references, so it is fixed. A new name also goes on its earlier meetings. A committee with meetings on record cannot be removed. The Local Government Act No. 2 of 2019 (Third Schedule, paragraph 10) requires only a finance committee and lets each council set up others; the ministry's Standing Orders for Councils in Zambia (2021) add a required Audit Committee and give terms of reference for the other standing committees. The labels follow Mongu Municipal Council's Standing Committees page, which combines legal, planning and engineering in one committee. The CDF Act No. 1 of 2024 sets up the CDF committee.
 - At a committee meeting only members marked *Present* can propose or second. Names already on the record are not checked again when attendance is corrected later.
 - A councillor is elected for a ward or by proportional representation, never both (the database checks this too). The Electoral Process (Amendment) Act No. 12 of 2026 shares a council's proportional representation seats among women, youth and persons with disabilities (s. 36E(2)); those seats belong to no ward. Everyone sees that a councillor was elected this way. The category is returned only to Secretary, Admin and the councillor, because a disability is sensitive personal data. The app does not check how many seats each category has.
+- Council equipment given to councillors is kept by Admin. A councillor's profile returns it only to that councillor, Secretary and Admin (`null` for others). An item with a serial number can be out with one councillor at a time.
 - Councillors' phone numbers and emails are personal data: they are kept apart from the councillor list and returned only by the attendance register, to Secretary and Admin, and to the clerk for committee meetings. The sample ones are made up. In the live version they are in their own table, `councillor_contacts`.
 - **The committee clerk** (role `clerk`) keeps the record of *Committee Meeting*s only: agenda, attendance, minutes, resolutions and recommendations, and uploads in the categories *Draft minutes*, *Confirmed minutes* and *Committee report*. Anything else gets 403. The clerk cannot make or publish meetings.
 - **Minutes** of a committee meeting go *Draft* → *Circulated* → *Confirmed*. Drafts are seen only by the clerk, Secretary and Admin; from *Circulated* on, by everyone who may see the meeting's resolutions. Confirming needs a date and who signed, records every draft resolution of the meeting, and locks the minutes, agenda, attendance and movers for good. Saving carries a version number, so two people cannot overwrite each other.
@@ -100,7 +101,9 @@ Versioned under `/api/v1` (plus `/health`). Swagger UI at `/docs` in development
 | GET | `/councillors`, `/committees`, `/announcements` | all |
 | POST, PUT | `/councillors`, `/councillors/{id}` | admin |
 | POST, PUT, DELETE | `/committees`, `/committees/{code}` (name, kind and members together) | admin |
-| GET | `/councillors/{id}/profile` (committees, motions, decisions at meetings attended) | all |
+| GET, POST | `/equipment` | admin |
+| PUT, DELETE | `/equipment/{id}` | admin |
+| GET | `/councillors/{id}/profile` (committees, equipment for those who may see it, motions, decisions at meetings attended) | all |
 | GET | `/admin/overview`, `/admin/activity` | admin |
 
 "Editors" = Council Secretary and System Administrator. "Minute takers" = editors, and the committee clerk within the limits above.

@@ -17,6 +17,8 @@ import type {
   Councillor,
   CouncillorInput,
   CouncillorProfile,
+  Equipment,
+  EquipmentInput,
   CouncilDocument,
   DocumentFilters,
   DocumentPatch,
@@ -264,6 +266,18 @@ export class HttpApi implements CouncilApi {
   }
   updateCouncillor(id: string, input: CouncillorInput) {
     return this.request<Councillor>(`/councillors/${encodeURIComponent(id)}`, this.json("PUT", input));
+  }
+  equipment() {
+    return this.request<Equipment[]>("/equipment");
+  }
+  addEquipment(input: EquipmentInput) {
+    return this.request<Equipment>("/equipment", this.json("POST", input));
+  }
+  updateEquipment(id: string, input: EquipmentInput) {
+    return this.request<Equipment>(`/equipment/${encodeURIComponent(id)}`, this.json("PUT", input));
+  }
+  removeEquipment(id: string) {
+    return this.request<void>(`/equipment/${encodeURIComponent(id)}`, { method: "DELETE" });
   }
   councillorProfile(id: string) {
     return this.request<CouncillorProfile>(`/councillors/${encodeURIComponent(id)}/profile`);

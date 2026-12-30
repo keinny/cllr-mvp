@@ -20,7 +20,7 @@ import {
 
 const LONG = 200;
 
-function FormDialog({
+export function FormDialog({
   title,
   saveLabel,
   onClose,
@@ -275,7 +275,10 @@ const NEW_COUNCILLOR: CouncillorForm = { id: null, name: "", pr: false, ward: ""
 export function CouncillorsPanel() {
   const { api, council } = useApp();
   const toast = useToast();
-  const list = useAsync(() => api.councillors(), [api]);
+  const list = useAsync(async () => {
+    const [councillors, equipment] = await Promise.all([api.councillors(), api.equipment()]);
+    return councillors.map((c) => ({ ...c, items: equipment.filter((e) => e.councillorId === c.id && !e.returnedOn).map((e) => e.kind) }));
+  }, [api]);
   const [form, setForm] = useState<CouncillorForm | null>(null);
 
   const save = async () => {
@@ -309,14 +312,17 @@ export function CouncillorsPanel() {
                   {seatLabel(c)}
                   {c.prCategory && ` (${c.prCategory})`} · {c.committees.length === 1 ? "1 committee" : `${c.committees.length} committees`}
                 </p>
+                <p className="text-sm text-muted">{c.items.length ? `Council equipment: ${c.items.join(", ")}` : "No council equipment"}</p>
               </div>
-              <Button
-                onClick={() => setForm({ id: c.id, name: c.name, pr: c.ward === null, ward: c.ward ?? "", prCategory: c.prCategory ?? "Women" })}
-                aria-label={`Edit ${c.name}`}
-                icon={<Pencil aria-hidden className="size-4" />}
-              >
-                Edit
-              </Button>
+              <div className="shrink-0">
+                <Button
+                  onClick={() => setForm({ id: c.id, name: c.name, pr: c.ward === null, ward: c.ward ?? "", prCategory: c.prCategory ?? "Women" })}
+                  aria-label={`Edit ${c.name}`}
+                  icon={<Pencil aria-hidden className="size-4" />}
+                >
+                  Edit
+                </Button>
+              </div>
             </li>
           ))}
         </ul>

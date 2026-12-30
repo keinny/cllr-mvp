@@ -23,6 +23,7 @@ import type {
   Councillor,
   CouncillorInput,
   DemoUser,
+  EquipmentInput,
   DocumentFilters,
   DocumentPatch,
   Meeting,
@@ -46,8 +47,8 @@ import type {
 } from "../types";
 
 // Bump the version when the sample data changes: browsers then start again from the new seed.
-const STORE_KEY = "councilconnect.demo.store.v9";
-const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2", "councilconnect.demo.store.v3", "councilconnect.demo.store.v4", "councilconnect.demo.store.v5", "councilconnect.demo.store.v6", "councilconnect.demo.store.v7", "councilconnect.demo.store.v8"];
+const STORE_KEY = "councilconnect.demo.store.v10";
+const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2", "councilconnect.demo.store.v3", "councilconnect.demo.store.v4", "councilconnect.demo.store.v5", "councilconnect.demo.store.v6", "councilconnect.demo.store.v7", "councilconnect.demo.store.v8", "councilconnect.demo.store.v9"];
 const SESSION_KEY = "councilconnect.demo.session.v1";
 const SAMPLE_DOCS = `${import.meta.env.BASE_URL}sample-docs/`;
 
@@ -898,7 +899,12 @@ export class MockApi implements CouncilApi {
 
   /** Everyone sees who was elected by proportional representation, but not in which category. */
   private councillorView(c: Councillor, viewer: DemoUser): Councillor {
-    return EDITORS.includes(viewer.role) || viewer.councillorId === c.id ? c : { ...c, prCategory: null };
+    return this.seesPrivate(c.id, viewer) ? c : { ...c, prCategory: null };
+  }
+
+  /** A councillor's category and equipment are for the councillor, the principal officer and ICT. */
+  private seesPrivate(councillorId: string, viewer: DemoUser) {
+    return EDITORS.includes(viewer.role) || viewer.councillorId === councillorId;
   }
 
   async councillorProfile(id: string) {
@@ -910,10 +916,59 @@ export class MockApi implements CouncilApi {
     const present = (meetingId: string) => this.attendanceFor(meetingId).some((r) => r.councillorId === id && r.status === "Present");
     return structuredClone({
       councillor: this.councillorView(councillor, viewer),
+      equipment: this.seesPrivate(id, viewer) ? this.state.equipment.filter((e) => e.councillorId === id) : null,
       proposed: visible.filter((r) => r.proposedBy === id),
       seconded: visible.filter((r) => r.secondedBy === id),
       decisions: visible.filter((r) => r.recordStatus === "Recorded" && present(r.meetingId)),
     });
+  }
+
+  // ------------------------------------------------------------ council equipment (Settings, ICT only)
+
+  async equipment() {
+    await delay();
+    this.requireIct();
+    return structuredClone(this.state.equipment);
+  }
+
+  private checkEquipment(input: EquipmentInput, ownId?: string) {
+    if (input.returnedOn && input.returnedOn < input.issuedOn) throw new ApiError(422, "The return date cannot be before the date it was given.");
+    if (!this.state.councillors.some((c) => c.id === input.councillorId)) throw conflict("Unknown councillor.");
+    const serial = input.serialNumber.toLowerCase();
+    if (!serial || input.returnedOn) return;
+    const other = this.state.equipment.find((e) => e.id !== ownId && !e.returnedOn && e.serialNumber.toLowerCase() === serial);
+    if (!other) return;
+    const holder = this.state.councillors.find((c) => c.id === other.councillorId)!;
+    throw conflict(`${holder.name} still has the item with this serial number. Record its return first.`);
+  }
+
+  async addEquipment(input: EquipmentInput) {
+    await delay();
+    this.requireIct();
+    this.checkEquipment(input);
+    const item = { id: newId("e"), ...input };
+    this.state.equipment.push(item);
+    this.save();
+    return structuredClone(item);
+  }
+
+  async updateEquipment(id: string, input: EquipmentInput) {
+    await delay();
+    this.requireIct();
+    const item = this.state.equipment.find((e) => e.id === id);
+    if (!item) throw notFound();
+    this.checkEquipment(input, id);
+    Object.assign(item, input);
+    this.save();
+    return structuredClone(item);
+  }
+
+  async removeEquipment(id: string) {
+    await delay();
+    this.requireIct();
+    if (!this.state.equipment.some((e) => e.id === id)) throw notFound();
+    this.state.equipment = this.state.equipment.filter((e) => e.id !== id);
+    this.save();
   }
 
   // ------------------------------------------------------------ search and reference

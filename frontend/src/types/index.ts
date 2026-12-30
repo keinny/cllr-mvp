@@ -282,8 +282,28 @@ export type PrCategory = (typeof PR_CATEGORIES)[number];
 /** Either a ward or a category, never both. */
 export type CouncillorInput = Pick<Councillor, "name" | "ward" | "prCategory">;
 
+export const EQUIPMENT_KINDS = ["Tablet", "Laptop", "Phone", "SIM card or modem", "Other"] as const;
+
+/** Council property given to a councillor. */
+export interface Equipment {
+  id: string;
+  councillorId: string;
+  kind: (typeof EQUIPMENT_KINDS)[number];
+  name: string;
+  serialNumber: string;
+  assetNumber: string;
+  issuedOn: string;
+  /** null while the councillor still has it. */
+  returnedOn: string | null;
+  note: string;
+}
+
+export type EquipmentInput = Omit<Equipment, "id">;
+
 export interface CouncillorProfile {
   councillor: Councillor;
+  /** null when the viewer may not see it: it is for the councillor, the principal officer and ICT. */
+  equipment: Equipment[] | null;
   proposed: Resolution[];
   seconded: Resolution[];
   /** Recorded decisions of meetings where the councillor was marked present. */
@@ -465,6 +485,7 @@ export interface SeedData {
   committees: Committee[];
   councillors: Councillor[];
   councillorContacts: Record<string, { phone: string; email: string }>;
+  equipment: Equipment[];
   meetings: Meeting[];
   agenda: AgendaItem[];
   documents: CouncilDocument[];

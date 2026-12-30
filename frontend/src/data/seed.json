@@ -469,6 +469,74 @@
       "email": "maroon@example.com"
     }
   },
+  "equipment": [
+    {
+      "id": "e01",
+      "councillorId": "c04",
+      "kind": "Tablet",
+      "name": "10-inch tablet",
+      "serialNumber": "SAMPLE-001",
+      "assetNumber": "MMC/ICT/001",
+      "issuedOn": "2026-09-07",
+      "returnedOn": null,
+      "note": "With charger and cover"
+    },
+    {
+      "id": "e02",
+      "councillorId": "c04",
+      "kind": "SIM card or modem",
+      "name": "Data SIM card",
+      "serialNumber": "SAMPLE-002",
+      "assetNumber": "MMC/ICT/002",
+      "issuedOn": "2026-09-07",
+      "returnedOn": null,
+      "note": ""
+    },
+    {
+      "id": "e03",
+      "councillorId": "c01",
+      "kind": "Laptop",
+      "name": "14-inch laptop",
+      "serialNumber": "SAMPLE-003",
+      "assetNumber": "MMC/ICT/003",
+      "issuedOn": "2026-09-07",
+      "returnedOn": null,
+      "note": "With charger and bag"
+    },
+    {
+      "id": "e04",
+      "councillorId": "c02",
+      "kind": "Tablet",
+      "name": "10-inch tablet",
+      "serialNumber": "SAMPLE-004",
+      "assetNumber": "MMC/ICT/004",
+      "issuedOn": "2026-09-07",
+      "returnedOn": null,
+      "note": ""
+    },
+    {
+      "id": "e05",
+      "councillorId": "c13",
+      "kind": "Tablet",
+      "name": "10-inch tablet",
+      "serialNumber": "SAMPLE-005",
+      "assetNumber": "MMC/ICT/005",
+      "issuedOn": "2026-09-14",
+      "returnedOn": null,
+      "note": ""
+    },
+    {
+      "id": "e06",
+      "councillorId": "c06",
+      "kind": "Phone",
+      "name": "Smartphone",
+      "serialNumber": "SAMPLE-006",
+      "assetNumber": "MMC/ICT/006",
+      "issuedOn": "2026-09-14",
+      "returnedOn": "2026-11-20",
+      "note": "Screen cracked"
+    }
+  ],
   "meetings": [
     {
       "id": "m-2026-12-fc",

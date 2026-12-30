@@ -24,8 +24,8 @@ Rows = dict[str, dict[tuple[Any, ...], Row]]
 
 # Parents before children: rows are added in this order and removed in reverse.
 RECORD_TABLES: list[Table] = [
-    t.committees, t.councillors, t.councillor_committees, t.councillor_contacts, t.meetings, t.agenda_items, t.documents,
-    t.resolutions, t.progress_notes, t.agenda_item_resolutions, t.attendance, t.minutes, t.announcements,
+    t.committees, t.councillors, t.councillor_committees, t.councillor_contacts, t.equipment, t.meetings, t.agenda_items,
+    t.documents, t.resolutions, t.progress_notes, t.agenda_item_resolutions, t.attendance, t.minutes, t.announcements,
 ]
 
 
@@ -93,6 +93,7 @@ def load(conn: Connection) -> State:
         "committees": [_record(r) for r in rows(t.committees)],
         "councillors": councillors,
         "councillorContacts": {r["councillor_id"]: {"phone": r["phone"], "email": r["email"]} for r in rows(t.councillor_contacts)},
+        "equipment": [_record(r) for r in rows(t.equipment)],
         "meetings": [_record(r) for r in rows(t.meetings)],
         "agenda": agenda,
         "documents": documents,
@@ -122,6 +123,8 @@ def _flatten(state: State) -> Rows:
             add(t.councillor_committees, {"councillorId": c["id"], **seat})
     for councillor_id, contact in state["councillorContacts"].items():
         add(t.councillor_contacts, {"councillorId": councillor_id, **contact})
+    for e in state["equipment"]:
+        add(t.equipment, e)
     for m in state["meetings"]:
         add(t.meetings, m)
     for a in state["agenda"]:

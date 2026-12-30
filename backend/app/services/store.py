@@ -56,6 +56,11 @@ def seat_label(councillor: dict[str, Any]) -> str:
     return councillor["ward"] or "Proportional representation"
 
 
+def _sees_private(councillor_id: str, viewer: Viewer) -> bool:
+    """A councillor's category and equipment are for the councillor, the principal officer and ICT."""
+    return viewer["role"] in EDITOR_ROLES or viewer.get("councillorId") == councillor_id
+
+
 class NotFound(Exception):
     pass
 
@@ -98,6 +103,7 @@ class Store:
         self.committees: list[dict[str, Any]] = data["committees"]
         self.councillors: list[dict[str, Any]] = data["councillors"]
         self.councillor_contacts: dict[str, dict[str, str]] = data["councillorContacts"]
+        self.equipment: list[dict[str, Any]] = data["equipment"]
         self.meetings: list[dict[str, Any]] = data["meetings"]
         self.agenda: list[dict[str, Any]] = data["agenda"]
         self.documents: list[dict[str, Any]] = data["documents"]
@@ -111,7 +117,7 @@ class Store:
     def records(self) -> dict[str, Any]:
         return {
             "councilName": self.council_name, "demoUsers": self.demo_users, "committees": self.committees, "councillors": self.councillors,
-            "councillorContacts": self.councillor_contacts, "meetings": self.meetings, "agenda": self.agenda,
+            "councillorContacts": self.councillor_contacts, "equipment": self.equipment, "meetings": self.meetings, "agenda": self.agenda,
             "documents": self.documents, "resolutions": self.resolutions, "attendance": self.attendance,
             "minutes": self.minutes, "announcements": self.announcements, "fileKeys": self.file_keys,
         }
@@ -121,7 +127,7 @@ class Store:
         committee = next((c for c in self.committees if c["code"] == item_id), None)
         if committee is not None:
             return committee["name"]
-        for items in (self.meetings, self.resolutions, self.documents, self.agenda, self.councillors):
+        for items in (self.meetings, self.resolutions, self.documents, self.agenda, self.councillors, self.equipment):
             item = self._find(items, item_id)
             if item is not None:
                 return " · ".join(str(item[k]) for k in ("reference", "title", "subject", "name") if item.get(k))
@@ -807,9 +813,7 @@ class Store:
     @staticmethod
     def _councillor_view(councillor: dict[str, Any], viewer: Viewer) -> dict[str, Any]:
         """Everyone sees who was elected by proportional representation, but not in which category."""
-        if viewer["role"] in EDITOR_ROLES or viewer.get("councillorId") == councillor["id"]:
-            return councillor
-        return {**councillor, "prCategory": None}
+        return councillor if _sees_private(councillor["id"], viewer) else {**councillor, "prCategory": None}
 
     def list_councillors(self, viewer: Viewer) -> list[dict[str, Any]]:
         with self._lock:
@@ -827,10 +831,58 @@ class Store:
             }
             return copy.deepcopy({
                 "councillor": self._councillor_view(councillor, viewer),
+                "equipment": [e for e in self.equipment if e["councillorId"] == councillor_id]
+                if _sees_private(councillor_id, viewer) else None,
                 "proposed": [r for r in visible if r["proposedBy"] == councillor_id],
                 "seconded": [r for r in visible if r["secondedBy"] == councillor_id],
                 "decisions": [r for r in visible if r["recordStatus"] == "Recorded" and r["meetingId"] in attended],
             })
+
+    # ------------------------------------------------------------ council equipment (Settings, ICT only)
+
+    def list_equipment(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return copy.deepcopy(self.equipment)
+
+    def _check_equipment(self, fields: dict[str, Any], own: dict[str, Any] | None = None) -> None:
+        holder = self._find(self.councillors, fields["councillorId"])
+        if holder is None:
+            raise Conflict("Unknown councillor.")
+        serial = fields["serialNumber"].casefold()
+        if not serial or fields["returnedOn"]:
+            return
+        for other in self.equipment:
+            if other is not own and not other["returnedOn"] and other["serialNumber"].casefold() == serial:
+                name = self._find(self.councillors, other["councillorId"])["name"]
+                raise Conflict(f"{name} still has the item with this serial number. Record its return first.")
+
+    @writes("Gave equipment")
+    def add_equipment(self, fields: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            self._check_equipment(fields)
+            item = {"id": new_id("e"), **fields}
+            self.equipment.append(item)
+            return item
+
+    @writes("Changed equipment")
+    def update_equipment(self, equipment_id: str, fields: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            item = self._find(self.equipment, equipment_id)
+            if item is None:
+                raise NotFound
+            self._check_equipment(fields, own=item)
+            item.update(fields)
+            return item
+
+    @writes("Removed equipment")
+    def remove_equipment(self, equipment_id: str) -> dict[str, Any]:
+        """For entries made by mistake. Equipment that came back keeps its record, with the return date."""
+        with self._lock:
+            item = self._find(self.equipment, equipment_id)
+            if item is None:
+                raise NotFound
+            self.equipment.remove(item)
+            return {"id": item["name"]}  # what the activity log names, now that the item is gone
 
     # ------------------------------------------------------------ attendance and search
 

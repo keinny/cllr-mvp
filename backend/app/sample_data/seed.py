@@ -106,6 +106,21 @@ COUNCILLOR_CONTACTS = {
 }
 
 
+def _item(n, councillor, kind, name, issued, returned=None, note=""):
+    return {"id": f"e{n:02d}", "councillorId": councillor, "kind": kind, "name": name, "serialNumber": f"SAMPLE-{n:03d}",
+            "assetNumber": f"MMC/ICT/{n:03d}", "issuedOn": issued, "returnedOn": returned, "note": note}
+
+
+EQUIPMENT: list[dict[str, Any]] = [
+    _item(1, "c04", "Tablet", "10-inch tablet", "2026-09-07", note="With charger and cover"),
+    _item(2, "c04", "SIM card or modem", "Data SIM card", "2026-09-07"),
+    _item(3, "c01", "Laptop", "14-inch laptop", "2026-09-07", note="With charger and bag"),
+    _item(4, "c02", "Tablet", "10-inch tablet", "2026-09-07"),
+    _item(5, "c13", "Tablet", "10-inch tablet", "2026-09-14"),
+    _item(6, "c06", "Phone", "Smartphone", "2026-09-14", "2026-11-20", "Screen cracked"),
+]
+
+
 def _meeting(id_, ref, title, type_, date, time, venue, status, description, chair="Cllr. Green (Mayor)", committee=None):
     return {
         "id": id_,
@@ -637,6 +652,7 @@ def seed() -> dict[str, Any]:
         "committees": [{"name": n, "code": c, "kind": k} for n, c, k in COMMITTEES],
         "councillors": COUNCILLORS,
         "councillorContacts": COUNCILLOR_CONTACTS,
+        "equipment": EQUIPMENT,
         "meetings": MEETINGS,
         "agenda": AGENDA,
         "documents": DOCUMENTS,

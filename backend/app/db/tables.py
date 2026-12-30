@@ -100,6 +100,23 @@ councillor_contacts = Table(
     Column("email", Text),
 )
 
+# Council property each councillor holds or has held.
+equipment = Table(
+    "equipment", metadata,
+    Column("id", Text, primary_key=True),
+    Column("councillor_id", Text, _fk("councillors.id", "RESTRICT"), nullable=False, index=True),
+    Column("kind", Text, nullable=False),
+    Column("name", Text, nullable=False),
+    Column("serial_number", Text, nullable=False),
+    Column("asset_number", Text, nullable=False),
+    Column("issued_on", Date, nullable=False),
+    Column("returned_on", Date),
+    Column("note", Text, nullable=False),
+    _seq(),
+    CheckConstraint("kind IN ('Tablet', 'Laptop', 'Phone', 'SIM card or modem', 'Other')", name="known_kind"),
+    CheckConstraint("returned_on >= issued_on", name="returned_after_issue"),
+)
+
 accounts = Table(
     "accounts", metadata,
     Column("id", Text, primary_key=True),

@@ -22,6 +22,8 @@ import type {
   Councillor,
   CouncillorInput,
   CouncillorProfile,
+  Equipment,
+  EquipmentInput,
   CouncilDocument,
   DocumentFilters,
   DocumentPatch,
@@ -118,6 +120,11 @@ export interface CouncilApi {
   addCouncillor(input: CouncillorInput): Promise<Councillor>;
   updateCouncillor(id: string, input: CouncillorInput): Promise<Councillor>;
   councillorProfile(id: string): Promise<CouncillorProfile>;
+  // The list of all council equipment is for ICT only.
+  equipment(): Promise<Equipment[]>;
+  addEquipment(input: EquipmentInput): Promise<Equipment>;
+  updateEquipment(id: string, input: EquipmentInput): Promise<Equipment>;
+  removeEquipment(id: string): Promise<void>;
   announcements(): Promise<Announcement[]>;
   adminOverview(): Promise<AdminOverview>;
 }

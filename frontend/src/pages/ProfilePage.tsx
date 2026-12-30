@@ -4,9 +4,10 @@
 
 import type { ReactNode } from "react";
 import { Link, useParams } from "react-router";
-import { ChevronRight, Gavel, Hand, MapPin, ThumbsUp, UserRound, UsersRound } from "lucide-react";
+import { ChevronRight, Gavel, Hand, MapPin, TabletSmartphone, ThumbsUp, UserRound, UsersRound } from "lucide-react";
 import { useApp, useUser } from "../app/AppContext";
 import { ButtonLink, EmptyState, ErrorBlock, LoadingBlock, PageHeader } from "../components/ui";
+import { EquipmentDetails } from "../features/equipment";
 import { ResolutionStatusBadges } from "../features/shared";
 import { formatDate, seatLabel } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
@@ -32,7 +33,7 @@ function Profile({ id, own }: { id: string; own: boolean }) {
 
   if (state.loading && !state.data) return <LoadingBlock rows={5} />;
   if (state.error || !state.data) return <ErrorBlock message={state.error ?? ""} onRetry={state.reload} />;
-  const { councillor, proposed, seconded, decisions } = state.data;
+  const { councillor, equipment, proposed, seconded, decisions } = state.data;
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -77,6 +78,25 @@ function Profile({ id, own }: { id: string; own: boolean }) {
             <None>Not on a committee.</None>
           )}
         </section>
+
+        {equipment && (
+          <section aria-labelledby="equipment">
+            <Heading id="equipment" icon={<TabletSmartphone />}>
+              {own ? "Council equipment I have" : "Council equipment"}
+            </Heading>
+            {equipment.length ? (
+              <ul className="card divide-y divide-line">
+                {equipment.map((e) => (
+                  <li key={e.id} className="p-4">
+                    <EquipmentDetails item={e} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <None>No council equipment.</None>
+            )}
+          </section>
+        )}
 
         <ResolutionSection id="proposed" icon={<Hand />} title={own ? "Motions I proposed" : "Motions proposed"} items={proposed} none="No motions proposed yet." />
         <ResolutionSection id="seconded" icon={<ThumbsUp />} title={own ? "Motions I seconded" : "Motions seconded"} items={seconded} none="No motions seconded yet." />
