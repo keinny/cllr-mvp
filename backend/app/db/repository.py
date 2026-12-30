@@ -24,7 +24,8 @@ Rows = dict[str, dict[tuple[Any, ...], Row]]
 
 # Parents before children: rows are added in this order and removed in reverse.
 RECORD_TABLES: list[Table] = [
-    t.committees, t.councillors, t.councillor_committees, t.councillor_contacts, t.equipment, t.meetings, t.agenda_items,
+    t.committees, t.councillors, t.committee_terms, t.numbering_rules, t.numbering_starts, t.numbering_changes, t.issued_numbers,
+    t.councillor_contacts, t.equipment, t.meetings, t.agenda_items,
     t.documents, t.resolutions, t.progress_notes, t.agenda_item_resolutions, t.attendance, t.minutes, t.announcements,
 ]
 
@@ -64,8 +65,12 @@ def load(conn: Connection) -> State:
 
     councillors = [{**_record(r), "committees": []} for r in rows(t.councillors)]
     by_councillor = {c["id"]: c for c in councillors}
-    for r in rows(t.councillor_committees):
-        by_councillor[r["councillor_id"]]["committees"].append({"name": r["name"], "role": r["role"]})
+    committees = [_record(r) for r in rows(t.committees)]
+    names = {c["code"]: c["name"] for c in committees}
+    terms = [_record(r) for r in rows(t.committee_terms)]
+    for term in terms:
+        if term["endedOn"] is None:
+            by_councillor[term["councillorId"]]["committees"].append({"name": names[term["committeeCode"]], "role": term["role"]})
 
     agenda = [{**_record(r), "relatedResolutionIds": []} for r in rows(t.agenda_items)]
     by_item = {a["id"]: a for a in agenda}
@@ -87,10 +92,17 @@ def load(conn: Connection) -> State:
             entry |= {"signedAt": r["signed_at"], "signature": r["signature"]}
         attendance.setdefault(r["meeting_id"], []).append(entry)
 
+    council_name, council_code = conn.execute(select(t.app_state.c.council_name, t.app_state.c.council_code)).one()
     return {
-        "councilName": conn.execute(select(t.app_state.c.council_name)).scalar_one(),
+        "councilName": council_name,
+        "councilCode": council_code,
         "demoUsers": [],
-        "committees": [_record(r) for r in rows(t.committees)],
+        "committees": committees,
+        "committeeTerms": terms,
+        "numberingRules": [_record(r) for r in rows(t.numbering_rules)],
+        "numberingStarts": [_record(r) for r in rows(t.numbering_starts)],
+        "numberingChanges": [_record(r) for r in rows(t.numbering_changes)],
+        "issuedNumbers": [_record(r) for r in rows(t.issued_numbers)],
         "councillors": councillors,
         "councillorContacts": {r["councillor_id"]: {"phone": r["phone"], "email": r["email"]} for r in rows(t.councillor_contacts)},
         "equipment": [_record(r) for r in rows(t.equipment)],
@@ -119,8 +131,10 @@ def _flatten(state: State) -> Rows:
         add(t.committees, committee)
     for c in state["councillors"]:
         add(t.councillors, c)
-        for seat in c["committees"]:
-            add(t.councillor_committees, {"councillorId": c["id"], **seat})
+    for table, key in ((t.committee_terms, "committeeTerms"), (t.numbering_rules, "numberingRules"), (t.numbering_starts, "numberingStarts"),
+                       (t.numbering_changes, "numberingChanges"), (t.issued_numbers, "issuedNumbers")):
+        for record in state[key]:
+            add(table, record)
     for councillor_id, contact in state["councillorContacts"].items():
         add(t.councillor_contacts, {"councillorId": councillor_id, **contact})
     for e in state["equipment"]:

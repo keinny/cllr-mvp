@@ -166,7 +166,20 @@ export function CouncillorSelect({
 }
 
 /** Drop-down of the council's committees, by name. */
-export function CommitteeSelect({ id, value, none, onChange }: { id: string; value: string; none: string; onChange: (name: string) => void }) {
+export function CommitteeSelect({
+  id,
+  value,
+  none,
+  activeOnly = false,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  none: string;
+  /** Leave out committees that get no new meetings. The one chosen stays listed. */
+  activeOnly?: boolean;
+  onChange: (name: string) => void;
+}) {
   const { api } = useApp();
   const committees = useAsync(() => api.committees(), [api]).data ?? [];
   return (
@@ -175,7 +188,7 @@ export function CommitteeSelect({ id, value, none, onChange }: { id: string; val
       {COMMITTEE_KINDS.map((kind) => (
         <optgroup key={kind} label={`${kind} committees`}>
           {committees
-            .filter((c) => c.kind === kind)
+            .filter((c) => c.kind === kind && (!activeOnly || c.active || c.name === value))
             .map((c) => (
               <option key={c.code}>{c.name}</option>
             ))}

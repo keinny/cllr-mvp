@@ -25,6 +25,7 @@ from typing import Any, TypeVar
 from zoneinfo import ZoneInfo
 
 from app.sample_data import seed as seed_module
+from app.services import numbering
 from app.services.storage import SAMPLE_FILES, SAMPLE_PREFIX
 
 LUSAKA = ZoneInfo("Africa/Lusaka")
@@ -99,8 +100,15 @@ class Store:
         self._lock = threading.RLock()
         data = data or sample_records()
         self.council_name: str = data["councilName"]
+        self.council_code: str = data["councilCode"]  # the [council] part of reference numbers
         self.demo_users: list[dict[str, Any]] = data["demoUsers"]
         self.committees: list[dict[str, Any]] = data["committees"]
+        # Who sat on which committee and when. `committees` on a councillor holds the current ones.
+        self.committee_terms: list[dict[str, Any]] = data["committeeTerms"]
+        self.numbering_rules: list[dict[str, Any]] = data["numberingRules"]
+        self.numbering_starts: list[dict[str, Any]] = data["numberingStarts"]
+        self.numbering_changes: list[dict[str, Any]] = data["numberingChanges"]
+        self.issued_numbers: list[dict[str, Any]] = data["issuedNumbers"]
         self.councillors: list[dict[str, Any]] = data["councillors"]
         self.councillor_contacts: dict[str, dict[str, str]] = data["councillorContacts"]
         self.equipment: list[dict[str, Any]] = data["equipment"]
@@ -116,7 +124,9 @@ class Store:
 
     def records(self) -> dict[str, Any]:
         return {
-            "councilName": self.council_name, "demoUsers": self.demo_users, "committees": self.committees, "councillors": self.councillors,
+            "councilName": self.council_name, "councilCode": self.council_code, "committeeTerms": self.committee_terms,
+            "numberingRules": self.numbering_rules, "numberingStarts": self.numbering_starts,
+            "numberingChanges": self.numbering_changes, "issuedNumbers": self.issued_numbers, "demoUsers": self.demo_users, "committees": self.committees, "councillors": self.councillors,
             "councillorContacts": self.councillor_contacts, "equipment": self.equipment, "meetings": self.meetings, "agenda": self.agenda,
             "documents": self.documents, "resolutions": self.resolutions, "attendance": self.attendance,
             "minutes": self.minutes, "announcements": self.announcements, "fileKeys": self.file_keys,
@@ -230,8 +240,19 @@ class Store:
 
     def _is_member(self, meeting: dict[str, Any], councillor_id: str | None) -> bool:
         councillor = self._find(self.councillors, councillor_id) if councillor_id else None
-        committee = meeting.get("committee")
-        return councillor is not None and (not committee or any(s["name"] == committee for s in councillor["committees"]))
+        members = self.members_of(meeting)
+        return councillor is not None and (members is None or any(m["councillorId"] == councillor_id for m in members))
+
+    def members_of(self, meeting: dict[str, Any]) -> list[dict[str, str]] | None:
+        """The committee as it was on the day of the meeting. None when every councillor belongs to the meeting."""
+        committee = next((c for c in self.committees if c["name"] == meeting.get("committee")), None)
+        if committee is None:
+            return None
+        day = str(meeting["date"])
+        return [
+            {"councillorId": t["councillorId"], "role": t["role"]} for t in self.committee_terms
+            if t["committeeCode"] == committee["code"] and (t["startedOn"] or "") <= day and (t["endedOn"] is None or day < t["endedOn"])
+        ]
 
     @writes("Signed in to meeting")
     def sign_in(self, meeting_id: str, viewer: Viewer, signature: dict[str, Any]) -> None:
@@ -296,27 +317,29 @@ class Store:
             "resolutions": self.list_resolutions(viewer, meeting_id=meeting_id),
             "attendance": self.get_attendance(meeting_id, viewer),
             "access": self.meeting_access(meeting, viewer),
-            "minutes": self._minutes_seen_by(meeting, viewer),
+            "minutes": (minutes := self._minutes_seen_by(meeting, viewer)),
+            "members": self.members_of(meeting),
+            "proposedMinutesReference": self._next("Minutes", meeting)[1]
+            if meeting["type"] == "Committee Meeting" and self.can_edit(viewer, meeting) and not (minutes and minutes["reference"]) else None,
         }
 
     @writes("Created meeting")
     def create_meeting(self, data: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
-            year = str(data["date"])[:4]
-            committee = self._committee_named(data.get("committee"))
-            prefix = committee["code"] if committee else MEETING_CODES[data["type"]]
-            count = sum(1 for m in self.meetings if m["reference"].startswith(f"MMC/{prefix}/") and m["reference"].endswith(year)) + 1
+            committee = self._committee_for_new_meeting(data.get("committee"))
             stamp = now_iso()
             meeting = {
                 "id": new_id("m"),
-                "reference": f"MMC/{prefix}/{count:02d}/{year}",
                 "createdAt": stamp,
                 "updatedAt": stamp,
                 **data,
                 "date": str(data["date"]),
             }
             if not meeting.get("chair"):
-                meeting["chair"] = "To be confirmed"
+                chair = next((c for c in self.councillors for s in c["committees"]
+                              if committee and s == {"name": committee["name"], "role": "Chairperson"}), None)
+                meeting["chair"] = chair["name"] if chair else "To be confirmed"
+            meeting["reference"] = self._issue("Meeting", meeting, meeting["id"])
             self.meetings.append(meeting)
             self.attendance[meeting["id"]] = [{"councillorId": c["id"], "status": "Not yet recorded"} for c in self.councillors]
             return meeting
@@ -332,9 +355,16 @@ class Store:
                 if self._minutes_of(meeting_id):
                     raise Conflict("This meeting has committee minutes, so its type cannot be changed.")
                 changes["committee"] = None  # only committee meetings belong to a committee
-            self._committee_named(changes.get("committee"))
+            if changes.get("committee") != meeting["committee"]:
+                self._committee_for_new_meeting(changes.get("committee"))
+            before = dict(meeting)
             for key, value in changes.items():
                 meeting[key] = str(value) if key == "date" else value
+            try:
+                self._follow_meeting(before, meeting)
+            except Conflict:
+                meeting.update(before)
+                raise
             meeting["updatedAt"] = now_iso()
             return meeting
 
@@ -553,12 +583,9 @@ class Store:
                     raise Conflict("The agenda item does not belong to the selected meeting.")
             self._check_not_confirmed(meeting["id"])
             self._check_movers(meeting, data.get("proposedBy"), data.get("secondedBy"))
-            prefix = meeting["reference"].split("/", 1)[1]
-            count = sum(1 for r in self.resolutions if r["meetingId"] == meeting["id"]) + 1
             recorded = data["recordStatus"] == "Recorded"
             res = {
                 "id": new_id("r"),
-                "reference": f"{prefix}/{count:02d}",
                 "status": "Pending",
                 "dateAdopted": str(meeting["date"]) if recorded else None,
                 "progressNotes": [],
@@ -569,6 +596,7 @@ class Store:
                 "targetDate": str(data["targetDate"]) if data.get("targetDate") else None,
             }
             self._check_recommendation(res, meeting)
+            res["reference"] = self._issue("Resolution", meeting, res["id"])
             self.resolutions.append(res)
             if res["agendaItemId"]:
                 item = self._find(self.agenda, res["agendaItemId"])
@@ -659,7 +687,7 @@ class Store:
             if data["version"] != (minutes["version"] if minutes else 0):
                 raise Conflict("Someone else has saved these minutes since you opened them. Copy your text, then open the minutes again.")
             if minutes is None:
-                minutes = {"meetingId": meeting_id, "status": "Draft", "confirmedOn": None, "signedBy": None}
+                minutes = {"meetingId": meeting_id, "status": "Draft", "reference": None, "confirmedOn": None, "signedBy": None}
                 self.minutes.append(minutes)
             minutes.update(data, version=data["version"] + 1, updatedAt=now_iso(), updatedBy=viewer["name"])
             return minutes
@@ -684,6 +712,8 @@ class Store:
                 for res in self.resolutions:
                     if res["meetingId"] == meeting_id and res["recordStatus"] == "Draft":
                         res.update(recordStatus="Recorded", dateAdopted=res["dateAdopted"] or str(meeting["date"]))
+            if status == "Circulated" and not minutes["reference"]:
+                minutes["reference"] = self._issue("Minutes", meeting, meeting_id)
             minutes.update(status=status, version=minutes["version"] + 1, updatedAt=now_iso(), updatedBy=viewer["name"])
             return minutes
 
@@ -714,6 +744,12 @@ class Store:
             raise Conflict("There is no such committee. It may have been renamed.")
         return found
 
+    def _committee_for_new_meeting(self, name: str | None) -> dict[str, Any] | None:
+        committee = self._committee_named(name)
+        if committee and not committee["active"]:
+            raise Conflict("This committee is no longer active, so it cannot be given new meetings.")
+        return committee
+
     def _committee(self, code: str) -> dict[str, Any]:
         found = next((c for c in self.committees if c["code"] == code), None)
         if found is None:
@@ -724,19 +760,47 @@ class Store:
         if any(c is not own and c["name"].casefold() == name.casefold() for c in self.committees):
             raise Conflict("There is already a committee with this name.")
 
-    def _seat_members(self, committee: str, members: list[dict[str, str]]) -> None:
+    def _seat_members(self, committee: dict[str, Any], members: list[dict[str, str]], day: str) -> None:
+        """Make these the members from `day` on. Terms that ended stay on record."""
         roles = {m["councillorId"]: m["role"] for m in members}
         if roles.keys() - {c["id"] for c in self.councillors}:
             raise Conflict("Unknown councillor.")
+        if day > str(now_local().date()):
+            raise Conflict("The date of a change of members cannot be in the future.")
+        name, code = committee["name"], committee["code"]
+        changes = []
         for councillor in self.councillors:
+            seat = next((s for s in councillor["committees"] if s["name"] == name), None)
+            if (seat["role"] if seat else None) == roles.get(councillor["id"]):
+                continue
+            own = [t for t in self.committee_terms if t["committeeCode"] == code and t["councillorId"] == councillor["id"]]
+            if any(max(t["startedOn"] or "", t["endedOn"] or "") > day for t in own):
+                raise Conflict(f"{councillor['name']}'s place on this committee already changed after that date. Choose a later date.")
+            changes.append((councillor, seat, own))
+        for councillor, seat, own in changes:
             seats, role = councillor["committees"], roles.get(councillor["id"])
-            seat = next((s for s in seats if s["name"] == committee), None)
+            for term in own:
+                if term["endedOn"] is None:
+                    if term["startedOn"] == day:  # corrected on the day it was made
+                        self.committee_terms.remove(term)
+                    else:
+                        term["endedOn"] = day
             if seat and role:
                 seat["role"] = role
             elif seat:
                 seats.remove(seat)
-            elif role:
-                seats.append({"name": committee, "role": role})
+            else:
+                seats.append({"name": name, "role": role})
+            if role:
+                self.committee_terms.append({"id": new_id("t"), "committeeCode": code, "councillorId": councillor["id"], "role": role,
+                                             "startedOn": day, "endedOn": None})
+
+    def committee_history(self, code: str) -> list[dict[str, Any]]:
+        """Everyone who sat on the committee, the latest first."""
+        self._committee(code)
+        with self._lock:
+            found = [t for t in self.committee_terms if t["committeeCode"] == code]
+        return copy.deepcopy(sorted(found, key=lambda t: (t["endedOn"] or "9999", t["startedOn"] or ""), reverse=True))
 
     def council(self) -> dict[str, str]:
         """The type is part of the name, as in "Mansa Municipal Council", so the two can never disagree."""
@@ -750,40 +814,206 @@ class Store:
             return {"id": self.council_name, **self.council()}
 
     @writes("Added committee")
-    def add_committee(self, code: str, name: str, kind: str, members: list[dict[str, str]]) -> dict[str, Any]:
+    def add_committee(self, code: str, fields: dict[str, Any], members: list[dict[str, str]], day: str | None = None) -> dict[str, Any]:
         with self._lock:
             if code in MEETING_CODES.values() or any(c["code"] == code for c in self.committees):
                 raise Conflict(f"The code {code} is already used. Choose another.")
-            self._check_committee_name(name)
-            self._seat_members(name, members)
-            committee = {"name": name, "code": code, "kind": kind}
+            if any(n["series"] == code for n in self.issued_numbers):
+                raise Conflict(f"The code {code} is on earlier records. Choose another.")
+            self._check_committee_name(fields["name"])
+            committee = {"code": code, **fields}
+            self._seat_members(committee, members, day or str(now_local().date()))
             self.committees.append(committee)
-            return committee
+            return {"id": code, **committee}
 
     @writes("Changed committee")
-    def update_committee(self, code: str, name: str, kind: str, members: list[dict[str, str]]) -> dict[str, Any]:
+    def update_committee(self, code: str, fields: dict[str, Any], members: list[dict[str, str]], day: str | None = None) -> dict[str, Any]:
         """A new name also goes on the committee's meetings, past ones too, so its archive stays together."""
         with self._lock:
             committee = self._committee(code)
-            self._check_committee_name(name, own=committee)
-            old = committee["name"]
-            self._seat_members(old, members)
+            self._check_committee_name(fields["name"], own=committee)
+            old, name = committee["name"], fields["name"]
+            self._seat_members(committee, members, day or str(now_local().date()))
             for record, key in [*((m, "committee") for m in self.meetings),
                                 *((seat, "name") for c in self.councillors for seat in c["committees"])]:
                 if record.get(key) == old:
                     record[key] = name
-            committee.update(name=name, kind=kind)
-            return committee
+            committee.update(fields)
+            return {"id": code, **committee}
 
     @writes("Removed committee")
     def remove_committee(self, code: str) -> dict[str, Any]:
         with self._lock:
             committee = self._committee(code)
             if any(m.get("committee") == committee["name"] for m in self.meetings):
-                raise Conflict("This committee has meetings on record, so it cannot be removed.")
-            self._seat_members(committee["name"], [])
+                raise Conflict("This committee has meetings on record, so it cannot be removed. Mark it as not active instead.")
+            self.committee_terms[:] = [t for t in self.committee_terms if t["committeeCode"] != code]
+            for councillor in self.councillors:
+                councillor["committees"] = [s for s in councillor["committees"] if s["name"] != committee["name"]]
+            self.numbering_rules[:] = [r for r in self.numbering_rules if r["series"] != code]
+            self.numbering_starts[:] = [r for r in self.numbering_starts if r["series"] != code]
             self.committees.remove(committee)
             return {"id": committee["name"]}  # what the activity log names, now that the committee is gone
+
+    # ------------------------------------------------------------ reference numbers
+
+    def _series_of(self, meeting: dict[str, Any]) -> str:
+        """Who counts: the committee, or the kind of meeting."""
+        committee = self._committee_named(meeting.get("committee"))
+        return committee["code"] if committee else MEETING_CODES[meeting["type"]]
+
+    def _rule(self, record_type: str, series: str) -> dict[str, Any]:
+        """A committee's own rule, or else the one for everyone."""
+        rules = {r["series"]: r for r in self.numbering_rules if r["recordType"] == record_type}
+        return rules.get(series) or rules[""]
+
+    def _last(self, rule: dict[str, Any], series: str, period: str) -> int:
+        """The highest number given in this period, voided ones included: a number is never used twice."""
+        return max((n["number"] for n in self.issued_numbers
+                    if n["recordType"] == rule["recordType"] and n["series"] == series
+                    and numbering.period(rule, n["date"], n["meetingId"]) == period), default=0)
+
+    def _next_in(self, rule: dict[str, Any], series: str, day: str, meeting_id: str | None = None, meeting_number: str = "") -> tuple[int, str]:
+        period = numbering.period(rule, day, meeting_id)
+        start = next((s["number"] for s in self.numbering_starts
+                      if (s["recordType"], s["series"], s["period"]) == (rule["recordType"], series, period)), 1)
+        number = max(start, self._last(rule, series, period) + 1)
+        used = {n["reference"] for n in self.issued_numbers if n["recordType"] == rule["recordType"]}
+        while True:  # a changed pattern may arrive at a reference that was given before
+            reference = numbering.render(rule, council=self.council_code, code=series, number=number, day=day, meeting=meeting_number)
+            if reference not in used:
+                return number, reference
+            number += 1
+
+    def _number_of(self, record_type: str, record_id: str) -> dict[str, Any] | None:
+        return next((n for n in self.issued_numbers
+                     if n["recordType"] == record_type and n["recordId"] == record_id and not n["voidedAt"]), None)
+
+    def _next(self, record_type: str, meeting: dict[str, Any]) -> tuple[int, str]:
+        """The next number for a meeting, its minutes or a resolution made at it."""
+        series = self._series_of(meeting)
+        rule = self._rule(record_type, series)
+        day, meeting_number = str(meeting["date"]), ""
+        if "[meeting]" in rule["pattern"] and (own := self._number_of("Meeting", meeting["id"])):
+            # The meeting's number belongs with its own year, also when the meeting was postponed.
+            day, meeting_number = own["date"], str(own["number"]).zfill(self._rule("Meeting", series)["width"])
+        return self._next_in(rule, series, day, meeting["id"], meeting_number)
+
+    def _issue(self, record_type: str, meeting: dict[str, Any], record_id: str) -> str:
+        number, reference = self._next(record_type, meeting)
+        self.issued_numbers.append({
+            "id": new_id("n"), "recordType": record_type, "series": self._series_of(meeting), "number": number, "reference": reference,
+            "date": str(meeting["date"]), "meetingId": meeting["id"], "recordId": record_id, "issuedAt": now_iso(),
+            "voidedAt": None, "voidReason": None,
+        })
+        return reference
+
+    def _follow_meeting(self, before: dict[str, Any], meeting: dict[str, Any]) -> None:
+        """A meeting that moves to another committee gets that committee's number, and so does an unpublished one
+        that moves to another year. The old number stays in the register as voided. A published number is kept."""
+        own = self._number_of("Meeting", meeting["id"])
+        if own is None:
+            return
+        series = self._series_of(meeting)
+        moved = series != own["series"]
+        published = before["status"] not in HIDDEN_MEETING_STATUSES
+        if moved and (published or any(n["meetingId"] == meeting["id"] and n["recordType"] != "Meeting" for n in self.issued_numbers)):
+            raise Conflict(f"This meeting is already on record as {before['reference']}, so it cannot move to another committee or kind of meeting.")
+        rule, day = self._rule("Meeting", series), str(meeting["date"])
+        if published or not (moved or numbering.period(rule, day, meeting["id"]) != numbering.period(rule, own["date"], meeting["id"])):
+            return
+        if any(n["meetingId"] == meeting["id"] and n["recordType"] != "Meeting" for n in self.issued_numbers):
+            return
+        own.update(voidedAt=now_iso(), voidReason="The meeting was moved to another committee or kind of meeting" if moved
+                   else f"The meeting was moved to {day}")
+        meeting["reference"] = self._issue("Meeting", meeting, meeting["id"])
+
+    def _series_name(self, series: str) -> str:
+        names = {"": "All committees and meetings", "FC": "Full Council", "SP": "Special Council", "CM": "Meetings without a committee",
+                 "MGT": "Management", **{c["code"]: c["name"] for c in self.committees}}
+        if series not in names:
+            raise Conflict("There is no such committee.")
+        return names[series]
+
+    def numbering(self) -> dict[str, Any]:
+        """Everything on ICT's numbering page: the rules, each sequence with its next number, and the history."""
+        with self._lock:
+            today = str(now_local().date())
+            in_a_year = f"{int(today[:4]) + 1}{today[4:7]}-01"
+            sequences = []
+            for record_type in ("Meeting", "Minutes", "Resolution"):
+                # Minutes are written in the app for committees only.
+                others = [] if record_type == "Minutes" else ["FC", "SP", "MGT"]
+                for series in [*(c["code"] for c in self.committees), *others]:
+                    rule = self._rule(record_type, series)
+                    days = {"Yearly": [today, in_a_year], "Never": [today], "Meeting": []}[rule["reset"]]
+                    periods = []
+                    for day in days:
+                        number, reference = self._next_in(rule, series, day)
+                        last = self._last(rule, series, numbering.period(rule, day, None))
+                        periods.append({"date": day, "label": numbering.period_label(rule, day), "last": last, "next": number, "reference": reference})
+                    sequences.append({"recordType": record_type, "series": series, "name": self._series_name(series),
+                                      "ownRule": bool(rule["series"]), "periods": periods})
+            return copy.deepcopy({
+                "councilCode": self.council_code, "rules": self.numbering_rules, "sequences": sequences,
+                "changes": self.numbering_changes[::-1][:100], "issued": self.issued_numbers[::-1][:200],
+            })
+
+    def _log_numbering(self, viewer: Viewer, record_type: str | None, series: str, change: str, reason: str) -> dict[str, Any]:
+        self.numbering_changes.append({"id": new_id("nc"), "at": now_iso(), "by": viewer["name"], "recordType": record_type,
+                                       "series": series, "change": change, "reason": reason})
+        return {"id": change}  # what the activity log shows
+
+    @writes("Changed the council's code in reference numbers")
+    def set_council_code(self, viewer: Viewer, code: str, reason: str) -> dict[str, Any]:
+        with self._lock:
+            old, self.council_code = self.council_code, code
+            return self._log_numbering(viewer, None, "", f"Council code changed from {old} to {code}", reason)
+
+    @writes("Changed a numbering pattern")
+    def set_numbering_rule(self, viewer: Viewer, rule: dict[str, Any], reason: str) -> dict[str, Any]:
+        """Numbers already given stay as they are; the rule is for the next ones."""
+        with self._lock:
+            name = self._series_name(rule["series"])
+            if wrong := numbering.problem(rule):
+                raise Conflict(wrong)
+            old = next((r for r in self.numbering_rules if (r["recordType"], r["series"]) == (rule["recordType"], rule["series"])), None)
+            if old:
+                old.update(rule)
+            else:
+                self.numbering_rules.append(dict(rule))
+            restart = {"Never": "never start again", "Yearly": f"start again every year in month {rule['resetMonth']}",
+                       "Meeting": "start again at each meeting"}[rule["reset"]]
+            return self._log_numbering(viewer, rule["recordType"], rule["series"],
+                                       f"{rule['recordType']} numbers for {name}: {rule['pattern']}, {rule['width']} digits, {restart}", reason)
+
+    @writes("Removed a committee's own numbering pattern")
+    def remove_numbering_rule(self, viewer: Viewer, record_type: str, series: str, reason: str) -> dict[str, Any]:
+        with self._lock:
+            rule = next((r for r in self.numbering_rules if series and (r["recordType"], r["series"]) == (record_type, series)), None)
+            if rule is None:
+                raise NotFound
+            self.numbering_rules.remove(rule)
+            return self._log_numbering(viewer, record_type, series,
+                                       f"{record_type} numbers for {self._series_name(series)}: back to the pattern for everyone", reason)
+
+    @writes("Set the next number")
+    def set_next_number(self, viewer: Viewer, record_type: str, series: str, day: str, number: int, reason: str) -> dict[str, Any]:
+        """For carrying on from a paper register. Numbers already given in the app cannot come again."""
+        with self._lock:
+            name = self._series_name(series)
+            rule = self._rule(record_type, series)
+            if not series or rule["reset"] == "Meeting":
+                raise Conflict("Choose one committee whose numbers do not start again at each meeting.")
+            period = numbering.period(rule, day, None)
+            last = self._last(rule, series, period)
+            if number <= last:
+                raise Conflict(f"Number {last} has already been given, so the next one must be higher.")
+            key = {"recordType": record_type, "series": series, "period": period}
+            self.numbering_starts[:] = [s for s in self.numbering_starts if {k: s[k] for k in key} != key]
+            self.numbering_starts.append({**key, "number": number})
+            return self._log_numbering(viewer, record_type, series,
+                                       f"{record_type} numbers for {name}, {numbering.period_label(rule, day)}: next number set to {number}", reason)
 
     def _check_councillor_name(self, name: str, own: dict[str, Any] | None = None) -> None:
         if any(c is not own and c["name"].casefold() == name.casefold() for c in self.councillors):

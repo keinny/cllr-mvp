@@ -15,8 +15,10 @@ from app.schemas.models import (
     Announcement,
     Committee,
     CommitteeCreate,
+    CommitteeTerm,
     CommitteeUpdate,
     Council,
+    CouncilCodeInput,
     CouncilInput,
     Councillor,
     CouncillorInput,
@@ -24,6 +26,10 @@ from app.schemas.models import (
     Equipment,
     EquipmentInput,
     Minutes,
+    NextNumberInput,
+    Numbering,
+    NumberingRuleInput,
+    NumberingRuleRemoval,
     Resolution,
     ResolutionCreate,
     ResolutionStatus,
@@ -147,16 +153,29 @@ def committees(_: User = Depends(any_signed_in), store: RecordsSession = Depends
     return store.committees
 
 
+def _committee_parts(body: CommitteeUpdate) -> tuple[dict[str, Any], list[dict[str, Any]], str | None]:
+    data = body.model_dump(by_alias=True, exclude={"code", "members", "effective_on"})
+    return data, [m.model_dump(by_alias=True) for m in body.members], str(body.effective_on) if body.effective_on else None
+
+
 @router.post("/committees", response_model=Committee, status_code=status.HTTP_201_CREATED, tags=["admin"])
 def add_committee(body: CommitteeCreate, _: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
     with store_errors():
-        return store.add_committee(body.code, body.name, body.kind, [m.model_dump(by_alias=True) for m in body.members])
+        store.add_committee(body.code, *_committee_parts(body))
+        return next(c for c in store.committees if c["code"] == body.code)
 
 
 @router.put("/committees/{code}", response_model=Committee, tags=["admin"])
 def update_committee(code: str, body: CommitteeUpdate, _: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
     with store_errors():
-        return store.update_committee(code, body.name, body.kind, [m.model_dump(by_alias=True) for m in body.members])
+        store.update_committee(code, *_committee_parts(body))
+        return next(c for c in store.committees if c["code"] == code)
+
+
+@router.get("/committees/{code}/history", response_model=list[CommitteeTerm], tags=["reference"])
+def committee_history(code: str, _: User = Depends(any_signed_in), store: RecordsSession = Depends(get_store)) -> list[dict[str, Any]]:
+    with store_errors():
+        return store.committee_history(code)
 
 
 @router.delete("/committees/{code}", status_code=status.HTTP_204_NO_CONTENT, tags=["admin"])
@@ -164,6 +183,38 @@ def remove_committee(code: str, _: User = Depends(admins), store: RecordsSession
     with store_errors():
         store.remove_committee(code)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/numbering", response_model=Numbering, tags=["admin"])
+def numbering(_: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+    return store.numbering()
+
+
+@router.put("/numbering/rules", response_model=Numbering, tags=["admin"])
+def set_numbering_rule(body: NumberingRuleInput, user: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        store.set_numbering_rule(user, body.model_dump(by_alias=True, exclude={"reason"}), body.reason)
+        return store.numbering()
+
+
+@router.post("/numbering/rules/remove", response_model=Numbering, tags=["admin"])
+def remove_numbering_rule(body: NumberingRuleRemoval, user: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        store.remove_numbering_rule(user, body.record_type, body.series, body.reason)
+        return store.numbering()
+
+
+@router.put("/numbering/next", response_model=Numbering, tags=["admin"])
+def set_next_number(body: NextNumberInput, user: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        store.set_next_number(user, body.record_type, body.series, str(body.date), body.number, body.reason)
+        return store.numbering()
+
+
+@router.put("/numbering/council-code", response_model=Numbering, tags=["admin"])
+def set_council_code(body: CouncilCodeInput, user: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+    store.set_council_code(user, body.code, body.reason)
+    return store.numbering()
 
 
 @router.get("/councillors/{councillor_id}/profile", response_model=CouncillorProfile, tags=["reference"])

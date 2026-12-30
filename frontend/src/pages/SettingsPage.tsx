@@ -7,13 +7,14 @@ import { useToast } from "../components/Toast";
 import { AccountsPanel } from "../features/accounts";
 import { CouncilPanel } from "../features/councilType";
 import { EquipmentPanel } from "../features/equipment";
+import { NumberingPanel } from "../features/numbering";
 import { CommitteesPanel, CouncillorsPanel } from "../features/settings";
 import type { AccountsApi } from "../services";
 import { MockApi } from "../services/mockApi";
 import { formatDateTime } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
 
-type TabId = "accounts" | "committees" | "councillors" | "equipment" | "council" | "activity" | "system";
+type TabId = "accounts" | "committees" | "numbering" | "councillors" | "equipment" | "council" | "activity" | "system";
 
 /** Everything ICT looks after, in one place. */
 export function SettingsPage() {
@@ -22,6 +23,7 @@ export function SettingsPage() {
   const tabs: { id: TabId; label: string }[] = [
     { id: "accounts", label: "Accounts" },
     { id: "committees", label: "Committees" },
+    { id: "numbering", label: "Numbering" },
     { id: "councillors", label: "Councillors" },
     { id: "equipment", label: "Equipment" },
     { id: "council", label: "Council type" },
@@ -35,12 +37,13 @@ export function SettingsPage() {
       <PageHeader
         title="Settings"
         crumbs={[{ label: "Home", to: "/" }, { label: "Settings" }]}
-        description="For ICT only: accounts, committees, councillors, council equipment, the council type and system details."
+        description="For ICT only: accounts, committees, reference numbers, councillors, council equipment, the council type and system details."
       />
       <Tabs tabs={tabs} active={active} onChange={(tab) => setParams({ tab }, { replace: true })} label="Settings" />
       <div role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`}>
         {active === "accounts" && (api.accounts ? <AccountsPanel accounts={api.accounts} /> : <SamplePeople />)}
         {active === "committees" && <CommitteesPanel />}
+        {active === "numbering" && <NumberingPanel />}
         {active === "councillors" && <CouncillorsPanel />}
         {active === "equipment" && <EquipmentPanel />}
         {active === "council" && <CouncilPanel />}

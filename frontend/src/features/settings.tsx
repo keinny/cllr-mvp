@@ -1,12 +1,12 @@
 // The committees and councillors ICT looks after in Settings.
 
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { History, Pencil, Plus, Trash2 } from "lucide-react";
 import { useApp } from "../app/AppContext";
 import { useToast } from "../components/Toast";
-import { Button, ConfirmDialog, Dialog, ErrorBlock, Field, LoadingBlock } from "../components/ui";
+import { Badge, Button, ConfirmDialog, Dialog, ErrorBlock, Field, LoadingBlock } from "../components/ui";
 import { errorText, useAsync } from "../lib/useAsync";
-import { seatLabel } from "../lib/format";
+import { formatDate, seatLabel, todayIso } from "../lib/format";
 import {
   COMMITTEE_KINDS,
   COMMITTEE_ROLES,
@@ -87,6 +87,7 @@ export function CommitteesPanel() {
   }, [api]);
   const [editing, setEditing] = useState<Committee | "new" | null>(null);
   const [removing, setRemoving] = useState<Committee | null>(null);
+  const [history, setHistory] = useState<Committee | null>(null);
   const [busy, setBusy] = useState(false);
 
   const remove = async () => {
@@ -125,15 +126,23 @@ export function CommitteesPanel() {
           {state.data.committees.map((c) => (
             <li key={c.code} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="min-w-0 flex-1 basis-60">
-                <p className="font-semibold">{c.name}</p>
-                <p className="text-sm text-muted">
-                  {c.code} · {c.kind}
+                <p className="flex flex-wrap items-center gap-2 font-semibold">
+                  {c.name} {!c.active && <Badge>Not active</Badge>}
                 </p>
-                <p className="text-sm text-muted">{summary(c)}</p>
+                <p className="text-sm text-muted">
+                  {[c.code, c.kind, c.clerk && `Clerk: ${c.clerk}`, c.quorum && `Quorum: ${c.quorum}`].filter(Boolean).join(" · ")}
+                </p>
+                <p className="text-sm text-muted">
+                  {summary(c)}
+                  {c.others.length > 0 && ` · ${c.others.length} without a vote`}
+                </p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button onClick={() => setEditing(c)} aria-label={`Edit ${c.name}`} icon={<Pencil aria-hidden className="size-4" />}>
                   Edit
+                </Button>
+                <Button onClick={() => setHistory(c)} aria-label={`Members over time: ${c.name}`} icon={<History aria-hidden className="size-4" />}>
+                  History
                 </Button>
                 <Button onClick={() => setRemoving(c)} aria-label={`Remove ${c.name}`} icon={<Trash2 aria-hidden className="size-4" />}>
                   Remove
@@ -155,10 +164,11 @@ export function CommitteesPanel() {
           }}
         />
       )}
+      {history && state.data && <HistoryDialog committee={history} councillors={state.data.councillors} onClose={() => setHistory(null)} />}
       <ConfirmDialog
         open={removing !== null}
         title="Remove this committee?"
-        message={`${removing?.name} and its list of members will be removed. A committee that has meetings on record cannot be removed.`}
+        message={`${removing?.name} and its list of members will be removed. A committee that has meetings on record cannot be removed: edit it and mark it as not active.`}
         confirmLabel="Remove committee"
         danger
         busy={busy}
@@ -168,6 +178,35 @@ export function CommitteesPanel() {
     </>
   );
 }
+
+function HistoryDialog({ committee, councillors, onClose }: { committee: Committee; councillors: Councillor[]; onClose: () => void }) {
+  const { api } = useApp();
+  const terms = useAsync(() => api.committeeHistory(committee.code), [api, committee.code]);
+  return (
+    <Dialog open title="Members over time" onClose={onClose} footer={<Button onClick={onClose}>Close</Button>}>
+      <p className="mb-2 font-semibold">{committee.name}</p>
+      <p className="mb-3 text-sm text-muted">Each meeting keeps the members the committee had on that day.</p>
+      {terms.loading && !terms.data && <LoadingBlock rows={3} />}
+      {terms.error && <ErrorBlock message={terms.error} onRetry={terms.reload} />}
+      {terms.data?.length === 0 && <p className="text-muted">Nobody has been a member yet.</p>}
+      <ul className="divide-y divide-line">
+        {terms.data?.map((t) => (
+          <li key={t.id} className="flex flex-wrap justify-between gap-x-4 py-2">
+            <span>
+              <span className="font-semibold">{councillors.find((c) => c.id === t.councillorId)?.name}</span>, {t.role}
+            </span>
+            <span className="text-sm text-muted">
+              {t.startedOn ? `From ${formatDate(t.startedOn)}` : "From before these records"}
+              {t.endedOn && ` until ${formatDate(t.endedOn)}`}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Dialog>
+  );
+}
+
+const NEW_COMMITTEE: Committee = { code: "", name: "", kind: "Standing", description: "", clerk: "", quorum: null, active: true, others: [] };
 
 function CommitteeDialog({
   committee,
@@ -181,10 +220,13 @@ function CommitteeDialog({
   onSaved: (saved: Committee) => void;
 }) {
   const { api } = useApp();
-  const [form, setForm] = useState<Committee>(committee ?? { code: "", name: "", kind: "Standing" });
+  const [form, setForm] = useState<Committee>(committee ?? NEW_COMMITTEE);
   const [roles, setRoles] = useState<Record<string, CommitteeRole | "">>(() =>
     committee ? Object.fromEntries(councillors.map((c) => [c.id, roleOn(c, committee.name) ?? ""])) : {},
   );
+  const [effectiveOn, setEffectiveOn] = useState(todayIso());
+  const setOther = (index: number, patch: Partial<Committee["others"][number]>) =>
+    setForm((f) => ({ ...f, others: f.others.map((o, i) => (i === index ? { ...o, ...patch } : o)) }));
 
   const setRole = (id: string, role: CommitteeRole | "") =>
     setRoles((current) => {
@@ -196,7 +238,17 @@ function CommitteeDialog({
 
   const save = async () => {
     const members = Object.entries(roles).flatMap(([councillorId, role]) => (role ? [{ councillorId, role }] : []));
-    const input: CommitteeInput = { name: form.name.trim(), kind: form.kind, members };
+    const input: CommitteeInput = {
+      name: form.name.trim(),
+      kind: form.kind,
+      description: form.description.trim(),
+      clerk: form.clerk.trim(),
+      quorum: form.quorum,
+      active: form.active,
+      others: form.others.map((o) => ({ name: o.name.trim(), position: o.position.trim() })).filter((o) => o.name),
+      members,
+      effectiveOn,
+    };
     onSaved(committee ? await api.updateCommittee(committee.code, input) : await api.addCommittee({ ...input, code: form.code.trim().toUpperCase() }));
   };
 
@@ -209,7 +261,7 @@ function CommitteeDialog({
         <Field
           label="Code"
           htmlFor="committee-code"
-          hint={committee ? "Cannot be changed: it is in the meeting references." : "2 to 5 letters. Meetings are numbered with it, as in MMC/FIN/01/2027."}
+          hint={committee ? "Cannot be changed: it is in the reference numbers." : "2 to 5 letters. Meetings are numbered with it, as in MMC/FIN/01/2027."}
         >
           <input
             id="committee-code"
@@ -232,8 +284,40 @@ function CommitteeDialog({
           </select>
         </Field>
       </div>
+      <Field label="What the committee does" htmlFor="committee-description" hint="Its mandate or terms of reference. Optional.">
+        <textarea
+          id="committee-description"
+          className="field"
+          rows={2}
+          maxLength={2000}
+          value={form.description}
+          onChange={(e) => setForm({ ...form, description: e.target.value })}
+        />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Committee clerk" htmlFor="committee-clerk" hint="Optional">
+          <input id="committee-clerk" className="field" maxLength={LONG} value={form.clerk} onChange={(e) => setForm({ ...form, clerk: e.target.value })} />
+        </Field>
+        <Field label="Quorum" htmlFor="committee-quorum" hint="Members needed for a meeting. Leave empty until it is confirmed.">
+          <input
+            id="committee-quorum"
+            type="number"
+            min={1}
+            max={200}
+            className="field"
+            value={form.quorum ?? ""}
+            onChange={(e) => setForm({ ...form, quorum: e.target.value ? Number(e.target.value) : null })}
+          />
+        </Field>
+      </div>
+      {committee && (
+        <label className="tap flex cursor-pointer items-center gap-3">
+          <input type="checkbox" className="size-5 shrink-0" checked={form.active} onChange={(e) => setForm({ ...form, active: e.target.checked })} />
+          Active. Untick to stop new meetings; the committee's records stay.
+        </label>
+      )}
       <fieldset>
-        <legend className="label">Members</legend>
+        <legend className="label">Councillors on the committee (they vote)</legend>
         {councillors.length === 0 && <p className="text-muted">Add councillors first, in the Councillors tab.</p>}
         <ul className="divide-y divide-line">
           {councillors.map((c) => (
@@ -255,6 +339,49 @@ function CommitteeDialog({
             </li>
           ))}
         </ul>
+      </fieldset>
+      <Field label="Members as from" htmlFor="committee-from" hint="If you change who sits on the committee, the day it took effect. Earlier meetings keep the earlier members.">
+        <input
+          id="committee-from"
+          type="date"
+          required
+          className="field"
+          max={todayIso()}
+          value={effectiveOn}
+          onChange={(e) => setEffectiveOn(e.target.value)}
+        />
+      </Field>
+      <fieldset className="space-y-3">
+        <legend className="label">Others who attend (no vote)</legend>
+        {form.others.map((other, i) => (
+          <div key={i} className="flex flex-wrap items-center gap-2">
+            <input
+              className="field min-w-0 flex-1 basis-40"
+              aria-label={`Name of person ${i + 1}`}
+              placeholder="Name"
+              required
+              maxLength={LONG}
+              value={other.name}
+              onChange={(e) => setOther(i, { name: e.target.value })}
+            />
+            <input
+              className="field min-w-0 flex-1 basis-40"
+              aria-label={`Position of person ${i + 1}`}
+              placeholder="Position"
+              maxLength={LONG}
+              value={other.position}
+              onChange={(e) => setOther(i, { position: e.target.value })}
+            />
+            <Button
+              aria-label={`Remove person ${i + 1}`}
+              onClick={() => setForm((f) => ({ ...f, others: f.others.filter((_, j) => j !== i) }))}
+              icon={<Trash2 aria-hidden className="size-4" />}
+            />
+          </div>
+        ))}
+        <Button onClick={() => setForm((f) => ({ ...f, others: [...f.others, { name: "", position: "" }] }))} icon={<Plus aria-hidden className="size-4" />}>
+          Add person
+        </Button>
       </fieldset>
     </FormDialog>
   );

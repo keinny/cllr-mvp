@@ -28,7 +28,7 @@ export function MeetingDetailPage() {
 
   const showDetail = (detail: MeetingDetail) => state.setData((d) => (d ? { ...d, detail } : d));
   const loaded = state.data?.detail;
-  const isMember = Boolean(loaded && meetingMembers(loaded.meeting, state.data!.councillors).some((c) => c.id === user.councillorId));
+  const isMember = Boolean(loaded && meetingMembers(loaded, state.data!.councillors).some((c) => c.id === user.councillorId));
   useWaitForUnlock(loaded?.access.locked && loaded.access.stage === "closed" && isMember ? loaded.meeting.id : null, showDetail);
 
   // Keep the page while it reloads after a save, but not when a different meeting is opened.

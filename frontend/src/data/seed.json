@@ -1,5 +1,6 @@
 {
   "councilName": "Mansa Municipal Council",
+  "councilCode": "MMC",
   "demoUsers": [
     {
       "id": "cllr-mulenga",
@@ -41,52 +42,1068 @@
     {
       "name": "Finance, Valuation and Commercial Undertaking Committee",
       "code": "FIN",
-      "kind": "Standing"
+      "kind": "Standing",
+      "description": "",
+      "clerk": "Ms. Olive",
+      "quorum": null,
+      "active": true,
+      "others": [
+        {
+          "name": "Mr. Brown",
+          "position": "Director of Finance"
+        }
+      ]
     },
     {
       "name": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
       "code": "LPE",
-      "kind": "Standing"
+      "kind": "Standing",
+      "description": "",
+      "clerk": "Ms. Olive",
+      "quorum": null,
+      "active": true,
+      "others": []
     },
     {
       "name": "Audit Committee",
       "code": "AUD",
-      "kind": "Standing"
+      "kind": "Standing",
+      "description": "",
+      "clerk": "Ms. Olive",
+      "quorum": null,
+      "active": true,
+      "others": []
     },
     {
       "name": "Environmental and Natural Resources Committee",
       "code": "ENR",
-      "kind": "Standing"
+      "kind": "Standing",
+      "description": "",
+      "clerk": "Ms. Olive",
+      "quorum": null,
+      "active": true,
+      "others": []
     },
     {
       "name": "Community Development and Social Services Committee",
       "code": "CDS",
-      "kind": "Standing"
+      "kind": "Standing",
+      "description": "",
+      "clerk": "Ms. Olive",
+      "quorum": null,
+      "active": true,
+      "others": []
     },
     {
       "name": "Health Services Committee",
       "code": "HLT",
-      "kind": "Standing"
+      "kind": "Standing",
+      "description": "",
+      "clerk": "Ms. Olive",
+      "quorum": null,
+      "active": true,
+      "others": []
     },
     {
       "name": "Human Resource Management Committee",
       "code": "HRM",
-      "kind": "Standing"
+      "kind": "Standing",
+      "description": "",
+      "clerk": "Ms. Olive",
+      "quorum": null,
+      "active": true,
+      "others": []
     },
     {
       "name": "Education Services Committee",
       "code": "EDU",
-      "kind": "Standing"
+      "kind": "Standing",
+      "description": "",
+      "clerk": "Ms. Olive",
+      "quorum": null,
+      "active": true,
+      "others": []
     },
     {
       "name": "Constituency Development Fund Committee (CDFC)",
       "code": "CDF",
-      "kind": "Special"
+      "kind": "Special",
+      "description": "",
+      "clerk": "Ms. Olive",
+      "quorum": null,
+      "active": true,
+      "others": [
+        {
+          "name": "Mr. Amber",
+          "position": "Community representative"
+        },
+        {
+          "name": "Ms. Coral",
+          "position": "Community representative"
+        }
+      ]
     },
     {
       "name": "Disaster Management Committee",
       "code": "DMC",
-      "kind": "Special"
+      "kind": "Special",
+      "description": "",
+      "clerk": "Ms. Olive",
+      "quorum": null,
+      "active": true,
+      "others": []
+    }
+  ],
+  "committeeTerms": [
+    {
+      "id": "t-DMC-c01",
+      "committeeCode": "DMC",
+      "councillorId": "c01",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-FIN-c02",
+      "committeeCode": "FIN",
+      "councillorId": "c02",
+      "role": "Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-DMC-c02",
+      "committeeCode": "DMC",
+      "councillorId": "c02",
+      "role": "Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-LPE-c03",
+      "committeeCode": "LPE",
+      "councillorId": "c03",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-AUD-c03",
+      "committeeCode": "AUD",
+      "councillorId": "c03",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-ENR-c03",
+      "committeeCode": "ENR",
+      "councillorId": "c03",
+      "role": "Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-HLT-c03",
+      "committeeCode": "HLT",
+      "councillorId": "c03",
+      "role": "Vice Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-HRM-c04",
+      "committeeCode": "HRM",
+      "councillorId": "c04",
+      "role": "Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-FIN-c04",
+      "committeeCode": "FIN",
+      "councillorId": "c04",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-CDF-c04",
+      "committeeCode": "CDF",
+      "councillorId": "c04",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-LPE-c05",
+      "committeeCode": "LPE",
+      "councillorId": "c05",
+      "role": "Vice Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-CDF-c05",
+      "committeeCode": "CDF",
+      "councillorId": "c05",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-DMC-c05",
+      "committeeCode": "DMC",
+      "councillorId": "c05",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-EDU-c05",
+      "committeeCode": "EDU",
+      "councillorId": "c05",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-FIN-c06",
+      "committeeCode": "FIN",
+      "councillorId": "c06",
+      "role": "Vice Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-HRM-c06",
+      "committeeCode": "HRM",
+      "councillorId": "c06",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-EDU-c06",
+      "committeeCode": "EDU",
+      "councillorId": "c06",
+      "role": "Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-CDS-c06",
+      "committeeCode": "CDS",
+      "councillorId": "c06",
+      "role": "Vice Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-HLT-c06",
+      "committeeCode": "HLT",
+      "councillorId": "c06",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-LPE-c07",
+      "committeeCode": "LPE",
+      "councillorId": "c07",
+      "role": "Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-ENR-c07",
+      "committeeCode": "ENR",
+      "councillorId": "c07",
+      "role": "Vice Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-HRM-c08",
+      "committeeCode": "HRM",
+      "councillorId": "c08",
+      "role": "Vice Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-DMC-c08",
+      "committeeCode": "DMC",
+      "councillorId": "c08",
+      "role": "Vice Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-HLT-c08",
+      "committeeCode": "HLT",
+      "councillorId": "c08",
+      "role": "Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-CDS-c08",
+      "committeeCode": "CDS",
+      "councillorId": "c08",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-LPE-c09",
+      "committeeCode": "LPE",
+      "councillorId": "c09",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-AUD-c09",
+      "committeeCode": "AUD",
+      "councillorId": "c09",
+      "role": "Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-FIN-c09",
+      "committeeCode": "FIN",
+      "councillorId": "c09",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-HLT-c09",
+      "committeeCode": "HLT",
+      "councillorId": "c09",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-CDF-c10",
+      "committeeCode": "CDF",
+      "councillorId": "c10",
+      "role": "Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-AUD-c10",
+      "committeeCode": "AUD",
+      "councillorId": "c10",
+      "role": "Vice Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-FIN-c10",
+      "committeeCode": "FIN",
+      "councillorId": "c10",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-ENR-c10",
+      "committeeCode": "ENR",
+      "councillorId": "c10",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-LPE-c11",
+      "committeeCode": "LPE",
+      "councillorId": "c11",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-CDS-c11",
+      "committeeCode": "CDS",
+      "councillorId": "c11",
+      "role": "Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-ENR-c11",
+      "committeeCode": "ENR",
+      "councillorId": "c11",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-EDU-c11",
+      "committeeCode": "EDU",
+      "councillorId": "c11",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-LPE-c12",
+      "committeeCode": "LPE",
+      "councillorId": "c12",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-HRM-c12",
+      "committeeCode": "HRM",
+      "councillorId": "c12",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-AUD-c12",
+      "committeeCode": "AUD",
+      "councillorId": "c12",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-CDF-c12",
+      "committeeCode": "CDF",
+      "councillorId": "c12",
+      "role": "Vice Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-EDU-c12",
+      "committeeCode": "EDU",
+      "councillorId": "c12",
+      "role": "Vice Chairperson",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-CDS-c12",
+      "committeeCode": "CDS",
+      "councillorId": "c12",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-HLT-c13",
+      "committeeCode": "HLT",
+      "councillorId": "c13",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-FIN-c13",
+      "committeeCode": "FIN",
+      "councillorId": "c13",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-EDU-c14",
+      "committeeCode": "EDU",
+      "councillorId": "c14",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-ENR-c14",
+      "committeeCode": "ENR",
+      "councillorId": "c14",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-CDS-c15",
+      "committeeCode": "CDS",
+      "councillorId": "c15",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    },
+    {
+      "id": "t-LPE-c15",
+      "committeeCode": "LPE",
+      "councillorId": "c15",
+      "role": "Member",
+      "startedOn": "2026-09-01",
+      "endedOn": null
+    }
+  ],
+  "numberingRules": [
+    {
+      "recordType": "Meeting",
+      "series": "",
+      "pattern": "[council]/[code]/[number]/[year]",
+      "width": 2,
+      "reset": "Yearly",
+      "resetMonth": 1,
+      "approvedBy": ""
+    },
+    {
+      "recordType": "Minutes",
+      "series": "",
+      "pattern": "[council]/[code]/MIN/[number]/[year]",
+      "width": 2,
+      "reset": "Yearly",
+      "resetMonth": 1,
+      "approvedBy": ""
+    },
+    {
+      "recordType": "Resolution",
+      "series": "",
+      "pattern": "[code]/[meeting]/[year]/[number]",
+      "width": 2,
+      "reset": "Meeting",
+      "resetMonth": 1,
+      "approvedBy": ""
+    }
+  ],
+  "numberingStarts": [
+    {
+      "recordType": "Minutes",
+      "series": "AUD",
+      "period": "2026-01",
+      "number": 3
+    },
+    {
+      "recordType": "Minutes",
+      "series": "HLT",
+      "period": "2026-01",
+      "number": 4
+    },
+    {
+      "recordType": "Minutes",
+      "series": "CDS",
+      "period": "2026-01",
+      "number": 4
+    },
+    {
+      "recordType": "Minutes",
+      "series": "DMC",
+      "period": "2026-01",
+      "number": 2
+    },
+    {
+      "recordType": "Minutes",
+      "series": "LPE",
+      "period": "2026-01",
+      "number": 5
+    }
+  ],
+  "numberingChanges": [],
+  "issuedNumbers": [
+    {
+      "id": "n-meeting-m-2025-10-fc",
+      "recordType": "Meeting",
+      "series": "FC",
+      "number": 3,
+      "reference": "MMC/FC/03/2025",
+      "date": "2025-10-30",
+      "meetingId": "m-2025-10-fc",
+      "recordId": "m-2025-10-fc",
+      "issuedAt": "2025-10-30T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2025-12-fc",
+      "recordType": "Meeting",
+      "series": "FC",
+      "number": 4,
+      "reference": "MMC/FC/04/2025",
+      "date": "2025-12-18",
+      "meetingId": "m-2025-12-fc",
+      "recordId": "m-2025-12-fc",
+      "issuedAt": "2025-12-18T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2026-04-fc",
+      "recordType": "Meeting",
+      "series": "FC",
+      "number": 1,
+      "reference": "MMC/FC/01/2026",
+      "date": "2026-04-29",
+      "meetingId": "m-2026-04-fc",
+      "recordId": "m-2026-04-fc",
+      "issuedAt": "2026-04-29T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2026-07-fc",
+      "recordType": "Meeting",
+      "series": "FC",
+      "number": 2,
+      "reference": "MMC/FC/02/2026",
+      "date": "2026-07-30",
+      "meetingId": "m-2026-07-fc",
+      "recordId": "m-2026-07-fc",
+      "issuedAt": "2026-07-30T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2026-08-sp",
+      "recordType": "Meeting",
+      "series": "SP",
+      "number": 1,
+      "reference": "MMC/SP/01/2026",
+      "date": "2026-08-14",
+      "meetingId": "m-2026-08-sp",
+      "recordId": "m-2026-08-sp",
+      "issuedAt": "2026-08-14T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2026-10-fc",
+      "recordType": "Meeting",
+      "series": "FC",
+      "number": 3,
+      "reference": "MMC/FC/03/2026",
+      "date": "2026-10-29",
+      "meetingId": "m-2026-10-fc",
+      "recordId": "m-2026-10-fc",
+      "issuedAt": "2026-10-29T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2026-11-cds",
+      "recordType": "Meeting",
+      "series": "CDS",
+      "number": 4,
+      "reference": "MMC/CDS/04/2026",
+      "date": "2026-11-10",
+      "meetingId": "m-2026-11-cds",
+      "recordId": "m-2026-11-cds",
+      "issuedAt": "2026-11-10T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2026-11-dmc",
+      "recordType": "Meeting",
+      "series": "DMC",
+      "number": 2,
+      "reference": "MMC/DMC/02/2026",
+      "date": "2026-11-12",
+      "meetingId": "m-2026-11-dmc",
+      "recordId": "m-2026-11-dmc",
+      "issuedAt": "2026-11-12T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2026-11-hlt",
+      "recordType": "Meeting",
+      "series": "HLT",
+      "number": 4,
+      "reference": "MMC/HLT/04/2026",
+      "date": "2026-11-17",
+      "meetingId": "m-2026-11-hlt",
+      "recordId": "m-2026-11-hlt",
+      "issuedAt": "2026-11-17T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2026-11-hrm",
+      "recordType": "Meeting",
+      "series": "HRM",
+      "number": 4,
+      "reference": "MMC/HRM/04/2026",
+      "date": "2026-11-19",
+      "meetingId": "m-2026-11-hrm",
+      "recordId": "m-2026-11-hrm",
+      "issuedAt": "2026-11-19T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2026-11-aud",
+      "recordType": "Meeting",
+      "series": "AUD",
+      "number": 3,
+      "reference": "MMC/AUD/03/2026",
+      "date": "2026-11-26",
+      "meetingId": "m-2026-11-aud",
+      "recordId": "m-2026-11-aud",
+      "issuedAt": "2026-11-26T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2026-12-fgp",
+      "recordType": "Meeting",
+      "series": "FIN",
+      "number": 6,
+      "reference": "MMC/FIN/06/2026",
+      "date": "2026-12-03",
+      "meetingId": "m-2026-12-fgp",
+      "recordId": "m-2026-12-fgp",
+      "issuedAt": "2026-12-03T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2026-12-pwd",
+      "recordType": "Meeting",
+      "series": "LPE",
+      "number": 5,
+      "reference": "MMC/LPE/05/2026",
+      "date": "2026-12-15",
+      "meetingId": "m-2026-12-pwd",
+      "recordId": "m-2026-12-pwd",
+      "issuedAt": "2026-12-15T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2026-12-eng",
+      "recordType": "Meeting",
+      "series": "LPE",
+      "number": 6,
+      "reference": "MMC/LPE/06/2026",
+      "date": "2026-12-16",
+      "meetingId": "m-2026-12-eng",
+      "recordId": "m-2026-12-eng",
+      "issuedAt": "2026-12-16T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2026-12-fc",
+      "recordType": "Meeting",
+      "series": "FC",
+      "number": 4,
+      "reference": "MMC/FC/04/2026",
+      "date": "2026-12-17",
+      "meetingId": "m-2026-12-fc",
+      "recordId": "m-2026-12-fc",
+      "issuedAt": "2026-12-17T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2026-12-mgmt",
+      "recordType": "Meeting",
+      "series": "MGT",
+      "number": 23,
+      "reference": "MMC/MGT/23/2026",
+      "date": "2026-12-21",
+      "meetingId": "m-2026-12-mgmt",
+      "recordId": "m-2026-12-mgmt",
+      "issuedAt": "2026-12-21T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2027-01-cdf",
+      "recordType": "Meeting",
+      "series": "CDF",
+      "number": 1,
+      "reference": "MMC/CDF/01/2027",
+      "date": "2027-01-14",
+      "meetingId": "m-2027-01-cdf",
+      "recordId": "m-2027-01-cdf",
+      "issuedAt": "2027-01-14T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2027-01-aen",
+      "recordType": "Meeting",
+      "series": "ENR",
+      "number": 1,
+      "reference": "MMC/ENR/01/2027",
+      "date": "2027-01-19",
+      "meetingId": "m-2027-01-aen",
+      "recordId": "m-2027-01-aen",
+      "issuedAt": "2027-01-19T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2027-01-leg",
+      "recordType": "Meeting",
+      "series": "LPE",
+      "number": 1,
+      "reference": "MMC/LPE/01/2027",
+      "date": "2027-01-21",
+      "meetingId": "m-2027-01-leg",
+      "recordId": "m-2027-01-leg",
+      "issuedAt": "2027-01-21T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-meeting-m-2027-01-edu",
+      "recordType": "Meeting",
+      "series": "EDU",
+      "number": 1,
+      "reference": "MMC/EDU/01/2027",
+      "date": "2027-01-26",
+      "meetingId": "m-2027-01-edu",
+      "recordId": "m-2027-01-edu",
+      "issuedAt": "2027-01-26T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-minutes-m-2026-12-fgp",
+      "recordType": "Minutes",
+      "series": "FIN",
+      "number": 6,
+      "reference": "MMC/FIN/MIN/06/2026",
+      "date": "2026-12-03",
+      "meetingId": "m-2026-12-fgp",
+      "recordId": "m-2026-12-fgp",
+      "issuedAt": "2026-12-03T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-minutes-m-2026-11-hrm",
+      "recordType": "Minutes",
+      "series": "HRM",
+      "number": 4,
+      "reference": "MMC/HRM/MIN/04/2026",
+      "date": "2026-11-19",
+      "meetingId": "m-2026-11-hrm",
+      "recordId": "m-2026-11-hrm",
+      "issuedAt": "2026-11-19T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2026-11-dmc-01",
+      "recordType": "Resolution",
+      "series": "DMC",
+      "number": 1,
+      "reference": "DMC/02/2026/01",
+      "date": "2026-11-12",
+      "meetingId": "m-2026-11-dmc",
+      "recordId": "r-2026-11-dmc-01",
+      "issuedAt": "2026-11-12T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2026-11-cds-01",
+      "recordType": "Resolution",
+      "series": "CDS",
+      "number": 1,
+      "reference": "CDS/04/2026/01",
+      "date": "2026-11-10",
+      "meetingId": "m-2026-11-cds",
+      "recordId": "r-2026-11-cds-01",
+      "issuedAt": "2026-11-10T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2026-11-hlt-01",
+      "recordType": "Resolution",
+      "series": "HLT",
+      "number": 1,
+      "reference": "HLT/04/2026/01",
+      "date": "2026-11-17",
+      "meetingId": "m-2026-11-hlt",
+      "recordId": "r-2026-11-hlt-01",
+      "issuedAt": "2026-11-17T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2026-11-hrm-01",
+      "recordType": "Resolution",
+      "series": "HRM",
+      "number": 1,
+      "reference": "HRM/04/2026/01",
+      "date": "2026-11-19",
+      "meetingId": "m-2026-11-hrm",
+      "recordId": "r-2026-11-hrm-01",
+      "issuedAt": "2026-11-19T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2026-11-aud-01",
+      "recordType": "Resolution",
+      "series": "AUD",
+      "number": 1,
+      "reference": "AUD/03/2026/01",
+      "date": "2026-11-26",
+      "meetingId": "m-2026-11-aud",
+      "recordId": "r-2026-11-aud-01",
+      "issuedAt": "2026-11-26T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2025-10-01",
+      "recordType": "Resolution",
+      "series": "FC",
+      "number": 1,
+      "reference": "FC/03/2025/01",
+      "date": "2025-10-30",
+      "meetingId": "m-2025-10-fc",
+      "recordId": "r-2025-10-01",
+      "issuedAt": "2025-10-30T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2025-12-01",
+      "recordType": "Resolution",
+      "series": "FC",
+      "number": 1,
+      "reference": "FC/04/2025/01",
+      "date": "2025-12-18",
+      "meetingId": "m-2025-12-fc",
+      "recordId": "r-2025-12-01",
+      "issuedAt": "2025-12-18T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2026-04-02",
+      "recordType": "Resolution",
+      "series": "FC",
+      "number": 2,
+      "reference": "FC/01/2026/02",
+      "date": "2026-04-29",
+      "meetingId": "m-2026-04-fc",
+      "recordId": "r-2026-04-02",
+      "issuedAt": "2026-04-29T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2026-04-01",
+      "recordType": "Resolution",
+      "series": "FC",
+      "number": 1,
+      "reference": "FC/01/2026/01",
+      "date": "2026-04-29",
+      "meetingId": "m-2026-04-fc",
+      "recordId": "r-2026-04-01",
+      "issuedAt": "2026-04-29T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2026-07-02",
+      "recordType": "Resolution",
+      "series": "FC",
+      "number": 2,
+      "reference": "FC/02/2026/02",
+      "date": "2026-07-30",
+      "meetingId": "m-2026-07-fc",
+      "recordId": "r-2026-07-02",
+      "issuedAt": "2026-07-30T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2026-07-01",
+      "recordType": "Resolution",
+      "series": "FC",
+      "number": 1,
+      "reference": "FC/02/2026/01",
+      "date": "2026-07-30",
+      "meetingId": "m-2026-07-fc",
+      "recordId": "r-2026-07-01",
+      "issuedAt": "2026-07-30T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2026-08-01",
+      "recordType": "Resolution",
+      "series": "SP",
+      "number": 1,
+      "reference": "SP/01/2026/01",
+      "date": "2026-08-14",
+      "meetingId": "m-2026-08-sp",
+      "recordId": "r-2026-08-01",
+      "issuedAt": "2026-08-14T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2026-10-03",
+      "recordType": "Resolution",
+      "series": "FC",
+      "number": 3,
+      "reference": "FC/03/2026/03",
+      "date": "2026-10-29",
+      "meetingId": "m-2026-10-fc",
+      "recordId": "r-2026-10-03",
+      "issuedAt": "2026-10-29T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2026-10-02",
+      "recordType": "Resolution",
+      "series": "FC",
+      "number": 2,
+      "reference": "FC/03/2026/02",
+      "date": "2026-10-29",
+      "meetingId": "m-2026-10-fc",
+      "recordId": "r-2026-10-02",
+      "issuedAt": "2026-10-29T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2026-10-01",
+      "recordType": "Resolution",
+      "series": "FC",
+      "number": 1,
+      "reference": "FC/03/2026/01",
+      "date": "2026-10-29",
+      "meetingId": "m-2026-10-fc",
+      "recordId": "r-2026-10-01",
+      "issuedAt": "2026-10-29T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
+    },
+    {
+      "id": "n-resolution-r-2026-12-fgp-01",
+      "recordType": "Resolution",
+      "series": "FIN",
+      "number": 1,
+      "reference": "FIN/06/2026/01",
+      "date": "2026-12-03",
+      "meetingId": "m-2026-12-fgp",
+      "recordId": "r-2026-12-fgp-01",
+      "issuedAt": "2026-12-03T08:00:00+02:00",
+      "voidedAt": null,
+      "voidReason": null
     }
   ],
   "councillors": [
@@ -3291,6 +4308,7 @@
   "minutes": [
     {
       "meetingId": "m-2026-12-fgp",
+      "reference": "MMC/FIN/MIN/06/2026",
       "status": "Circulated",
       "openedAt": "09:30",
       "closedAt": "11:45",
@@ -3311,6 +4329,7 @@
     },
     {
       "meetingId": "m-2026-11-hrm",
+      "reference": "MMC/HRM/MIN/04/2026",
       "status": "Confirmed",
       "openedAt": "10:00",
       "closedAt": "12:10",

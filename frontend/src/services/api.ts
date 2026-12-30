@@ -17,6 +17,7 @@ import type {
   AttendanceRecord,
   Committee,
   CommitteeInput,
+  CommitteeTerm,
   Council,
   CouncilType,
   Councillor,
@@ -35,6 +36,10 @@ import type {
   Minutes,
   MinutesInput,
   MinutesStatusInput,
+  NextNumberInput,
+  Numbering,
+  NumberedRecord,
+  NumberingRuleInput,
   RegisterEntry,
   Resolution,
   ResolutionFilters,
@@ -117,6 +122,15 @@ export interface CouncilApi {
   addCommittee(input: CommitteeInput & { code: string }): Promise<Committee>;
   updateCommittee(code: string, input: CommitteeInput): Promise<Committee>;
   removeCommittee(code: string): Promise<void>;
+  /** Everyone who sat on the committee, and from when to when. */
+  committeeHistory(code: string): Promise<CommitteeTerm[]>;
+  // How reference numbers are made, for ICT only. Each change needs a reason and returns the new state.
+  numbering(): Promise<Numbering>;
+  setNumberingRule(input: NumberingRuleInput): Promise<Numbering>;
+  /** A committee goes back to the pattern for everyone. */
+  removeNumberingRule(recordType: NumberedRecord, series: string, reason: string): Promise<Numbering>;
+  setNextNumber(input: NextNumberInput): Promise<Numbering>;
+  setCouncilCode(code: string, reason: string): Promise<Numbering>;
   addCouncillor(input: CouncillorInput): Promise<Councillor>;
   updateCouncillor(id: string, input: CouncillorInput): Promise<Councillor>;
   councillorProfile(id: string): Promise<CouncillorProfile>;

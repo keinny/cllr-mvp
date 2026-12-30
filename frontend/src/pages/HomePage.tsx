@@ -45,8 +45,9 @@ export function HomePage() {
       api.announcements(),
     ]);
     const next = nextMeeting(meetings, todayIso());
-    const access = next?.type === "Committee Meeting" ? (await api.getMeeting(next.id)).access : null;
-    const member = access?.locked ? meetingMembers(next, await api.councillors()).some((c) => c.id === user.councillorId) : false;
+    const detail = next?.type === "Committee Meeting" ? await api.getMeeting(next.id) : null;
+    const access = detail?.access ?? null;
+    const member = detail?.access.locked ? meetingMembers(detail, await api.councillors()).some((c) => c.id === user.councillorId) : false;
     const meetingDates = new Map(meetings.map((m) => [m.id, m.date]));
     return { documents, meetingDates, resolutions, announcements, next, access, member };
   }, [api, user.councillorId]);

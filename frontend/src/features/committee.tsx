@@ -11,15 +11,15 @@ import { errorText } from "../lib/useAsync";
 import { DEPARTMENTS, type AgendaItem, type Councillor, type Department, type Meeting, type MeetingDetail, type Resolution, type ResolutionKind } from "../types";
 import { CouncillorSelect } from "./shared";
 
-/** The councillors a meeting belongs to: the committee's own members, or everyone for other meetings. */
-export function meetingMembers(meeting: Meeting | undefined, councillors: Councillor[]): Councillor[] {
-  if (!meeting?.committee) return councillors;
-  return councillors.filter((c) => c.committees.some((s) => s.name === meeting.committee));
+/** The councillors a meeting belongs to: the committee's members on the day, or everyone for other meetings. */
+export function meetingMembers({ members }: Pick<MeetingDetail, "members">, councillors: Councillor[]): Councillor[] {
+  if (!members) return councillors;
+  return councillors.filter((c) => members.some((m) => m.councillorId === c.id));
 }
 
 /** Who an attendance list shows: the members, and anyone recorded at the time who has since left the committee. */
-export function attendanceList({ meeting, attendance }: MeetingDetail, councillors: Councillor[]): Councillor[] {
-  const members = new Set(meetingMembers(meeting, councillors));
+export function attendanceList({ members: seats, attendance }: MeetingDetail, councillors: Councillor[]): Councillor[] {
+  const members = new Set(meetingMembers({ members: seats }, councillors));
   const recorded = new Set(attendance.filter((a) => a.status !== "Not yet recorded").map((a) => a.councillorId));
   return councillors.filter((c) => members.has(c) || recorded.has(c.id));
 }
@@ -28,7 +28,7 @@ export function attendanceList({ meeting, attendance }: MeetingDetail, councillo
 export function eligibleMovers(detail: MeetingDetail | null, councillors: Councillor[], recorded: (string | null)[] = []): Councillor[] {
   if (detail?.meeting.type !== "Committee Meeting") return councillors;
   const present = new Set(detail.attendance.filter((a) => a.status === "Present").map((a) => a.councillorId));
-  const members = new Set(meetingMembers(detail.meeting, councillors).map((c) => c.id));
+  const members = new Set(meetingMembers(detail, councillors).map((c) => c.id));
   return councillors.filter((c) => recorded.includes(c.id) || (members.has(c.id) && present.has(c.id)));
 }
 

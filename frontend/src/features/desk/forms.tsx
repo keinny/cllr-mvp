@@ -135,16 +135,17 @@ export function MeetingFormDialog({
           </select>
         </Field>
         {form.type === "Committee Meeting" && (
-          <Field label="Committee" htmlFor="mf-committee" hint="The reference number uses the committee's code">
+          <Field label="Committee" htmlFor="mf-committee" hint="The meeting gets the committee's next number">
             <CommitteeSelect
               id="mf-committee"
               value={form.committee ?? ""}
               none="Choose a committee"
+              activeOnly
               onChange={(name) => setForm((f) => ({ ...f, committee: name || null, title: f.title.trim() ? f.title : name }))}
             />
           </Field>
         )}
-        <Field label="Chairperson" htmlFor="mf-chair" hint="Optional">
+        <Field label="Chairperson" htmlFor="mf-chair" hint="Left empty, a new meeting takes the committee's Chairperson">
           <input id="mf-chair" className="field" value={form.chair} maxLength={120} onChange={(e) => set("chair", e.target.value)} />
         </Field>
         <Field label="Date" htmlFor="mf-date" error={errors.date}>

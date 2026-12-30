@@ -7,9 +7,10 @@
 import seedJson from "../data/seed.json";
 import { checkFile } from "../lib/files";
 import { seatLabel, todayIso } from "../lib/format";
+import { numberingPeriod, numberingProblem, periodLabel, renderReference } from "../lib/numbering";
 import { ApiError, MAX_UPLOAD_MB, type CouncilApi } from "./api";
 import { clearFiles, getFile, putFile } from "./fileStore";
-import { COUNCIL_MEETING_TYPES } from "../types";
+import { COUNCIL_MEETING_TYPES, NUMBERED_RECORDS } from "../types";
 import type {
   AgendaItem,
   AgendaItemInput,
@@ -17,6 +18,7 @@ import type {
   AttendanceRecord,
   Committee,
   CommitteeInput,
+  CommitteeMember,
   Council,
   CouncilDocument,
   CouncilType,
@@ -33,6 +35,11 @@ import type {
   MeetingPatch,
   MinutesInput,
   MinutesStatusInput,
+  NextNumberInput,
+  NumberedRecord,
+  Numbering,
+  NumberingRule,
+  NumberingRuleInput,
   MeetingType,
   RegisterEntry,
   Resolution,
@@ -47,8 +54,8 @@ import type {
 } from "../types";
 
 // Bump the version when the sample data changes: browsers then start again from the new seed.
-const STORE_KEY = "councilconnect.demo.store.v10";
-const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2", "councilconnect.demo.store.v3", "councilconnect.demo.store.v4", "councilconnect.demo.store.v5", "councilconnect.demo.store.v6", "councilconnect.demo.store.v7", "councilconnect.demo.store.v8", "councilconnect.demo.store.v9"];
+const STORE_KEY = "councilconnect.demo.store.v11";
+const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2", "councilconnect.demo.store.v3", "councilconnect.demo.store.v4", "councilconnect.demo.store.v5", "councilconnect.demo.store.v6", "councilconnect.demo.store.v7", "councilconnect.demo.store.v8", "councilconnect.demo.store.v9", "councilconnect.demo.store.v10"];
 const SESSION_KEY = "councilconnect.demo.session.v1";
 const SAMPLE_DOCS = `${import.meta.env.BASE_URL}sample-docs/`;
 
@@ -215,8 +222,17 @@ export class MockApi implements CouncilApi {
   }
 
   private isMember(m: Meeting, councillorId: string | null) {
-    const councillor = this.state.councillors.find((c) => c.id === councillorId);
-    return Boolean(councillor && (!m.committee || councillor.committees.some((s) => s.name === m.committee)));
+    if (!this.state.councillors.some((c) => c.id === councillorId)) return false;
+    return this.membersOf(m)?.some((x) => x.councillorId === councillorId) ?? true;
+  }
+
+  /** The committee as it was on the day of the meeting. */
+  private membersOf(m: Meeting): CommitteeMember[] | null {
+    const committee = this.state.committees.find((c) => c.name === m.committee);
+    if (!committee) return null;
+    return this.state.committeeTerms
+      .filter((t) => t.committeeCode === committee.code && (t.startedOn ?? "") <= m.date && (!t.endedOn || m.date < t.endedOn))
+      .map(({ councillorId, role }) => ({ councillorId, role }));
   }
 
   private findMeeting(id: string, viewer: DemoUser): Meeting {
@@ -283,6 +299,8 @@ export class MockApi implements CouncilApi {
     await delay();
     const viewer = this.requireUser();
     const meeting = this.findMeeting(id, viewer);
+    const minutes = this.minutesSeenBy(meeting, viewer);
+    const proposes = meeting.type === "Committee Meeting" && this.canEdit(viewer, meeting) && !minutes?.reference;
     return structuredClone({
       meeting,
       agenda: this.agendaFor(id, viewer),
@@ -290,26 +308,28 @@ export class MockApi implements CouncilApi {
       resolutions: this.resolutions(viewer, { meetingId: id }),
       attendance: this.attendanceSeenBy(id, viewer),
       access: this.access(meeting, viewer),
-      minutes: this.minutesSeenBy(meeting, viewer),
+      minutes,
+      members: this.membersOf(meeting),
+      proposedMinutesReference: proposes ? this.nextFor("Minutes", meeting).reference : null,
     });
   }
 
   async createMeeting(input: MeetingInput) {
     await delay();
     this.requireEditor();
-    const year = input.date.slice(0, 4);
     if (input.committee && input.type !== "Committee Meeting") throw new ApiError(422, "Choose a committee only for a committee meeting.");
-    const code = this.committeeNamed(input.committee)?.code ?? MEETING_CODES[input.type];
-    const count = this.state.meetings.filter((m) => m.reference.startsWith(`MMC/${code}/`) && m.reference.endsWith(year)).length + 1;
+    const committee = this.committeeForNewMeeting(input.committee);
+    const chair = this.state.councillors.find((c) => committee && c.committees.some((s) => s.name === committee.name && s.role === "Chairperson"));
     const stamp = nowIso();
     const meeting: Meeting = {
       id: newId("m"),
-      reference: `MMC/${code}/${String(count).padStart(2, "0")}/${year}`,
+      reference: "",
       createdAt: stamp,
       updatedAt: stamp,
       ...input,
-      chair: input.chair || "To be confirmed",
+      chair: input.chair || chair?.name || "To be confirmed",
     };
+    meeting.reference = this.issue("Meeting", meeting, meeting.id);
     this.state.meetings.push(meeting);
     this.state.attendance[meeting.id] = this.state.councillors.map((c) => ({ councillorId: c.id, status: "Not yet recorded" }));
     this.save();
@@ -324,9 +344,11 @@ export class MockApi implements CouncilApi {
     if (patch.type && patch.type !== "Committee Meeting" && this.minutesOf(id)) {
       throw conflict("This meeting has committee minutes, so its type cannot be changed.");
     }
-    this.committeeNamed(patch.committee);
-    Object.assign(meeting, given(patch), { updatedAt: nowIso() });
-    if (meeting.type !== "Committee Meeting") meeting.committee = null;
+    const next = { ...meeting, ...given(patch) };
+    if (next.type !== "Committee Meeting") next.committee = null;
+    if (next.committee !== meeting.committee) this.committeeForNewMeeting(next.committee);
+    this.followMeeting(meeting, next);
+    Object.assign(meeting, next, { updatedAt: nowIso() });
     this.save();
     return structuredClone(meeting);
   }
@@ -659,10 +681,9 @@ export class MockApi implements CouncilApi {
       throw conflict("The agenda item does not belong to the selected meeting.");
     }
     this.checkMovers(meeting, input.proposedBy, input.secondedBy);
-    const count = this.state.resolutions.filter((r) => r.meetingId === meeting.id).length + 1;
     const res: Resolution = {
       id: newId("r"),
-      reference: `${meeting.reference.split("/").slice(1).join("/")}/${String(count).padStart(2, "0")}`,
+      reference: "",
       status: "Pending",
       dateAdopted: input.recordStatus === "Recorded" ? meeting.date : null,
       progressNotes: [],
@@ -672,6 +693,7 @@ export class MockApi implements CouncilApi {
       ...input,
     };
     this.checkRecommendation(res, meeting);
+    res.reference = this.issue("Resolution", meeting, res.id);
     this.state.resolutions.push(res);
     item?.relatedResolutionIds.push(res.id);
     this.save();
@@ -772,7 +794,7 @@ export class MockApi implements CouncilApi {
       throw conflict("Someone else has saved these minutes since you opened them. Copy your text, then open the minutes again.");
     }
     const saved = {
-      ...(before ?? { meetingId, status: "Draft" as const, confirmedOn: null, signedBy: null }),
+      ...(before ?? { meetingId, status: "Draft" as const, reference: null, confirmedOn: null, signedBy: null }),
       ...text,
       version: version + 1,
       updatedAt: nowIso(),
@@ -797,6 +819,7 @@ export class MockApi implements CouncilApi {
         if (r.meetingId === meetingId && r.recordStatus === "Draft") Object.assign(r, { recordStatus: "Recorded", dateAdopted: r.dateAdopted ?? meeting.date });
       }
     }
+    if (input.status === "Circulated") minutes.reference ??= this.issue("Minutes", meeting, meetingId);
     Object.assign(minutes, input, { version: minutes.version + 1, updatedAt: nowIso(), updatedBy: user.name });
     this.save();
     return this.getMeeting(meetingId);
@@ -810,6 +833,12 @@ export class MockApi implements CouncilApi {
     return found;
   }
 
+  private committeeForNewMeeting(name: string | null | undefined) {
+    const committee = this.committeeNamed(name);
+    if (committee && !committee.active) throw conflict("This committee is no longer active, so it cannot be given new meetings.");
+    return committee;
+  }
+
   private findCommittee(code: string): Committee {
     const found = this.state.committees.find((c) => c.code === code);
     if (!found) throw notFound();
@@ -820,15 +849,39 @@ export class MockApi implements CouncilApi {
     if (items.some((i) => i !== own && i.name.toLowerCase() === name.toLowerCase())) throw conflict(`There is already a ${what} with this name.`);
   }
 
-  private seatMembers(committee: string, members: CommitteeInput["members"]) {
+  /** Make these the members from `day` on. Terms that ended stay on record. */
+  private seatMembers({ name, code }: Committee, members: CommitteeMember[], day: string) {
+    if (day > todayIso()) throw conflict("The date of a change of members cannot be in the future.");
     const roles = new Map(members.map((m) => [m.councillorId, m.role]));
-    for (const c of this.state.councillors) {
+    const terms = this.state.committeeTerms;
+    const changed = this.state.councillors.filter((c) => c.committees.find((s) => s.name === name)?.role !== roles.get(c.id));
+    const own = (id: string) => terms.filter((t) => t.committeeCode === code && t.councillorId === id);
+    for (const c of changed) {
+      if (own(c.id).some((t) => (t.startedOn ?? "") > day || (t.endedOn ?? "") > day)) {
+        throw conflict(`${c.name}'s place on this committee already changed after that date. Choose a later date.`);
+      }
+    }
+    for (const c of changed) {
+      for (const term of own(c.id)) {
+        if (term.endedOn) continue;
+        if (term.startedOn === day) terms.splice(terms.indexOf(term), 1); // corrected on the day it was made
+        else term.endedOn = day;
+      }
       const role = roles.get(c.id);
-      const seat = c.committees.find((s) => s.name === committee);
+      const seat = c.committees.find((s) => s.name === name);
       if (seat && role) seat.role = role;
       else if (seat) c.committees = c.committees.filter((s) => s !== seat);
-      else if (role) c.committees.push({ name: committee, role });
+      else if (role) c.committees.push({ name, role });
+      if (role) terms.push({ id: newId("t"), committeeCode: code, councillorId: c.id, role, startedOn: day, endedOn: null });
     }
+  }
+
+  async committeeHistory(code: string) {
+    await delay();
+    this.requireUser();
+    this.findCommittee(code);
+    const order = (t: { startedOn: string | null; endedOn: string | null }) => `${t.endedOn ?? "9999"} ${t.startedOn ?? ""}`;
+    return structuredClone(this.state.committeeTerms.filter((t) => t.committeeCode === code).sort((a, b) => order(b).localeCompare(order(a))));
   }
 
   async committees() {
@@ -836,31 +889,32 @@ export class MockApi implements CouncilApi {
     return structuredClone(this.state.committees);
   }
 
-  async addCommittee({ code, name, kind, members }: CommitteeInput & { code: string }) {
+  async addCommittee({ code, members, effectiveOn, ...fields }: CommitteeInput & { code: string }) {
     await delay();
     this.requireIct();
     if (Object.values(MEETING_CODES).includes(code) || this.state.committees.some((c) => c.code === code)) {
       throw conflict(`The code ${code} is already used. Choose another.`);
     }
-    this.checkName(this.state.committees, name, "committee");
-    const committee: Committee = { code, name, kind };
+    if (this.state.issuedNumbers.some((n) => n.series === code)) throw conflict(`The code ${code} is on earlier records. Choose another.`);
+    this.checkName(this.state.committees, fields.name, "committee");
+    const committee: Committee = { code, ...fields };
+    this.seatMembers(committee, members, effectiveOn || todayIso());
     this.state.committees.push(committee);
-    this.seatMembers(name, members);
     this.save();
     return structuredClone(committee);
   }
 
   /** A new name also goes on the committee's meetings, past ones too. */
-  async updateCommittee(code: string, { name, kind, members }: CommitteeInput) {
+  async updateCommittee(code: string, { members, effectiveOn, ...fields }: CommitteeInput) {
     await delay();
     this.requireIct();
     const committee = this.findCommittee(code);
-    this.checkName(this.state.committees, name, "committee", committee);
+    this.checkName(this.state.committees, fields.name, "committee", committee);
     const old = committee.name;
-    this.seatMembers(old, members);
-    for (const m of this.state.meetings) if (m.committee === old) m.committee = name;
-    for (const c of this.state.councillors) for (const seat of c.committees) if (seat.name === old) seat.name = name;
-    Object.assign(committee, { name, kind });
+    this.seatMembers(committee, members, effectiveOn || todayIso());
+    for (const m of this.state.meetings) if (m.committee === old) m.committee = fields.name;
+    for (const c of this.state.councillors) for (const seat of c.committees) if (seat.name === old) seat.name = fields.name;
+    Object.assign(committee, fields);
     this.save();
     return structuredClone(committee);
   }
@@ -870,11 +924,171 @@ export class MockApi implements CouncilApi {
     this.requireIct();
     const committee = this.findCommittee(code);
     if (this.state.meetings.some((m) => m.committee === committee.name)) {
-      throw conflict("This committee has meetings on record, so it cannot be removed.");
+      throw conflict("This committee has meetings on record, so it cannot be removed. Mark it as not active instead.");
     }
-    this.seatMembers(committee.name, []);
+    this.state.committeeTerms = this.state.committeeTerms.filter((t) => t.committeeCode !== code);
+    for (const c of this.state.councillors) c.committees = c.committees.filter((s) => s.name !== committee.name);
+    this.state.numberingRules = this.state.numberingRules.filter((r) => r.series !== code);
+    this.state.numberingStarts = this.state.numberingStarts.filter((r) => r.series !== code);
     this.state.committees = this.state.committees.filter((c) => c !== committee);
     this.save();
+  }
+
+  // ------------------------------------------------------------ reference numbers (changed by ICT only)
+
+  /** Who counts: the committee, or the kind of meeting. */
+  private seriesOf(m: Meeting) {
+    return this.committeeNamed(m.committee)?.code ?? MEETING_CODES[m.type];
+  }
+
+  /** A committee's own rule, or else the one for everyone. */
+  private ruleFor(recordType: NumberedRecord, series: string): NumberingRule {
+    const rules = this.state.numberingRules.filter((r) => r.recordType === recordType);
+    return rules.find((r) => r.series === series) ?? rules.find((r) => !r.series)!;
+  }
+
+  /** The highest number given in this period, voided ones included: a number is never used twice. */
+  private lastNumber(rule: NumberingRule, series: string, period: string) {
+    const given = this.state.issuedNumbers.filter(
+      (n) => n.recordType === rule.recordType && n.series === series && numberingPeriod(rule, n.date, n.meetingId) === period,
+    );
+    return Math.max(0, ...given.map((n) => n.number));
+  }
+
+  private nextIn(rule: NumberingRule, series: string, day: string, meetingId: string | null = null, meeting = "") {
+    const period = numberingPeriod(rule, day, meetingId);
+    const start = this.state.numberingStarts.find((s) => s.recordType === rule.recordType && s.series === series && s.period === period);
+    const used = new Set(this.state.issuedNumbers.filter((n) => n.recordType === rule.recordType).map((n) => n.reference));
+    let number = Math.max(start?.number ?? 1, this.lastNumber(rule, series, period) + 1);
+    const make = () => renderReference(rule, { council: this.state.councilCode, code: series, number, day, meeting });
+    while (used.has(make())) number += 1; // a changed pattern may arrive at a reference that was given before
+    return { number, reference: make() };
+  }
+
+  private numberOf(recordType: NumberedRecord, recordId: string) {
+    return this.state.issuedNumbers.find((n) => n.recordType === recordType && n.recordId === recordId && !n.voidedAt);
+  }
+
+  /** The next number for a meeting, its minutes or a resolution made at it. */
+  private nextFor(recordType: NumberedRecord, m: Meeting) {
+    const series = this.seriesOf(m);
+    const rule = this.ruleFor(recordType, series);
+    const own = rule.pattern.includes("[meeting]") ? this.numberOf("Meeting", m.id) : undefined;
+    // The meeting's number belongs with its own year, also when the meeting was postponed.
+    if (own) return this.nextIn(rule, series, own.date, m.id, String(own.number).padStart(this.ruleFor("Meeting", series).width, "0"));
+    return this.nextIn(rule, series, m.date, m.id);
+  }
+
+  private issue(recordType: NumberedRecord, m: Meeting, recordId: string) {
+    const { number, reference } = this.nextFor(recordType, m);
+    this.state.issuedNumbers.push({
+      id: newId("n"), recordType, series: this.seriesOf(m), number, reference, date: m.date, meetingId: m.id, recordId,
+      issuedAt: nowIso(), voidedAt: null, voidReason: null,
+    });
+    return reference;
+  }
+
+  /** A meeting that moves to another committee gets that committee's number, and so does an unpublished one that
+      moves to another year. The old number stays in the register as voided. A published number is kept. */
+  private followMeeting(before: Meeting, next: Meeting) {
+    const own = this.numberOf("Meeting", next.id);
+    if (!own) return;
+    const series = this.seriesOf(next);
+    const moved = series !== own.series;
+    const published = !HIDDEN_MEETING.has(before.status);
+    const hasRecords = this.state.issuedNumbers.some((n) => n.meetingId === next.id && n.recordType !== "Meeting");
+    if (moved && (published || hasRecords)) {
+      throw conflict(`This meeting is already on record as ${before.reference}, so it cannot move to another committee or kind of meeting.`);
+    }
+    const rule = this.ruleFor("Meeting", series);
+    if (published || hasRecords || !(moved || numberingPeriod(rule, next.date, next.id) !== numberingPeriod(rule, own.date, next.id))) return;
+    own.voidedAt = nowIso();
+    own.voidReason = moved ? "The meeting was moved to another committee or kind of meeting" : `The meeting was moved to ${next.date}`;
+    next.reference = this.issue("Meeting", next, next.id);
+  }
+
+  private seriesName(series: string) {
+    const fixed: Record<string, string> = {
+      "": "All committees and meetings", FC: "Full Council", SP: "Special Council", CM: "Meetings without a committee", MGT: "Management",
+    };
+    const name = fixed[series] ?? this.state.committees.find((c) => c.code === series)?.name;
+    if (!name) throw conflict("There is no such committee.");
+    return name;
+  }
+
+  async numbering(): Promise<Numbering> {
+    await delay();
+    this.requireIct();
+    const today = todayIso();
+    const inAYear = `${Number(today.slice(0, 4)) + 1}${today.slice(4, 7)}-01`;
+    const sequences = NUMBERED_RECORDS.flatMap((recordType) =>
+      // Minutes are written in the app for committees only.
+      [...this.state.committees.map((c) => c.code), ...(recordType === "Minutes" ? [] : ["FC", "SP", "MGT"])].map((series) => {
+        const rule = this.ruleFor(recordType, series);
+        const days = { Yearly: [today, inAYear], Never: [today], Meeting: [] }[rule.reset];
+        const periods = days.map((date) => {
+          const { number, reference } = this.nextIn(rule, series, date);
+          return { date, label: periodLabel(rule, date), last: this.lastNumber(rule, series, numberingPeriod(rule, date, null)), next: number, reference };
+        });
+        return { recordType, series, name: this.seriesName(series), ownRule: Boolean(rule.series), periods };
+      }),
+    );
+    const { councilCode, numberingRules, numberingChanges, issuedNumbers } = this.state;
+    return structuredClone({
+      councilCode, rules: numberingRules, sequences,
+      changes: [...numberingChanges].reverse().slice(0, 100), issued: [...issuedNumbers].reverse().slice(0, 200),
+    });
+  }
+
+  private requireIctWithReason(reason: string) {
+    this.requireIct();
+    if (reason.trim().length < 3) throw new ApiError(422, "Give the reason.");
+  }
+
+  private logNumbering(recordType: NumberedRecord | null, series: string, change: string, reason: string) {
+    this.state.numberingChanges.push({ id: newId("nc"), at: nowIso(), by: this.requireUser().name, recordType, series, change, reason: reason.trim() });
+    this.save();
+    return this.numbering();
+  }
+
+  async setCouncilCode(code: string, reason: string) {
+    this.requireIctWithReason(reason);
+    const old = this.state.councilCode;
+    this.state.councilCode = code;
+    return this.logNumbering(null, "", `Council code changed from ${old} to ${code}`, reason);
+  }
+
+  async setNumberingRule({ reason, ...rule }: NumberingRuleInput) {
+    this.requireIctWithReason(reason);
+    const name = this.seriesName(rule.series);
+    const wrong = numberingProblem(rule);
+    if (wrong) throw conflict(wrong);
+    const old = this.state.numberingRules.find((r) => r.recordType === rule.recordType && r.series === rule.series);
+    if (old) Object.assign(old, rule);
+    else this.state.numberingRules.push(rule);
+    const restart = { Never: "never start again", Yearly: `start again every year in month ${rule.resetMonth}`, Meeting: "start again at each meeting" }[rule.reset];
+    return this.logNumbering(rule.recordType, rule.series, `${rule.recordType} numbers for ${name}: ${rule.pattern}, ${rule.width} digits, ${restart}`, reason);
+  }
+
+  async removeNumberingRule(recordType: NumberedRecord, series: string, reason: string) {
+    this.requireIctWithReason(reason);
+    const rule = this.state.numberingRules.find((r) => series && r.recordType === recordType && r.series === series);
+    if (!rule) throw notFound();
+    this.state.numberingRules = this.state.numberingRules.filter((r) => r !== rule);
+    return this.logNumbering(recordType, series, `${recordType} numbers for ${this.seriesName(series)}: back to the pattern for everyone`, reason);
+  }
+
+  async setNextNumber({ recordType, series, date, number, reason }: NextNumberInput) {
+    this.requireIctWithReason(reason);
+    const name = this.seriesName(series);
+    const rule = this.ruleFor(recordType, series);
+    if (!series || rule.reset === "Meeting") throw conflict("Choose one committee whose numbers do not start again at each meeting.");
+    const period = numberingPeriod(rule, date, null);
+    const last = this.lastNumber(rule, series, period);
+    if (number <= last) throw conflict(`Number ${last} has already been given, so the next one must be higher.`);
+    const others = this.state.numberingStarts.filter((s) => !(s.recordType === recordType && s.series === series && s.period === period));
+    this.state.numberingStarts = [...others, { recordType, series, period, number }];
+    return this.logNumbering(recordType, series, `${recordType} numbers for ${name}, ${periodLabel(rule, date)}: next number set to ${number}`, reason);
   }
 
   async addCouncillor(input: CouncillorInput) {

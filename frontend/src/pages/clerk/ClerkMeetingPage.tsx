@@ -24,15 +24,15 @@ export function ClerkMeetingPage() {
   const [params, setParams] = useSearchParams();
   const tab = (params.get("tab") ?? "minutes") as Tab;
   const state = useAsync(async () => {
-    const [detail, councillors] = await Promise.all([api.getMeeting(meetingId), api.councillors()]);
-    return { detail, councillors };
+    const [detail, councillors, committees] = await Promise.all([api.getMeeting(meetingId), api.councillors(), api.committees()]);
+    return { detail, councillors, others: committees.find((c) => c.name === detail.meeting.committee)?.others ?? [] };
   }, [api, meetingId]);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
 
   if (state.loading && state.data?.detail.meeting.id !== meetingId) return <LoadingBlock rows={5} />;
   if (state.error || !state.data) return <ErrorBlock message={state.error ?? ""} onRetry={state.reload} />;
-  const { detail, councillors } = state.data;
+  const { detail, councillors, others } = state.data;
   const { meeting, minutes } = detail;
   if (meeting.type !== "Committee Meeting") return <ErrorBlock message="Minutes are written here for committee meetings only." />;
   const status = minutes?.status;
@@ -63,6 +63,9 @@ export function ClerkMeetingPage() {
           <div className="space-y-2">
             <p className="flex flex-wrap items-center gap-2">
               Minutes: <StatusBadge status={status ?? "Not started"} />
+              <span className="text-sm text-muted">
+                {minutes?.reference ?? (detail.proposedMinutesReference && `Will be numbered ${detail.proposedMinutesReference} when sent to members`)}
+              </span>
             </p>
             <MeetingMeta meeting={meeting} />
           </div>
@@ -115,6 +118,7 @@ export function ClerkMeetingPage() {
               key={`${meeting.id}-${status ?? "new"}`}
               detail={detail}
               councillors={councillors}
+              others={others}
               reload={state.reload}
               onSaved={(saved) => show((d) => ({ ...d, minutes: saved }))}
               actions={(save, ready) =>

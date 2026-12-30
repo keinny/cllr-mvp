@@ -9,7 +9,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.services.numbering import EXAMPLE_RULES
+
 COUNCIL_NAME = "Mansa Municipal Council"
+COUNCIL_CODE = "MMC"  # in reference numbers
 CHAMBER = "Council Chamber, Civic Centre"
 # The council's committees: (name, reference code, kind). ICT can change them later in Settings.
 COMMITTEES: list[tuple[str, str, str]] = [
@@ -607,9 +610,9 @@ ATTENDANCE: dict[str, list[dict[str, str]]] = {
 
 
 
-def _minutes(meeting_id, status, opened, closed, in_attendance, opening, matters_arising, notes, other, closing, confirmed_on=None, signed_by=None):
+def _minutes(meeting_id, reference, status, opened, closed, in_attendance, opening, matters_arising, notes, other, closing, confirmed_on=None, signed_by=None):
     return {
-        "meetingId": meeting_id, "status": status, "openedAt": opened, "closedAt": closed, "inAttendance": in_attendance,
+        "meetingId": meeting_id, "reference": reference, "status": status, "openedAt": opened, "closedAt": closed, "inAttendance": in_attendance,
         "opening": opening, "mattersArising": matters_arising, "itemNotes": {f"{meeting_id}-a{n:02d}": text for n, text in notes.items()},
         "otherBusiness": other, "closing": closing, "confirmedOn": confirmed_on, "signedBy": signed_by, "version": 1,
         "updatedAt": "2026-12-04T10:00:00+02:00", "updatedBy": "Ms. Olive",
@@ -617,14 +620,14 @@ def _minutes(meeting_id, status, opened, closed, in_attendance, opening, matters
 
 
 MINUTES: list[dict[str, Any]] = [
-    _minutes("m-2026-12-fgp", "Circulated", "09:30", "11:45", "Director of Finance\nChief Internal Auditor\nCommittee Clerk",
+    _minutes("m-2026-12-fgp", "MMC/FIN/MIN/06/2026", "Circulated", "09:30", "11:45", "Director of Finance\nChief Internal Auditor\nCommittee Clerk",
              "The Chairperson called the meeting to order and the notice of meeting was read. No interest was declared.",
              "There were no matters arising.",
              {1: "The Director of Finance presented the 2027 draft budget estimates for the consideration of the Committee.\n\n"
                  "Members observed that the estimate for market fees was higher than collections in 2026 and asked for it to be revised.",
               2: "The Director of Finance reported on revenue and expenditure for July to September 2026. The report was noted."},
              "There was no other business.", "There being no other business, the Chairperson closed the meeting."),
-    _minutes("m-2026-11-hrm", "Confirmed", "10:00", "12:10", "Director of Human Resources\nCommittee Clerk",
+    _minutes("m-2026-11-hrm", "MMC/HRM/MIN/04/2026", "Confirmed", "10:00", "12:10", "Director of Human Resources\nCommittee Clerk",
              "The Chairperson called the meeting to order and the notice of meeting was read. No interest was declared.",
              "There were no matters arising.",
              {1: "The Director of Human Resources reported on vacant and frozen positions. Members were concerned that critical positions had been vacant for over a year.",
@@ -644,12 +647,52 @@ ANNOUNCEMENTS: list[dict[str, Any]] = [
 ]
 
 
+# People who attend without a vote.
+OTHERS: dict[str, list[dict[str, str]]] = {
+    "CDF": [{"name": "Mr. Amber", "position": "Community representative"}, {"name": "Ms. Coral", "position": "Community representative"}],
+    "FIN": [{"name": "Mr. Brown", "position": "Director of Finance"}],
+}
+
+COMMITTEE_TERMS: list[dict[str, Any]] = [
+    {"id": f"t-{code}-{c['id']}", "committeeCode": code, "councillorId": c["id"], "role": seat["role"], "startedOn": "2026-09-01", "endedOn": None}
+    for c in COUNCILLORS for seat in c["committees"] for name, code, _ in COMMITTEES if name == seat["name"]
+]
+
+
+def _issued(record_type: str, reference: str, series: str, number: str, meeting: dict[str, Any], record_id: str) -> dict[str, Any]:
+    return {"id": f"n-{record_type.lower()}-{record_id}", "recordType": record_type, "series": series, "number": int(number), "reference": reference,
+            "date": meeting["date"], "meetingId": meeting["id"], "recordId": record_id, "issuedAt": meeting["createdAt"], "voidedAt": None, "voidReason": None}
+
+
+def _register() -> list[dict[str, Any]]:
+    """The numbers on the sample records, read back from their references."""
+    meetings = {m["id"]: m for m in sorted(MEETINGS, key=lambda m: m["date"])}
+    return [
+        *(_issued("Meeting", m["reference"], m["reference"].split("/")[1], m["reference"].split("/")[2], m, m["id"]) for m in meetings.values()),
+        *(_issued("Minutes", m["reference"], m["reference"].split("/")[1], m["reference"].split("/")[3], meetings[m["meetingId"]], m["meetingId"]) for m in MINUTES),
+        *(_issued("Resolution", r["reference"], r["reference"].split("/")[0], r["reference"].split("/")[3], meetings[r["meetingId"]], r["id"])
+          for r in reversed(RESOLUTIONS)),
+    ]
+
+
+# These committees' earlier minutes are on paper, so the app carries on from there.
+NUMBERING_STARTS = [{"recordType": "Minutes", "series": series, "period": "2026-01", "number": number}
+                    for series, number in (("AUD", 3), ("HLT", 4), ("CDS", 4), ("DMC", 2), ("LPE", 5))]
+
+
 def seed() -> dict[str, Any]:
     """Return the full seed as plain JSON-ready data."""
     return {
         "councilName": COUNCIL_NAME,
+        "councilCode": COUNCIL_CODE,
         "demoUsers": DEMO_USERS,
-        "committees": [{"name": n, "code": c, "kind": k} for n, c, k in COMMITTEES],
+        "committees": [{"name": n, "code": c, "kind": k, "description": "", "clerk": "Ms. Olive", "quorum": None, "active": True,
+                        "others": OTHERS.get(c, [])} for n, c, k in COMMITTEES],
+        "committeeTerms": COMMITTEE_TERMS,
+        "numberingRules": EXAMPLE_RULES,
+        "numberingStarts": NUMBERING_STARTS,
+        "numberingChanges": [],
+        "issuedNumbers": _register(),
         "councillors": COUNCILLORS,
         "councillorContacts": COUNCILLOR_CONTACTS,
         "equipment": EQUIPMENT,

@@ -9,7 +9,7 @@ import { Badge, Button, Field } from "../components/ui";
 import { useToast } from "../components/Toast";
 import { formatDate, formatDateTime } from "../lib/format";
 import { errorText } from "../lib/useAsync";
-import type { AgendaItem, Councillor, MeetingDetail, Minutes, MinutesInput, MinutesText, Resolution } from "../types";
+import type { AgendaItem, Committee, Councillor, MeetingDetail, Minutes, MinutesInput, MinutesText, Resolution } from "../types";
 import { attendanceList, CommitteeEntryDialog, eligibleMovers } from "./committee";
 
 // ------------------------------------------------------------------ writing
@@ -19,12 +19,15 @@ const EMPTY: MinutesText = { openedAt: null, closedAt: null, inAttendance: "", o
 export function MinutesEditor({
   detail,
   councillors,
+  others,
   reload,
   onSaved,
   actions,
 }: {
   detail: MeetingDetail;
   councillors: Councillor[];
+  /** The committee's people without a vote: new minutes start with them listed. */
+  others: Committee["others"];
   reload: () => void;
   onSaved: (minutes: Minutes) => void;
   /** Extra buttons; `save` keeps what was typed and says whether that worked. */
@@ -36,6 +39,7 @@ export function MinutesEditor({
   const [form, setForm] = useState<MinutesInput>(() => {
     const { openedAt, closedAt, inAttendance, opening, mattersArising, itemNotes, otherBusiness, closing, version } = minutes ?? {
       ...EMPTY,
+      inAttendance: others.map((o) => [o.name, o.position].filter(Boolean).join(", ")).join("\n"),
       openedAt: meeting.startTime,
       version: 0,
     };
@@ -256,7 +260,9 @@ export function MinutesDocument({ detail, councillors }: { detail: MeetingDetail
           Minutes of the {meeting.committee ?? meeting.title} meeting held at {meeting.venue} on {formatDate(meeting.date)}
           {minutes.openedAt && ` at ${minutes.openedAt} hours`}
         </h2>
-        <p className="mt-1 text-sm text-muted">{meeting.reference}</p>
+        <p className="mt-1 text-sm text-muted">
+          {minutes.reference && `Minutes ${minutes.reference} · `}Meeting {meeting.reference}
+        </p>
         {minutes.status !== "Confirmed" && <p className="mt-3 font-semibold text-warn-800">DRAFT: not yet confirmed by the Committee</p>}
       </header>
 

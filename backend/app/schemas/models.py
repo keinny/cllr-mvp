@@ -402,10 +402,22 @@ class CouncillorInput(CamelModel):
         return self
 
 
+class CommitteeOther(CamelModel):
+    """Someone who attends the committee without a vote."""
+
+    name: TrimmedText
+    position: OptionalText = ""
+
+
 class Committee(CamelModel):
-    code: str  # used in meeting reference numbers, and fixed once the committee is made
+    code: str  # used in reference numbers, and fixed once the committee is made
     name: str
     kind: CommitteeKind
+    description: str = ""
+    clerk: str = ""
+    quorum: int | None = None
+    active: bool = True
+    others: list[CommitteeOther] = []
 
 
 class CommitteeMember(CamelModel):
@@ -418,7 +430,13 @@ class CommitteeUpdate(CamelModel):
 
     name: TrimmedText
     kind: CommitteeKind
+    description: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] = ""
+    clerk: OptionalText = ""
+    quorum: int | None = Field(default=None, ge=1, le=200)
+    active: bool = True
+    others: list[CommitteeOther] = Field(default=[], max_length=50)
     members: list[CommitteeMember] = Field(max_length=200)
+    effective_on: Date | None = None  # when the change of members took effect; today if not given
 
     @model_validator(mode="after")
     def one_seat_each(self) -> "CommitteeUpdate":
@@ -432,6 +450,101 @@ class CommitteeUpdate(CamelModel):
 
 class CommitteeCreate(CommitteeUpdate):
     code: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z]{2,5}$")]
+
+
+class CommitteeTerm(CamelModel):
+    id: str
+    committee_code: str
+    councillor_id: str
+    role: str
+    started_on: Date | None  # None: before these records began
+    ended_on: Date | None  # None: still on the committee
+
+
+NumberedRecord = Literal["Meeting", "Minutes", "Resolution"]
+Series = Annotated[str, StringConstraints(pattern=r"^[A-Z]{0,5}$")]  # a committee's code; empty for everyone
+Reason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+
+
+class NumberingRule(CamelModel):
+    record_type: NumberedRecord
+    series: Series = ""
+    pattern: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+    width: int = Field(ge=1, le=6)
+    reset: Literal["Never", "Yearly", "Meeting"]
+    reset_month: int = Field(default=1, ge=1, le=12)
+    approved_by: OptionalText = ""
+
+
+class NumberingRuleInput(NumberingRule):
+    reason: Reason
+
+
+class NumberingRuleRemoval(CamelModel):
+    record_type: NumberedRecord
+    series: Series
+    reason: Reason
+
+
+class NextNumberInput(CamelModel):
+    record_type: NumberedRecord
+    series: Series
+    date: Date  # any day in the period meant
+    number: int = Field(ge=1, le=999_999)
+    reason: Reason
+
+
+class CouncilCodeInput(CamelModel):
+    code: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z]{2,8}$")]
+    reason: Reason
+
+
+class NumberingPeriod(CamelModel):
+    date: Date
+    label: str
+    last: int
+    next: int
+    reference: str
+
+
+class NumberingSequence(CamelModel):
+    record_type: NumberedRecord
+    series: str
+    name: str
+    own_rule: bool
+    periods: list[NumberingPeriod]
+
+
+class NumberingChange(CamelModel):
+    id: str
+    at: datetime
+    by: str
+    record_type: NumberedRecord | None
+    series: str
+    change: str
+    reason: str
+
+
+class IssuedNumber(CamelModel):
+    id: str
+    record_type: NumberedRecord
+    series: str
+    number: int
+    reference: str
+    date: Date
+    meeting_id: str
+    record_id: str
+    issued_at: datetime
+    voided_at: datetime | None
+    void_reason: str | None
+
+
+class Numbering(CamelModel):
+    council_code: str
+    rules: list[NumberingRule]
+    sequences: list[NumberingSequence]
+    changes: list[NumberingChange]
+    issued: list[IssuedNumber]
 
 
 class EquipmentInput(CamelModel):
@@ -560,6 +673,7 @@ class MinutesUpdate(MinutesText):
 class Minutes(MinutesText):
     meeting_id: str
     status: MinutesStatus
+    reference: str | None = None  # given when the minutes are first sent to members
     confirmed_on: Date | None = None
     signed_by: str | None = None
     version: int
@@ -587,6 +701,8 @@ class MeetingDetail(CamelModel):
     attendance: list[AttendanceRecord]
     access: MeetingAccess
     minutes: Minutes | None = None
+    members: list[CommitteeMember] | None = None  # as on the day of the meeting; None when every councillor belongs
+    proposed_minutes_reference: str | None = None  # for those who write the minutes
 
 
 class SearchHit(CamelModel):

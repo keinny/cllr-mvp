@@ -18,7 +18,8 @@ def seats(client, name: str) -> dict[str, str]:
 
 def test_ict_adds_changes_and_removes_a_committee(login, services) -> None:
     client = login(ADMIN)
-    assert client.post("/api/v1/committees", json=ROADS).json() == {"code": "RDS", "name": "Roads Committee", "kind": "Special"}
+    assert client.post("/api/v1/committees", json=ROADS).json() == {
+        "code": "RDS", "name": "Roads Committee", "kind": "Special", "description": "", "clerk": "", "quorum": None, "active": True, "others": []}
     assert seats(client, "Roads Committee") == {"c04": "Chairperson", "c06": "Member"}
 
     changed = {"name": "Roads Committee", "kind": "Standing", "members": [{"councillorId": "c06", "role": "Chairperson"}, {"councillorId": "c07", "role": "Member"}]}

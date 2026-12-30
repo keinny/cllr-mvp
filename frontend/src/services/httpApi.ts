@@ -12,6 +12,7 @@ import type {
   AttendanceRecord,
   Committee,
   CommitteeInput,
+  CommitteeTerm,
   Council,
   CouncilType,
   Councillor,
@@ -30,6 +31,10 @@ import type {
   Minutes,
   MinutesInput,
   MinutesStatusInput,
+  NextNumberInput,
+  Numbering,
+  NumberedRecord,
+  NumberingRuleInput,
   RegisterEntry,
   Resolution,
   ResolutionFilters,
@@ -260,6 +265,24 @@ export class HttpApi implements CouncilApi {
   }
   removeCommittee(code: string) {
     return this.request<void>(`/committees/${encodeURIComponent(code)}`, { method: "DELETE" });
+  }
+  committeeHistory(code: string) {
+    return this.request<CommitteeTerm[]>(`/committees/${encodeURIComponent(code)}/history`);
+  }
+  numbering() {
+    return this.request<Numbering>("/numbering");
+  }
+  setNumberingRule(input: NumberingRuleInput) {
+    return this.request<Numbering>("/numbering/rules", this.json("PUT", input));
+  }
+  removeNumberingRule(recordType: NumberedRecord, series: string, reason: string) {
+    return this.request<Numbering>("/numbering/rules/remove", this.json("POST", { recordType, series, reason }));
+  }
+  setNextNumber(input: NextNumberInput) {
+    return this.request<Numbering>("/numbering/next", this.json("PUT", input));
+  }
+  setCouncilCode(code: string, reason: string) {
+    return this.request<Numbering>("/numbering/council-code", this.json("PUT", { code, reason }));
   }
   addCouncillor(input: CouncillorInput) {
     return this.request<Councillor>("/councillors", this.json("POST", input));

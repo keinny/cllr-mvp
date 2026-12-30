@@ -237,8 +237,10 @@ describe("editing a meeting's details", () => {
   });
 });
 
+const PLAIN = { description: "", clerk: "", quorum: null, active: true, others: [] };
+
 describe("changing committees and councillors", () => {
-  const roads = { code: "RDS", name: "Roads Committee", kind: "Special" as const, members: [{ councillorId: "c04", role: "Chairperson" as const }] };
+  const roads = { ...PLAIN, code: "RDS", name: "Roads Committee", kind: "Special" as const, members: [{ councillorId: "c04", role: "Chairperson" as const }] };
   const seats = async (api: MockApi, name: string) => (await api.councillors()).filter((c) => c.committees.some((s) => s.name === name)).map((c) => c.id);
 
   it("follows the server's rules", async () => {
@@ -256,7 +258,7 @@ describe("changing committees and councillors", () => {
 
     await expect(api.removeCommittee("AUD")).rejects.toThrow("meetings on record");
     const members = (await api.councillors()).flatMap((c) => c.committees.filter((s) => s.name === "Audit Committee").map((s) => ({ councillorId: c.id, role: s.role })));
-    await api.updateCommittee("AUD", { name: "Audit and Risk Committee", kind: "Standing", members });
+    await api.updateCommittee("AUD", { ...PLAIN, name: "Audit and Risk Committee", kind: "Standing", members });
     expect((await api.listMeetings({ committee: "Audit and Risk Committee" })).length).toBeGreaterThan(0);
     expect(await seats(api, "Audit and Risk Committee")).toEqual(members.map((m) => m.councillorId));
   });

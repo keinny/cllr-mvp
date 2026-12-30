@@ -93,7 +93,7 @@ class DatabaseRecords:
             result = change(store)
             repository.save(conn, before, store.records())
             conn.execute(insert(t.audit_log).values(**audit(store, result)))
-            conn.execute(update(t.app_state).values(revision=revision + 1, council_name=store.council_name))
+            conn.execute(update(t.app_state).values(revision=revision + 1, council_name=store.council_name, council_code=store.council_code))
         self._keep(revision + 1, store)
         return result
 
@@ -117,7 +117,7 @@ class DatabaseRecords:
             conn.execute(text("SELECT pg_advisory_xact_lock(7246001)"))
             if conn.execute(select(t.app_state.c.id)).first():
                 return False
-            conn.execute(insert(t.app_state).values(id=1, council_name=data["councilName"], revision=1))
+            conn.execute(insert(t.app_state).values(id=1, council_name=data["councilName"], council_code=data["councilCode"], revision=1))
             repository.save(conn, None, data)
         return True
 

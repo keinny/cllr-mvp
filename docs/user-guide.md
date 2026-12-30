@@ -156,7 +156,7 @@ Tap **Committee Clerk** in the menu (**Clerk** on a phone). The Secretary and IC
 3. In **Write minutes**, fill in the times, the officers in attendance, the opening, matters arising and what was said on each item. Write the decision, not every word.
 4. Under an item, tap **Write recommendation or resolution**. Choose **Recommendation to Council** when the Council must decide, or **Committee resolution** when the committee may decide by itself. Then choose who proposed and seconded it.
 5. Tap **Save**. If you leave the page for another one, your text is saved for you.
-6. Tap **Send to members** when the draft is ready. Councillors can then read it under **Minutes**. **Take back** hides it again.
+6. Tap **Send to members** when the draft is ready. The minutes get their number now; the page shows it beforehand. Councillors can then read them under **Minutes**. **Take back** hides them again, and the number stays.
 7. When the committee has agreed the minutes and they are signed, tap **Confirm minutes** and write the date and who signed. This locks the record and cannot be undone.
 
 **View and print** shows the minutes in the council layout. To keep the signed paper copy too, tap **Upload minutes** and choose *Confirmed minutes*.
@@ -170,7 +170,15 @@ The Local Government Act says a committee reports to the Council at one of its n
 Tap **Settings** at the top of any page. Only ICT sees it.
 
 - **Accounts**: add people, give a new temporary password, or switch an account off.
-- **Committees**: add a committee, change its name, and choose its members, Chairperson and Vice Chairperson. The code cannot be changed later, because it is in the meeting references. A committee that has meetings on record cannot be removed.
+- **Committees**: add a committee, change its name, and choose its members, Chairperson and Vice Chairperson. You can also write its clerk, its quorum and what it does. The code cannot be changed later, because it is in the reference numbers.
+  - **Others who attend (no vote)** is for people on the committee who are not councillors. The clerk's new minutes start with them under *In attendance*. Only councillors can propose or second.
+  - When you change the members, set **Members as from** to the day it took effect. Earlier meetings keep the members they had. **History** shows who sat on the committee and when.
+  - A committee that has meetings on record cannot be removed. Edit it and untick **Active** instead: its records stay, and it gets no new meetings.
+- **Numbering**: how meetings, minutes and resolutions get their numbers. Every committee counts on its own.
+  - The patterns the app starts with are **examples**. When the council has confirmed its own, tap **Change**, build the pattern from the parts, choose when numbers start again, and write who approved it.
+  - **Pattern** beside a committee gives it a pattern of its own.
+  - **Next number** carries on from a paper register. It cannot go back to a number already given.
+  - Every change needs a reason, which stays in **Changes and reasons**. Numbers already given never change. A number that is no longer used, for example because a draft meeting moved to another committee, is kept as *Not used* and never given again.
 - **Councillors**: add a new councillor here first, then choose their committees and make their account. When a councillor leaves, take them off their committees and switch off their account; their past motions and attendance stay on record.
   - Choose how the councillor was **elected**: for a ward, or by proportional representation. For proportional representation also choose the category: Women, Youth, or Persons with disabilities. Everyone sees "Proportional representation"; only ICT, the Town Clerk (or Council Secretary) and the councillor see the category.
 - **Equipment**: record each council device a councillor is given: type, make and model, serial number, council asset number and date. When it comes back, tap **Edit** and fill in **Returned on**; the record stays. An item can be with only one councillor at a time, going by its serial number. **Remove** is only for entries made by mistake. The Councillors tab shows what each one has now. Councillors see their own equipment on their profile, and the Town Clerk (or Council Secretary) sees everyone's there. Nobody else sees it.

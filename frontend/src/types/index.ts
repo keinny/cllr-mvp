@@ -16,16 +16,100 @@ export const COMMITTEE_ROLES = ["Chairperson", "Vice Chairperson", "Member"] as 
 export type CommitteeRole = (typeof COMMITTEE_ROLES)[number];
 
 export interface Committee {
-  code: string; // in meeting reference numbers; fixed once the committee is made
+  code: string; // in reference numbers; fixed once the committee is made
   name: string;
   kind: (typeof COMMITTEE_KINDS)[number];
+  description: string;
+  clerk: string;
+  quorum: number | null;
+  /** An inactive committee keeps its records but gets no new meetings. */
+  active: boolean;
+  /** People who attend without a vote. */
+  others: { name: string; position: string }[];
+}
+
+export interface CommitteeMember {
+  councillorId: string;
+  role: CommitteeRole;
+}
+
+/** One councillor's time in one place on a committee. */
+export interface CommitteeTerm extends CommitteeMember {
+  id: string;
+  committeeCode: string;
+  startedOn: string | null; // null: before these records began
+  endedOn: string | null; // null: still on the committee
+}
+
+export const NUMBERED_RECORDS = ["Meeting", "Minutes", "Resolution"] as const;
+export type NumberedRecord = (typeof NUMBERED_RECORDS)[number];
+
+export interface NumberingRule {
+  recordType: NumberedRecord;
+  series: string; // a committee's code, or "" for everyone
+  pattern: string;
+  width: number;
+  reset: "Never" | "Yearly" | "Meeting";
+  resetMonth: number;
+  approvedBy: string;
+}
+
+export interface NumberingSequence {
+  recordType: NumberedRecord;
+  series: string;
+  name: string;
+  ownRule: boolean;
+  /** This numbering year and the next; empty when numbers start again at each meeting. */
+  periods: { date: string; label: string; last: number; next: number; reference: string }[];
+}
+
+export interface NumberingChange {
+  id: string;
+  at: string;
+  by: string;
+  recordType: NumberedRecord | null;
+  series: string;
+  change: string;
+  reason: string;
+}
+
+/** A number once given is never removed or used again; it can only be voided. */
+export interface IssuedNumber {
+  id: string;
+  recordType: NumberedRecord;
+  series: string;
+  number: number;
+  reference: string;
+  date: string;
+  meetingId: string;
+  recordId: string;
+  issuedAt: string;
+  voidedAt: string | null;
+  voidReason: string | null;
+}
+
+export interface Numbering {
+  councilCode: string;
+  rules: NumberingRule[];
+  sequences: NumberingSequence[];
+  changes: NumberingChange[];
+  issued: IssuedNumber[];
+}
+
+export type NumberingRuleInput = NumberingRule & { reason: string };
+export interface NextNumberInput {
+  recordType: NumberedRecord;
+  series: string;
+  date: string; // any day in the period meant
+  number: number;
+  reason: string;
 }
 
 /** The whole committee as it should be, members included. */
-export interface CommitteeInput {
-  name: string;
-  kind: Committee["kind"];
-  members: { councillorId: string; role: CommitteeRole }[];
+export interface CommitteeInput extends Omit<Committee, "code"> {
+  members: CommitteeMember[];
+  /** When the change of members took effect; today if not given. */
+  effectiveOn?: string | null;
 }
 
 export const MEETING_STATUSES = [
@@ -222,6 +306,8 @@ export type MinutesStatus = "Draft" | "Circulated" | "Confirmed";
 export interface Minutes extends MinutesText {
   meetingId: string;
   status: MinutesStatus;
+  /** Given when the minutes are first sent to members. */
+  reference: string | null;
   confirmedOn: string | null;
   signedBy: string | null;
   version: number;
@@ -364,6 +450,10 @@ export interface MeetingDetail {
   access: MeetingAccess;
   /** Null until there are minutes this person may read. */
   minutes: Minutes | null;
+  /** The committee as it was on the day of the meeting. Null when every councillor belongs to it. */
+  members: CommitteeMember[] | null;
+  /** The number the minutes will get when they are sent; for those who write them. */
+  proposedMinutesReference: string | null;
 }
 
 export interface SearchHit {
@@ -481,6 +571,12 @@ export interface ResolutionFilters {
 
 export interface SeedData {
   councilName: string;
+  councilCode: string;
+  committeeTerms: CommitteeTerm[];
+  numberingRules: NumberingRule[];
+  numberingStarts: { recordType: NumberedRecord; series: string; period: string; number: number }[];
+  numberingChanges: NumberingChange[];
+  issuedNumbers: IssuedNumber[];
   demoUsers: DemoUser[];
   committees: Committee[];
   councillors: Councillor[];
