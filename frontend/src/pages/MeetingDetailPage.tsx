@@ -129,7 +129,7 @@ export function MeetingDetailPage() {
 
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === "overview" && <Overview detail={detail} papers={current.length} />}
-        {tab === "agenda" && <AgendaPanel meetingId={meeting.id} agenda={agenda} documents={documents} />}
+        {tab === "agenda" && <AgendaPanel meetingId={meeting.id} meetingDate={meeting.date} agenda={agenda} documents={documents} />}
         {tab === "minutes" &&
           (minutes.length || detail.minutes ? (
             <div className="space-y-2">
@@ -220,7 +220,7 @@ function Overview({ detail, papers }: { detail: MeetingDetail; papers: number })
   );
 }
 
-function AgendaPanel({ meetingId, agenda, documents }: { meetingId: string; agenda: AgendaItem[]; documents: CouncilDocument[] }) {
+function AgendaPanel({ meetingId, meetingDate, agenda, documents }: { meetingId: string; meetingDate: string; agenda: AgendaItem[]; documents: CouncilDocument[] }) {
   const { council } = useApp();
   const current = documents.filter((d) => d.status !== "Superseded");
   const general = current.filter((d) => !d.agendaItemId);
@@ -240,7 +240,7 @@ function AgendaPanel({ meetingId, agenda, documents }: { meetingId: string; agen
           </h2>
           <div className="space-y-2">
             {general.map((d) => (
-              <DocumentRow key={d.id} doc={d} to={`/meetings/${meetingId}/pack?doc=${d.id}`} />
+              <DocumentRow key={d.id} doc={d} to={`/meetings/${meetingId}/pack?doc=${d.id}`} meetingDate={meetingDate} />
             ))}
           </div>
         </section>
@@ -276,7 +276,7 @@ function AgendaPanel({ meetingId, agenda, documents }: { meetingId: string; agen
                     {papers.length > 0 && (
                       <div className="mt-3 space-y-2">
                         {papers.map((d) => (
-                          <DocumentRow key={d.id} doc={d} to={`/meetings/${meetingId}/pack?doc=${d.id}`} />
+                          <DocumentRow key={d.id} doc={d} to={`/meetings/${meetingId}/pack?doc=${d.id}`} meetingDate={meetingDate} />
                         ))}
                       </div>
                     )}

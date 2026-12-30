@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Gavel, RotateCcw } from "lucide-react";
 import { useApp, useCanMinute } from "../app/AppContext";
-import { Button, EmptyState, ErrorBlock, Field, LoadingBlock, Notice, PageHeader, StatusBadge } from "../components/ui";
+import { Button, EmptyState, ErrorBlock, Field, LoadingBlock, MoreFilters, Notice, PageHeader, StatusBadge } from "../components/ui";
 import { useToast } from "../components/Toast";
-import { CouncillorSelect, ResolutionStatusBadges } from "../features/shared";
-import { formatDate, isOverdue } from "../lib/format";
+import { CouncillorSelect, ResolutionRow, ResolutionStatusBadges } from "../features/shared";
+import { formatDate, isOverdue, yearOptions } from "../lib/format";
 import { eligibleMovers } from "../features/committee";
 import { errorText, useAsync, useDebouncedInput } from "../lib/useAsync";
 import { DEPARTMENTS, RESOLUTION_STATUSES, type Department, type ResolutionStatus } from "../types";
@@ -46,59 +46,61 @@ export function ResolutionsPage() {
           </label>
           <input id="rq" type="search" className="field" placeholder="Subject, wording or reference" value={qText} onChange={(e) => setQText(e.target.value)} />
         </div>
-        <div>
-          <label htmlFor="rstatus" className="label">
-            Status
-          </label>
-          <select id="rstatus" className="field" value={status} onChange={(e) => set("status", e.target.value)}>
-            <option value="">All</option>
-            {RESOLUTION_STATUSES.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="rdept" className="label">
-            Department
-          </label>
-          <select id="rdept" className="field" value={department} onChange={(e) => set("department", e.target.value)}>
-            <option value="">All</option>
-            {DEPARTMENTS.map((d) => (
-              <option key={d} value={d}>
-                {council.words(d)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="rmeeting" className="label">
-            Meeting
-          </label>
-          <select id="rmeeting" className="field" value={meetingId} onChange={(e) => set("meetingId", e.target.value)}>
-            <option value="">All meetings</option>
-            {(meetings.data ?? []).map((m) => (
-              <option key={m.id} value={m.id}>
-                {formatDate(m.date)}: {m.title}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="ryear" className="label">
-            Year
-          </label>
-          <select id="ryear" className="field" value={year} onChange={(e) => set("year", e.target.value)}>
-            <option value="">All</option>
-            {[2026, 2025].map((y) => (
-              <option key={y}>{y}</option>
-            ))}
-          </select>
-        </div>
-        <div className="flex items-end">
-          <Button onClick={() => setParams({}, { replace: true })} disabled={!filtered} icon={<RotateCcw aria-hidden className="size-4" />} className="w-full">
-            Clear
-          </Button>
-        </div>
+        <MoreFilters active={[status, department, meetingId, year].filter(Boolean).length}>
+          <div>
+            <label htmlFor="rstatus" className="label">
+              Status
+            </label>
+            <select id="rstatus" className="field" value={status} onChange={(e) => set("status", e.target.value)}>
+              <option value="">All</option>
+              {RESOLUTION_STATUSES.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="rdept" className="label">
+              Department
+            </label>
+            <select id="rdept" className="field" value={department} onChange={(e) => set("department", e.target.value)}>
+              <option value="">All</option>
+              {DEPARTMENTS.map((d) => (
+                <option key={d} value={d}>
+                  {council.words(d)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="rmeeting" className="label">
+              Meeting
+            </label>
+            <select id="rmeeting" className="field" value={meetingId} onChange={(e) => set("meetingId", e.target.value)}>
+              <option value="">All meetings</option>
+              {(meetings.data ?? []).map((m) => (
+                <option key={m.id} value={m.id}>
+                  {formatDate(m.date)}: {m.title}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="ryear" className="label">
+              Year
+            </label>
+            <select id="ryear" className="field" value={year} onChange={(e) => set("year", e.target.value)}>
+              <option value="">All</option>
+              {yearOptions().map((y) => (
+                <option key={y}>{y}</option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-end">
+            <Button onClick={() => setParams({}, { replace: true })} disabled={!filtered} icon={<RotateCcw aria-hidden className="size-4" />} className="w-full">
+              Clear
+            </Button>
+          </div>
+        </MoreFilters>
       </section>
 
       {state.loading && !state.data && <LoadingBlock rows={5} />}
@@ -107,50 +109,60 @@ export function ResolutionsPage() {
         <EmptyState icon={<Gavel />} title="No resolutions match these filters" action={<Button onClick={() => setParams({}, { replace: true })}>Clear filters</Button>} />
       )}
       {state.data && state.data.length > 0 && (
-        <div className="card overflow-x-auto">
-          <table className="w-full min-w-[46rem] text-left">
-            <caption className="sr-only">Resolutions</caption>
-            <thead className="border-b border-line bg-navy-50 text-sm text-muted">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  Reference
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  Subject
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  Department
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  Target date
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  Status
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {state.data.map((r) => (
-                <tr key={r.id} className="align-top hover:bg-navy-50/60">
-                  <td className="whitespace-nowrap px-4 py-3 text-sm font-semibold text-muted">{r.reference}</td>
-                  <td className="px-4 py-3">
-                    <Link to={`/resolutions/${r.id}`} className="font-semibold text-navy-900 hover:underline">
-                      {r.subject}
-                    </Link>
-                    <p className="text-sm text-muted">{meetingById.get(r.meetingId)?.title}</p>
-                  </td>
-                  <td className="px-4 py-3 text-[0.95rem]">{council.words(r.department)}</td>
-                  <td className={`whitespace-nowrap px-4 py-3 text-[0.95rem] ${isOverdue(r.targetDate, r.status) ? "font-semibold text-danger-700" : ""}`}>
-                    {r.targetDate ? formatDate(r.targetDate) : "-"}
-                  </td>
-                  <td className="px-4 py-3">
-                    <ResolutionStatusBadges res={r} />
-                  </td>
+        <>
+          {/* Phones and tablets held upright: cards. The table needs more width. */}
+          <ul className="space-y-2 lg:hidden">
+            {state.data.map((r) => (
+              <li key={r.id}>
+                <ResolutionRow res={r} meeting={meetingById.get(r.meetingId)} />
+              </li>
+            ))}
+          </ul>
+          <div className="card hidden overflow-x-auto lg:block">
+            <table className="w-full min-w-[46rem] text-left">
+              <caption className="sr-only">Resolutions</caption>
+              <thead className="border-b border-line bg-navy-50 text-sm text-muted">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Reference
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Subject
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Department
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Target date
+                  </th>
+                  <th scope="col" className="px-4 py-3 font-semibold">
+                    Status
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {state.data.map((r) => (
+                  <tr key={r.id} className="align-top hover:bg-navy-50/60">
+                    <td className="whitespace-nowrap px-4 py-3 text-sm font-semibold text-muted">{r.reference}</td>
+                    <td className="px-4 py-3">
+                      <Link to={`/resolutions/${r.id}`} className="font-semibold text-navy-900 hover:underline">
+                        {r.subject}
+                      </Link>
+                      <p className="text-sm text-muted">{meetingById.get(r.meetingId)?.title}</p>
+                    </td>
+                    <td className="px-4 py-3 text-[0.95rem]">{council.words(r.department)}</td>
+                    <td className={`whitespace-nowrap px-4 py-3 text-[0.95rem] ${isOverdue(r.targetDate, r.status) ? "font-semibold text-danger-700" : ""}`}>
+                      {r.targetDate ? formatDate(r.targetDate) : "-"}
+                    </td>
+                    <td className="px-4 py-3">
+                      <ResolutionStatusBadges res={r} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </>
   );

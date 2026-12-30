@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { formatDate, formatZmw, greeting, isOverdue, whenFromToday } from "../lib/format";
+import { formatDate, formatZmw, greeting, isOverdue, todayIso, whenFromToday, yearOptions } from "../lib/format";
+import { freshness, markRead } from "../lib/personal";
 import { checkFile, sniffKind } from "../lib/files";
 import { MockApi } from "../services/mockApi";
 import { packOrder } from "../pages/MeetingPackPage";
+import type { CouncilDocument } from "../types";
 
 const PDF_BYTES = new TextEncoder().encode("%PDF-1.4\n% sample\n");
 
@@ -156,6 +158,23 @@ describe("meeting pack order", () => {
     expect(ordered.some((d) => d.status === "Superseded")).toBe(false);
     const itemNumbers = ordered.filter((d) => d.agendaItemId).map((d) => agenda.find((a) => a.id === d.agendaItemId)!.number);
     expect(itemNumbers).toEqual([...itemNumbers].sort((x, y) => x - y));
+  });
+});
+
+describe("new papers", () => {
+  const paper = { id: "d-1", status: "Published", version: 1, uploadedAt: "2026-01-05T09:00:00+02:00" } as CouncilDocument;
+  const daysFromNow = (n: number) => todayIso(new Date(Date.now() + n * 86_400_000));
+
+  it("stay new until opened when their meeting is still to come", () => {
+    expect(freshness("u-1", paper, daysFromNow(3))).toBe("new");
+    expect(freshness("u-1", paper, daysFromNow(-3))).toBeNull();
+    expect(freshness("u-1", paper)).toBeNull();
+    markRead("u-1", paper.id);
+    expect(freshness("u-1", paper, daysFromNow(3))).toBeNull();
+  });
+
+  it("offers next year in the year filters", () => {
+    expect(yearOptions("2026-12-30")).toEqual([2027, 2026, 2025]);
   });
 });
 

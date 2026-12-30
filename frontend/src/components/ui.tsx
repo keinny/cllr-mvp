@@ -1,9 +1,29 @@
 // Small, reusable building blocks shared by every page.
 
-import { forwardRef, useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Link } from "react-router";
-import { ChevronRight, FileSpreadsheet, FileText, FileType2, Image, Presentation, X } from "lucide-react";
+import { ChevronDown, ChevronRight, FileSpreadsheet, FileText, FileType2, Image, Presentation, X } from "lucide-react";
 import type { FileKind } from "../types";
+
+// ----------------------------------------------------------------- Filters
+
+/** Filters after the search box. On phones they stay folded behind a button, so the list comes first. */
+export function MoreFilters({ active, children }: { active: number; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        className="sm:hidden"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        icon={<ChevronDown aria-hidden className={`size-5 transition-transform ${open ? "rotate-180" : ""}`} />}
+      >
+        {active > 0 ? `Filters (${active} on)` : "Filters"}
+      </Button>
+      <div className={open ? "contents" : "hidden sm:contents"}>{children}</div>
+    </>
+  );
+}
 
 // ------------------------------------------------------------------ Button
 

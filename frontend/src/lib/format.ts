@@ -52,6 +52,14 @@ export function todayIso(now: Date = new Date()): string {
   return parts; // en-CA formats as YYYY-MM-DD
 }
 
+const FIRST_YEAR = 2025;
+
+/** Years to offer in a filter: next year back to the first year on record. */
+export function yearOptions(today = todayIso()): number[] {
+  const last = Number(today.slice(0, 4)) + 1;
+  return Array.from({ length: last - FIRST_YEAR + 1 }, (_, i) => last - i);
+}
+
 export function formatZmw(amount: number): string {
   return `K ${new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 }).format(amount)}`;
 }

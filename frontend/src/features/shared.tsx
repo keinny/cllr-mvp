@@ -58,9 +58,9 @@ export function MeetingRow({ meeting, to }: { meeting: Meeting; to?: string }) {
   );
 }
 
-export function FreshnessBadge({ doc }: { doc: CouncilDocument }) {
+export function FreshnessBadge({ doc, meetingDate }: { doc: CouncilDocument; meetingDate?: string }) {
   const user = useUser();
-  const state = freshness(user.id, doc);
+  const state = freshness(user.id, doc, meetingDate);
   if (state === "new") return <Badge tone="blue">New</Badge>;
   if (state === "updated") return <Badge tone="blue">Updated v{doc.version}</Badge>;
   return null;
@@ -70,11 +70,14 @@ export function DocumentRow({
   doc,
   to,
   agendaItem,
+  meetingDate,
   showMeta = true,
 }: {
   doc: CouncilDocument;
   to: string;
   agendaItem?: AgendaItem;
+  /** The date of the paper's meeting, so its papers stay marked New until opened. */
+  meetingDate?: string;
   showMeta?: boolean;
 }) {
   const superseded = doc.status === "Superseded";
@@ -89,7 +92,7 @@ export function DocumentRow({
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-1.5">
           <span className="font-semibold text-navy-900">{doc.title}</span>
-          <FreshnessBadge doc={doc} />
+          <FreshnessBadge doc={doc} meetingDate={meetingDate} />
           {doc.status !== "Published" && <StatusBadge status={doc.status} />}
         </span>
         {showMeta && (

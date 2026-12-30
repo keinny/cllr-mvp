@@ -1,13 +1,11 @@
 import { useSearchParams } from "react-router";
 import { CalendarDays, RotateCcw } from "lucide-react";
 import { useApp } from "../app/AppContext";
-import { Button, EmptyState, ErrorBlock, LoadingBlock, PageHeader } from "../components/ui";
+import { Button, EmptyState, ErrorBlock, LoadingBlock, MoreFilters, PageHeader } from "../components/ui";
 import { CommitteeSelect, MeetingRow } from "../features/shared";
-import { todayIso } from "../lib/format";
+import { todayIso, yearOptions } from "../lib/format";
 import { useAsync, useDebouncedInput } from "../lib/useAsync";
 import { MEETING_STATUSES, MEETING_TYPES, type MeetingStatus, type MeetingType } from "../types";
-
-const YEARS = [2027, 2026, 2025];
 
 export function MeetingsPage() {
   const { api } = useApp();
@@ -48,50 +46,52 @@ export function MeetingsPage() {
           </label>
           <input id="mq" type="search" className="field" placeholder="Title, reference or venue" value={qText} onChange={(e) => setQText(e.target.value)} />
         </div>
-        <div>
-          <label htmlFor="mcommittee" className="label">
-            Committee
-          </label>
-          <CommitteeSelect id="mcommittee" value={committee} none="All committees" onChange={(name) => setFilter("committee", name)} />
-        </div>
-        <div>
-          <label htmlFor="mtype" className="label">
-            Meeting type
-          </label>
-          <select id="mtype" className="field" value={type} onChange={(e) => setFilter("type", e.target.value)}>
-            <option value="">All types</option>
-            {MEETING_TYPES.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="myear" className="label">
-            Year
-          </label>
-          <select id="myear" className="field" value={year} onChange={(e) => setFilter("year", e.target.value)}>
-            <option value="">All years</option>
-            {YEARS.map((y) => (
-              <option key={y}>{y}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="mstatus" className="label">
-            Status
-          </label>
-          <select id="mstatus" className="field" value={status} onChange={(e) => setFilter("status", e.target.value)}>
-            <option value="">All statuses</option>
-            {MEETING_STATUSES.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </div>
-        <div className="flex items-end">
-          <Button onClick={() => setParams({}, { replace: true })} disabled={!filtered} icon={<RotateCcw aria-hidden className="size-4" />} className="w-full">
-            Clear
-          </Button>
-        </div>
+        <MoreFilters active={[type, year, status, committee].filter(Boolean).length}>
+          <div>
+            <label htmlFor="mcommittee" className="label">
+              Committee
+            </label>
+            <CommitteeSelect id="mcommittee" value={committee} none="All committees" onChange={(name) => setFilter("committee", name)} />
+          </div>
+          <div>
+            <label htmlFor="mtype" className="label">
+              Meeting type
+            </label>
+            <select id="mtype" className="field" value={type} onChange={(e) => setFilter("type", e.target.value)}>
+              <option value="">All types</option>
+              {MEETING_TYPES.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="myear" className="label">
+              Year
+            </label>
+            <select id="myear" className="field" value={year} onChange={(e) => setFilter("year", e.target.value)}>
+              <option value="">All years</option>
+              {yearOptions().map((y) => (
+                <option key={y}>{y}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="mstatus" className="label">
+              Status
+            </label>
+            <select id="mstatus" className="field" value={status} onChange={(e) => setFilter("status", e.target.value)}>
+              <option value="">All statuses</option>
+              {MEETING_STATUSES.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-end">
+            <Button onClick={() => setParams({}, { replace: true })} disabled={!filtered} icon={<RotateCcw aria-hidden className="size-4" />} className="w-full">
+              Clear
+            </Button>
+          </div>
+        </MoreFilters>
       </section>
 
       {state.loading && !state.data && <LoadingBlock rows={5} />}

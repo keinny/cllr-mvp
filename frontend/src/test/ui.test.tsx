@@ -214,9 +214,18 @@ describe("app", () => {
         </AppProvider>
       </MemoryRouter>,
     );
-    await screen.findByText("Solar street lights on main township roads");
+    const table = within(await screen.findByRole("table"));
+    expect(table.getByText("Solar street lights on main township roads")).toBeInTheDocument();
+    expect(within(screen.getByLabelText("Year")).getByRole("option", { name: "2027" })).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText("Status"), "Deferred");
     await waitFor(() => expect(screen.queryByText("Solar street lights on main township roads")).not.toBeInTheDocument());
-    expect(screen.getByText("Filling of vacant engineering positions")).toBeInTheDocument();
+    expect(screen.getAllByText("Filling of vacant engineering positions").length).toBeGreaterThan(0);
+  });
+
+  it("keeps papers for a coming meeting new until they are opened", async () => {
+    vi.setSystemTime(new Date("2026-12-30T09:00:00+02:00")); // 20 days after they were uploaded
+    await renderAs("cllr-mulenga", "/");
+    expect(await screen.findByRole("heading", { name: /new papers? to read/ })).toBeInTheDocument();
+    expect(screen.queryByText("No new papers to read.")).not.toBeInTheDocument();
   });
 });

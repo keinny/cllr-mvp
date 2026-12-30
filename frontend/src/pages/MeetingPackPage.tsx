@@ -86,7 +86,7 @@ export function MeetingPackPage() {
           <p className="px-2 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-muted">Meeting papers</p>
           <ul className="space-y-1">
             {general.map((d) => (
-              <OutlineDoc key={d.id} doc={d} active={d.id === doc?.id} to={linkFor(d)} />
+              <OutlineDoc key={d.id} doc={d} active={d.id === doc?.id} to={linkFor(d)} meetingDate={meeting.date} />
             ))}
           </ul>
         </>
@@ -109,7 +109,7 @@ export function MeetingPackPage() {
               {papers.length > 0 ? (
                 <ul className="ml-6 mt-1 space-y-1">
                   {papers.map((d) => (
-                    <OutlineDoc key={d.id} doc={d} active={d.id === doc?.id} to={linkFor(d)} />
+                    <OutlineDoc key={d.id} doc={d} active={d.id === doc?.id} to={linkFor(d)} meetingDate={meeting.date} />
                   ))}
                 </ul>
               ) : (
@@ -204,7 +204,7 @@ export function MeetingPackPage() {
   );
 }
 
-function OutlineDoc({ doc, active, to }: { doc: CouncilDocument; active: boolean; to: string }) {
+function OutlineDoc({ doc, active, to, meetingDate }: { doc: CouncilDocument; active: boolean; to: string; meetingDate: string }) {
   return (
     <li>
       <Link
@@ -216,7 +216,7 @@ function OutlineDoc({ doc, active, to }: { doc: CouncilDocument; active: boolean
         <span className="min-w-0 flex-1">
           <span className="block leading-snug">{doc.title}</span>
           <span className="mt-1 flex flex-wrap gap-1">
-            <FreshnessBadge doc={doc} />
+            <FreshnessBadge doc={doc} meetingDate={meetingDate} />
             {doc.version > 1 && !active && <span className="text-xs text-muted">v{doc.version}</span>}
             {doc.status !== "Published" && <StatusBadge status={doc.status} />}
           </span>

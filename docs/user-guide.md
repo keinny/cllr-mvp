@@ -46,7 +46,7 @@ Only members of that committee can attend, and only members who are present can 
 
 ### The Home page
 
-- Under the next meeting, **New papers to read** lists papers you have not opened yet. Tap one to read it.
+- Under the next meeting, **New papers to read** lists papers you have not opened yet. Papers for a coming meeting stay there until you open them. Tap one to read it.
 - **Go to** has big buttons for Meetings, Resolutions and Budgets. A red label such as **4 late** means some decisions are past their target date.
 - **Find a paper** lets you type a word and tap **Search**.
 - On a phone, the bar at the bottom of the screen takes you to Home, Meetings, Resolutions and Budgets from any page.
@@ -67,7 +67,7 @@ On **Meetings & Archive**, choose a committee in the **Committee** box to see on
 
 ### Finding older minutes and decisions
 
-- **Meetings & Archive** lists all meetings. Use the filters for meeting type, year or status. Open a meeting, then the **Minutes** tab.
+- **Meetings & Archive** lists all meetings. Use the filters (on a phone, tap **Filters** first) for meeting type, year or status. Open a meeting, then the **Minutes** tab.
 - **Resolutions** lists council decisions. Filter by status (for example *In progress*) or department. Tap a resolution to see its wording, progress notes and the meeting it came from. Red **Overdue** means the target date has passed.
 - The **search box** at the top searches meeting titles, paper titles, agenda items and resolution wording. It does not search the words inside PDF files.
 

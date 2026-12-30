@@ -59,7 +59,7 @@ export function AgendaItemPage() {
           </div>
           <h2 className="font-bold text-navy-900">Supporting papers</h2>
           {papers.length ? (
-            papers.map((d) => <DocumentRow key={d.id} doc={d} to={`/meetings/${detail.meeting.id}/pack?doc=${d.id}`} />)
+            papers.map((d) => <DocumentRow key={d.id} doc={d} to={`/meetings/${detail.meeting.id}/pack?doc=${d.id}`} meetingDate={detail.meeting.date} />)
           ) : (
             <EmptyState icon={<FileText />} title="No papers for this item" />
           )}
@@ -164,9 +164,9 @@ export function SearchPage() {
         <ul className="space-y-2">
           {state.data.map((hit) => (
             <li key={`${hit.kind}-${hit.id}`}>
-              <Link to={hitLink(hit)} className="card flex flex-wrap items-center gap-3 p-4 hover:border-brand">
-                <span className="w-28 shrink-0 text-sm font-semibold text-muted">{KIND_LABEL[hit.kind]}</span>
-                <span className="min-w-0 flex-1">
+              <Link to={hitLink(hit)} className="card flex flex-col gap-1 p-4 hover:border-brand sm:flex-row sm:items-center sm:gap-3">
+                <span className="shrink-0 text-sm sm:w-28 font-semibold text-muted">{KIND_LABEL[hit.kind]}</span>
+                <span className="min-w-0 sm:flex-1">
                   <span className="block font-semibold text-navy-900">{hit.title}</span>
                   <span className="block text-sm text-muted">{hit.subtitle}</span>
                 </span>

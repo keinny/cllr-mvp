@@ -25,10 +25,15 @@ export function markRead(userId: string, docId: string): void {
 
 const NEW_WINDOW_DAYS = 10;
 
-/** "New" or "Updated vN" for papers published recently that this user has not opened yet. */
-export function freshness(userId: string, doc: CouncilDocument): "new" | "updated" | null {
+/**
+ * "New" or "Updated vN" for papers this user has not opened yet. Papers for a meeting
+ * still to come stay new until opened; others stop being new after a few days.
+ */
+export function freshness(userId: string, doc: CouncilDocument, meetingDate?: string): "new" | "updated" | null {
   if (doc.status !== "Published") return null;
-  if (daysBetween(doc.uploadedAt.slice(0, 10), todayIso()) > NEW_WINDOW_DAYS) return null;
+  const today = todayIso();
+  const stillToCome = meetingDate !== undefined && meetingDate >= today;
+  if (!stillToCome && daysBetween(doc.uploadedAt.slice(0, 10), today) > NEW_WINDOW_DAYS) return null;
   if (readSet(userId).has(doc.id)) return null;
   return doc.version > 1 ? "updated" : "new";
 }

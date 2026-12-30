@@ -47,7 +47,8 @@ export function HomePage() {
     const next = nextMeeting(meetings, todayIso());
     const access = next?.type === "Committee Meeting" ? (await api.getMeeting(next.id)).access : null;
     const member = access?.locked ? meetingMembers(next, await api.councillors()).some((c) => c.id === user.councillorId) : false;
-    return { documents, resolutions, announcements, next, access, member };
+    const meetingDates = new Map(meetings.map((m) => [m.id, m.date]));
+    return { documents, meetingDates, resolutions, announcements, next, access, member };
   }, [api, user.councillorId]);
 
   const waiting = state.data?.member && state.data.access?.stage === "closed" ? (state.data.next?.id ?? null) : null;
@@ -74,9 +75,9 @@ export function HomePage() {
       {state.error && <ErrorBlock message={state.error} onRetry={state.reload} />}
       {state.data &&
         (() => {
-          const { documents, resolutions, announcements, next, access, member } = state.data;
+          const { documents, meetingDates, resolutions, announcements, next, access, member } = state.data;
           const unread = documents
-            .filter((d) => freshness(user.id, d) !== null)
+            .filter((d) => freshness(user.id, d, d.meetingId ? meetingDates.get(d.meetingId) : undefined) !== null)
             // Papers for the next meeting first, then the newest.
             .sort((a, b) => Number(b.meetingId === next?.id) - Number(a.meetingId === next?.id) || b.uploadedAt.localeCompare(a.uploadedAt));
           const late = resolutions.filter((r) => r.recordStatus === "Recorded" && isOverdue(r.targetDate, r.status, today)).length;
@@ -211,7 +212,7 @@ function UnreadPapers({ docs }: { docs: CouncilDocument[] }) {
     return (
       <section className="card flex items-center gap-3 p-5">
         <CheckCircle2 aria-hidden className="size-8 shrink-0 text-ok-700" />
-        <p className="text-lg font-semibold text-navy-900">You have opened all the new papers.</p>
+        <p className="text-lg font-semibold text-navy-900">No new papers to read.</p>
       </section>
     );
   }
