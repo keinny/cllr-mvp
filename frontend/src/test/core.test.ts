@@ -208,6 +208,16 @@ describe("committees", () => {
   });
 });
 
+describe("editing a meeting's details", () => {
+  it("keeps the status when the form leaves it out", async () => {
+    localStorage.clear();
+    const api = new MockApi(localStorage);
+    await api.login("admin-kalaba");
+    const saved = await api.updateMeeting("m-2027-01-cdf", { date: "2027-01-15", status: undefined });
+    expect(saved).toMatchObject({ date: "2027-01-15", status: "Published" });
+  });
+});
+
 describe("changing committees and councillors", () => {
   const roads = { code: "RDS", name: "Roads Committee", kind: "Special" as const, members: [{ councillorId: "c04", role: "Chairperson" as const }] };
   const seats = async (api: MockApi, name: string) => (await api.councillors()).filter((c) => c.committees.some((s) => s.name === name)).map((c) => c.id);

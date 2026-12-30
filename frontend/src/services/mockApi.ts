@@ -90,6 +90,9 @@ function nowIso(): string {
   return `${local}+02:00`;
 }
 
+/** Only the fields that were given, as the server receives them: JSON leaves out undefined ones. */
+const given = <T extends object>(patch: T): T => JSON.parse(JSON.stringify(patch)) as T;
+
 const delay = (ms = 120) => new Promise((r) => setTimeout(r, ms));
 const notFound = () => new ApiError(404, "Not found.");
 const forbidden = () => new ApiError(403, "Your role does not allow this action.");
@@ -322,7 +325,7 @@ export class MockApi implements CouncilApi {
       throw conflict("This meeting has committee minutes, so its type cannot be changed.");
     }
     this.committeeNamed(patch.committee);
-    Object.assign(meeting, patch, { updatedAt: nowIso() });
+    Object.assign(meeting, given(patch), { updatedAt: nowIso() });
     if (meeting.type !== "Committee Meeting") meeting.committee = null;
     this.save();
     return structuredClone(meeting);
