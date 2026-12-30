@@ -14,9 +14,9 @@ A tablet-first portal for council meetings. Councillors open the **meeting pack*
 | **Resolutions** | Everyone | Register with filters (status, department, meeting, year); each resolution links back to its meeting and agenda item; overdue items flagged; draft vs recorded kept distinct |
 | **Budgets** | Everyone | Document library: approved and supplementary budgets, allocations, estimates, expenditure and performance reports (fictional ZMW figures) |
 | **Search** | Everyone | Meeting titles, paper titles and categories, departments, agenda items and resolution wording. It does **not** search inside PDFs |
-| **Secretary Desk** | Secretary, Admin | Create/edit/publish meetings; add, edit, reorder and remove agenda items; 3-step upload with Word→PDF guidance; publish/unpublish; new versions (old ones kept as *Superseded*); resolutions; attendance |
+| **Town Clerk's Desk** (Council Secretary's Desk in a town council) | Secretary, Admin | Create/edit/publish meetings; add, edit, reorder and remove agenda items; 3-step upload with Word→PDF guidance; publish/unpublish; new versions (old ones kept as *Superseded*); resolutions; attendance |
 | **Committee Clerk** | Clerk, Secretary, Admin | Write the minutes of committee meetings in the council layout, send them to members, confirm and lock them, print or save as PDF; upload signed minutes; record recommendations and what Council decided on them |
-| **Settings** | Admin (ICT) | Accounts, committees and their members, councillors, activity log, and system details: counts, storage and upload limit. In the demo: the sample people, and reset demo data |
+| **Settings** | Admin (ICT) | Accounts, committees and their members, councillors, the council type (Town, Municipal or City), activity log, and system details: counts, storage and upload limit. In the demo: the sample people, and reset demo data |
 
 ## Repository layout
 
@@ -88,7 +88,7 @@ Without a database, pick a person on the sign-in screen. No passwords.
 | Person | Role | Can |
 |---|---|---|
 | Cllr. Yellow | Councillor | Read published meetings, papers, minutes, resolutions, budgets; private notes |
-| Mrs. Blue | Council Secretary | All of the above + Secretary Desk |
+| Mrs. Blue | Town Clerk (role "secretary") | All of the above + the Town Clerk's Desk |
 | Ms. Olive | Committee Clerk | Read as above + minutes, attendance, resolutions and recommendations of committee meetings |
 | Mr. Brown | Management | Read meetings, packs, reports, resolution progress |
 | Mr. White | System Administrator | Everything + Settings |

@@ -117,6 +117,7 @@ export function ResolutionStatusBadges({ res }: { res: Resolution }) {
 }
 
 export function ResolutionRow({ res, meeting }: { res: Resolution; meeting?: Meeting }) {
+  const { council } = useApp();
   return (
     <Link to={`/resolutions/${res.id}`} className="card block p-4 transition hover:border-brand">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -125,7 +126,7 @@ export function ResolutionRow({ res, meeting }: { res: Resolution; meeting?: Mee
       </div>
       <p className="mt-1 font-semibold text-navy-900">{res.subject}</p>
       <p className="mt-1 text-sm text-muted">
-        {res.department}
+        {council.words(res.department)}
         {res.targetDate && ` · Target ${formatDate(res.targetDate)}`}
         {meeting && ` · ${meeting.title}`}
       </p>

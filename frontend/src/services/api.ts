@@ -17,6 +17,8 @@ import type {
   AttendanceRecord,
   Committee,
   CommitteeInput,
+  Council,
+  CouncilType,
   Councillor,
   CouncillorInput,
   CouncillorProfile,
@@ -59,6 +61,9 @@ export interface AccountsApi {
 export interface CouncilApi {
   readonly mode: ApiMode;
 
+  /** Known before signing in: the sign-in page shows the name. */
+  council(): Promise<Council>;
+  setCouncilType(type: CouncilType): Promise<Council>;
   signInOptions(): Promise<SignInOptions>;
   /** Demo sign-in as a sample person. */
   login(userId: string): Promise<SessionUser>;

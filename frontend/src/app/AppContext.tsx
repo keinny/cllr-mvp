@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { CouncilApi } from "../services";
-import type { Meeting, Role, SessionUser } from "../types";
+import type { Council, CouncilType, Meeting, Role, SessionUser } from "../types";
 
 interface AppState {
   api: CouncilApi;
@@ -11,11 +11,47 @@ interface AppState {
   changePassword(current: string, next: string): Promise<void>;
   signOut(): Promise<void>;
   can(...roles: Role[]): boolean;
+  council: CouncilWords;
+  setCouncilType(type: CouncilType): Promise<void>;
+}
+
+const DEFAULT_COUNCIL: Council = { name: "Mansa Municipal Council", type: "Municipal" };
+
+export interface CouncilWords extends Council {
+  /** The principal officer's title: a town council has a Council Secretary, municipal and city councils a Town Clerk. */
+  head: string;
+  roles: Record<Role, string>;
+  /** Text that names the officer by position, such as "Office of the Town Clerk", in this council's words. */
+  words(text: string): string;
+}
+
+export const headOf = (type: CouncilType) => (type === "Town" ? "Council Secretary" : "Town Clerk");
+
+function councilWords(council: Council): CouncilWords {
+  const head = headOf(council.type);
+  return {
+    ...council,
+    head,
+    roles: { councillor: "Councillor", clerk: "Committee Clerk", secretary: head, management: "Management", admin: "System Administrator" },
+    words: (text) => text.replace(/Town Clerk|Council Secretary/g, head),
+  };
 }
 
 const AppContext = createContext<AppState | null>(null);
 
-export function AppProvider({ api, initialUser, children }: { api: CouncilApi; initialUser: SessionUser | null; children: ReactNode }) {
+export function AppProvider({
+  api,
+  initialUser,
+  initialCouncil = DEFAULT_COUNCIL,
+  children,
+}: {
+  api: CouncilApi;
+  initialUser: SessionUser | null;
+  initialCouncil?: Council;
+  children: ReactNode;
+}) {
+  const [council, setCouncil] = useState(initialCouncil);
+  const setCouncilType = useCallback(async (type: CouncilType) => setCouncil(await api.setCouncilType(type)), [api]);
   const [user, setUser] = useState<SessionUser | null>(initialUser);
 
   const signIn = useCallback(
@@ -55,8 +91,8 @@ export function AppProvider({ api, initialUser, children }: { api: CouncilApi; i
   }, []);
 
   const value = useMemo<AppState>(
-    () => ({ api, user, signIn, signInWithPassword, changePassword, signOut, can: (...roles) => Boolean(user && roles.includes(user.role)) }),
-    [api, user, signIn, signInWithPassword, changePassword, signOut],
+    () => ({ api, user, signIn, signInWithPassword, changePassword, signOut, can: (...roles) => Boolean(user && roles.includes(user.role)), council: councilWords(council), setCouncilType }),
+    [api, user, signIn, signInWithPassword, changePassword, signOut, council, setCouncilType],
   );
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
@@ -73,14 +109,6 @@ export function useUser(): SessionUser {
   if (!user) throw new Error("No signed-in user");
   return user;
 }
-
-export const ROLE_LABELS: Record<Role, string> = {
-  councillor: "Councillor",
-  clerk: "Committee Clerk",
-  secretary: "Council Secretary",
-  management: "Management",
-  admin: "System Administrator",
-};
 
 /** Who writes a meeting's record: the Secretary and ICT, and the clerk for committee meetings. */
 export function useCanMinute(): (meeting: Meeting | undefined) => boolean {

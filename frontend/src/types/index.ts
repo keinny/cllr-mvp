@@ -233,6 +233,13 @@ export interface Minutes extends MinutesText {
 export type MinutesInput = MinutesText & { version: number };
 export type MinutesStatusInput = { status: "Draft" | "Circulated" } | { status: "Confirmed"; confirmedOn: string; signedBy: string };
 
+export const COUNCIL_TYPES = ["Town", "Municipal", "City"] as const;
+export type CouncilType = (typeof COUNCIL_TYPES)[number];
+export interface Council {
+  name: string; // includes the type, as in "Mansa Municipal Council"
+  type: CouncilType;
+}
+
 export interface Resolution {
   id: string;
   reference: string;

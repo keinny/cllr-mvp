@@ -4,7 +4,7 @@
 import logoUrl from "../assets/council-logo.webp";
 
 export const APP_NAME = "CouncilConnect";
-export const COUNCIL_NAME = "Mansa Municipal Council";
+
 
 /** The council emblem. Decorative: the council name is always written next to it or in the link label. */
 export function CouncilEmblem({ className = "size-10" }: { className?: string }) {

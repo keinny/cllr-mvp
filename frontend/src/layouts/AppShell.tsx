@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { CalendarDays, FilePenLine, FolderKanban, Gavel, Home, KeyRound, LogOut, Search, Settings2, UserRound, Wallet } from "lucide-react";
-import { ROLE_LABELS, useApp, useUser } from "../app/AppContext";
-import { APP_NAME, COUNCIL_NAME, CouncilEmblem } from "../components/brand";
+import { useApp, useUser } from "../app/AppContext";
+import { APP_NAME, CouncilEmblem } from "../components/brand";
 import { Button } from "../components/ui";
 import type { Role } from "../types";
 
@@ -21,13 +21,13 @@ const NAV: NavItem[] = [
   { to: "/meetings", label: "Meetings & Archive", short: "Meetings", icon: CalendarDays },
   { to: "/resolutions", label: "Resolutions", short: "Resolutions", icon: Gavel },
   { to: "/budgets", label: "Budgets", short: "Budgets", icon: Wallet },
-  { to: "/desk", label: "Secretary Desk", short: "Desk", icon: FolderKanban, roles: ["secretary", "admin"] },
+  { to: "/desk", label: "Town Clerk’s Desk", short: "Desk", icon: FolderKanban, roles: ["secretary", "admin"] },
   { to: "/clerk", label: "Committee Clerk", short: "Clerk", icon: FilePenLine, roles: ["clerk", "secretary", "admin"] },
   { to: "/profile", label: "My profile", short: "Profile", icon: UserRound, roles: ["councillor"] },
 ];
 
 export function AppShell() {
-  const { api, signOut, can } = useApp();
+  const { api, signOut, can, council } = useApp();
   const user = useUser();
   const navigate = useNavigate();
   const location = useLocation();
@@ -67,7 +67,7 @@ export function AppShell() {
           }
         >
           <n.icon aria-hidden className="size-5 shrink-0" />
-          <span>{n.label}</span>
+          <span>{council.words(n.label)}</span>
         </NavLink>
       ))}
       {can("admin") && (
@@ -89,7 +89,7 @@ export function AppShell() {
     <Link to="/" className="flex items-center gap-3 border-b border-white/15 px-4 py-4 text-white">
       <CouncilEmblem className="size-12" />
       <span className="leading-tight">
-        <span className="block font-heading font-semibold">{COUNCIL_NAME}</span>
+        <span className="block font-heading font-semibold">{council.name}</span>
         <span className="mt-0.5 block text-sm text-white/75">{APP_NAME}</span>
       </span>
     </Link>
@@ -115,10 +115,10 @@ export function AppShell() {
           </div>
         )}
         <div className="flex items-center gap-2 px-3 py-2 sm:px-5 md:gap-4">
-          <Link to="/" aria-label={`${COUNCIL_NAME}, ${APP_NAME} home`} className="tap flex shrink-0 items-center gap-3 rounded-lg text-navy-900 side:hidden">
+          <Link to="/" aria-label={`${council.name}, ${APP_NAME} home`} className="tap flex shrink-0 items-center gap-3 rounded-lg text-navy-900 side:hidden">
             <CouncilEmblem className="size-11" />
             <span className="hidden leading-tight md:block">
-              <span className="block font-heading font-semibold">{COUNCIL_NAME}</span>
+              <span className="block font-heading font-semibold">{council.name}</span>
               <span className="block text-sm text-muted">{APP_NAME}</span>
             </span>
           </Link>
@@ -157,14 +157,14 @@ export function AppShell() {
             >
               <span className="hidden truncate text-left sm:block">
                 <span className="block truncate text-sm leading-tight">{user.name}</span>
-                <span className="block truncate text-xs font-normal leading-tight text-muted">{ROLE_LABELS[user.role]}</span>
+                <span className="block truncate text-xs font-normal leading-tight text-muted">{council.roles[user.role]}</span>
               </span>
             </Button>
             {menuOpen && (
               <div role="menu" className="absolute right-0 z-30 mt-1 w-64 rounded-xl border border-line bg-white p-2 shadow-lg">
                 <div className="border-b border-line px-3 pb-2">
                   <p className="font-semibold">{user.name}</p>
-                  <p className="text-sm text-muted">{user.title || ROLE_LABELS[user.role]}</p>
+                  <p className="text-sm text-muted">{user.role === "secretary" ? council.words(user.title || council.head) : user.title || council.roles[user.role]}</p>
                 </div>
                 {user.councillorId && (
                   <Link

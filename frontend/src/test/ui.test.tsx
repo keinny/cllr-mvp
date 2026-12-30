@@ -39,14 +39,14 @@ describe("app", () => {
     expect(await screen.findByText(/Demonstration sign-in/)).toBeInTheDocument();
   });
 
-  it("signs in as a councillor and shows the next meeting, without the Secretary Desk", async () => {
+  it("signs in as a councillor and shows the next meeting, without the Town Clerk’s Desk", async () => {
     const user = userEvent.setup();
     renderApp("/");
     await user.click(await screen.findByRole("button", { name: /Cllr\. Yellow/ }));
     expect(await screen.findByRole("heading", { name: "Fourth Quarter Full Council Meeting" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Read the papers/ })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /new papers to read/ })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Secretary Desk|^Desk$/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Clerk’s Desk|^Desk$/ })).not.toBeInTheDocument();
   });
 
   it("shows a councillor their committees and motions", async () => {
@@ -67,11 +67,11 @@ describe("app", () => {
     expect(screen.getAllByRole("link", { name: /Rehabilitation of Chisokone Market stalls/ }).length).toBeGreaterThan(0);
   });
 
-  it("shows the Secretary Desk to the Council Secretary", async () => {
+  it("shows the desk to the Town Clerk", async () => {
     const user = userEvent.setup();
     renderApp("/");
     await user.click(await screen.findByRole("button", { name: /Mrs\. Blue/ }));
-    expect(await screen.findByRole("link", { name: "Secretary Desk" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Town Clerk’s Desk" })).toBeInTheDocument();
   });
 
   it("blocks the desk for councillors even by direct link", async () => {

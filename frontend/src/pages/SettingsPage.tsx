@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { Database, RotateCcw, ShieldCheck } from "lucide-react";
-import { ROLE_LABELS, useApp } from "../app/AppContext";
+import { useApp } from "../app/AppContext";
 import { Button, ConfirmDialog, ErrorBlock, LoadingBlock, Notice, PageHeader, Tabs } from "../components/ui";
 import { useToast } from "../components/Toast";
 import { AccountsPanel } from "../features/accounts";
+import { CouncilPanel } from "../features/councilType";
 import { CommitteesPanel, CouncillorsPanel } from "../features/settings";
 import type { AccountsApi } from "../services";
 import { MockApi } from "../services/mockApi";
 import { formatDateTime } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
 
-type TabId = "accounts" | "committees" | "councillors" | "activity" | "system";
+type TabId = "accounts" | "committees" | "councillors" | "council" | "activity" | "system";
 
 /** Everything ICT looks after, in one place. */
 export function SettingsPage() {
@@ -21,6 +22,7 @@ export function SettingsPage() {
     { id: "accounts", label: "Accounts" },
     { id: "committees", label: "Committees" },
     { id: "councillors", label: "Councillors" },
+    { id: "council", label: "Council type" },
     ...(api.accounts ? [{ id: "activity" as const, label: "Activity" }] : []),
     { id: "system", label: "System" },
   ];
@@ -31,13 +33,14 @@ export function SettingsPage() {
       <PageHeader
         title="Settings"
         crumbs={[{ label: "Home", to: "/" }, { label: "Settings" }]}
-        description="For ICT only: accounts, committees, councillors and system details."
+        description="For ICT only: accounts, committees, councillors, the council type and system details."
       />
       <Tabs tabs={tabs} active={active} onChange={(tab) => setParams({ tab }, { replace: true })} label="Settings" />
       <div role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`}>
         {active === "accounts" && (api.accounts ? <AccountsPanel accounts={api.accounts} /> : <SamplePeople />)}
         {active === "committees" && <CommitteesPanel />}
         {active === "councillors" && <CouncillorsPanel />}
+        {active === "council" && <CouncilPanel />}
         {active === "activity" && api.accounts && <ActivityLog accounts={api.accounts} />}
         {active === "system" && <SystemPanel />}
       </div>
@@ -47,7 +50,7 @@ export function SettingsPage() {
 
 /** The demo has no accounts, only people to sign in as. */
 function SamplePeople() {
-  const { api } = useApp();
+  const { api, council } = useApp();
   const state = useAsync(() => api.adminOverview(), [api]);
   return (
     <>
@@ -61,9 +64,9 @@ function SamplePeople() {
               <li key={u.id} className="flex flex-wrap justify-between gap-2 py-3">
                 <span>
                   <span className="font-semibold">{u.name}</span>
-                  <span className="block text-sm text-muted">{u.title}</span>
+                  <span className="block text-sm text-muted">{u.role === "secretary" ? council.words(u.title) : u.title}</span>
                 </span>
-                <span className="text-sm font-semibold text-muted">{ROLE_LABELS[u.role]}</span>
+                <span className="text-sm font-semibold text-muted">{council.roles[u.role]}</span>
               </li>
             ))}
           </ul>
@@ -74,7 +77,7 @@ function SamplePeople() {
 }
 
 function SystemPanel() {
-  const { api } = useApp();
+  const { api, setCouncilType } = useApp();
   const toast = useToast();
   const state = useAsync(() => api.adminOverview(), [api]);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -82,6 +85,7 @@ function SystemPanel() {
   const reset = async () => {
     if (api instanceof MockApi) {
       await api.resetDemo();
+      await setCouncilType((await api.council()).type); // back to the sample council's titles
       toast("Demo data reset to the original sample records.");
       setConfirmReset(false);
       state.reload();

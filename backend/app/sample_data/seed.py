@@ -30,7 +30,7 @@ COMMITTEE_ROOM = "Committee Room 2, Civic Centre"
 DEMO_USERS: list[dict[str, Any]] = [
     {"id": "cllr-mulenga", "name": "Cllr. Yellow", "role": "councillor", "title": "Councillor, Banana Ward",
      "councillorId": "c04"},
-    {"id": "sec-mwale", "name": "Mrs. Blue", "role": "secretary", "title": "Council Secretary", "councillorId": None},
+    {"id": "sec-mwale", "name": "Mrs. Blue", "role": "secretary", "title": "Town Clerk", "councillorId": None},
     {"id": "clerk-olive", "name": "Ms. Olive", "role": "clerk", "title": "Committee Clerk", "councillorId": None},
     {"id": "mgmt-siame", "name": "Mr. Brown", "role": "management", "title": "Director of Finance", "councillorId": None},
     {"id": "admin-kalaba", "name": "Mr. White", "role": "admin", "title": "ICT Officer (System Administrator)", "councillorId": None},
@@ -152,7 +152,7 @@ MEETINGS: list[dict[str, Any]] = [
     _meeting("m-2026-12-mgmt", "MMC/MGT/23/2026", "Management Meeting", "Management Meeting",
              "2026-12-21", "14:00", "Town Clerk's Boardroom", "Draft",
              "Internal management meeting to review implementation of council resolutions (draft, not yet circulated).",
-             chair="Mr. Teal (Town Clerk)"),
+             chair="Mrs. Blue (Town Clerk)"),
     _meeting("m-2026-12-fgp", "MMC/FIN/06/2026", "Finance, Valuation and Commercial Undertaking Committee", "Committee Meeting",
              "2026-12-03", "09:30", COMMITTEE_ROOM, "Completed",
              "Committee meeting to consider the 2027 draft budget estimates and the third quarter financial performance report.",
@@ -215,7 +215,7 @@ def _item(meeting_id, n, title, description, department, presenter="", status="P
 FC = "m-2026-12-fc"
 AGENDA: list[dict[str, Any]] = [
     _item(FC, 1, "Opening and prayers", "Call to order by His Worship the Mayor and opening prayer.", "Office of the Town Clerk", "His Worship the Mayor"),
-    _item(FC, 2, "Confirmation of previous minutes", "Minutes of the Ordinary Council Meeting held on 29 October 2026, for confirmation.", "Office of the Town Clerk", "Council Secretary", related=["r-2026-10-01", "r-2026-10-02"]),
+    _item(FC, 2, "Confirmation of previous minutes", "Minutes of the Ordinary Council Meeting held on 29 October 2026, for confirmation.", "Office of the Town Clerk", "Town Clerk", related=["r-2026-10-01", "r-2026-10-02"]),
     _item(FC, 3, "Matters arising", "Progress on resolutions of the previous meeting.", "Office of the Town Clerk", "Town Clerk", related=["r-2026-10-01"]),
     _item(FC, 4, "Reports from committees", "Report of the Finance, Valuation and Commercial Undertaking Committee held on 03 December 2026.", "Finance", "Chairperson, Finance, Valuation and Commercial Undertaking Committee", related=["r-2026-12-fgp-01"]),
     _item(FC, 5, "Finance and budget matters: 2027 draft budget estimates", "Presentation of the 2027 draft revenue and expenditure estimates for consideration.", "Finance", "Director of Finance"),
@@ -274,7 +274,7 @@ AGENDA: list[dict[str, Any]] = [
     _item("m-2026-12-fgp", 1, "2027 draft budget estimates", "Consideration of the 2027 draft budget estimates.", "Finance", "Director of Finance", status="Discussed", related=["r-2026-12-fgp-01"]),
     _item("m-2026-12-fgp", 2, "Third quarter financial performance report", "Revenue collection and expenditure against budget, July to September 2026.", "Finance", "Director of Finance", status="Discussed"),
     # Ordinary Council, October 2026
-    _item("m-2026-10-fc", 1, "Confirmation of previous minutes", "Minutes of the Ordinary Council Meeting held on 30 July 2026.", "Office of the Town Clerk", "Council Secretary", status="Discussed"),
+    _item("m-2026-10-fc", 1, "Confirmation of previous minutes", "Minutes of the Ordinary Council Meeting held on 30 July 2026.", "Office of the Town Clerk", "Town Clerk", status="Discussed"),
     _item("m-2026-10-fc", 2, "Market rehabilitation", "Report on the rehabilitation of Chisokone Market stalls.", "Housing and Social Services", "Director of Housing and Social Services", status="Discussed", related=["r-2026-10-01"]),
     _item("m-2026-10-fc", 3, "Solid waste management", "Report on refuse collection coverage and the proposed new collection schedule.", "Public Health", "Director of Public Health", status="Discussed", related=["r-2026-10-02"]),
     _item("m-2026-10-fc", 4, "Staff establishment", "Filling of vacant positions in the Engineering Services department.", "Human Resources and Administration", "Director of Human Resources", status="Deferred", related=["r-2026-10-03"]),

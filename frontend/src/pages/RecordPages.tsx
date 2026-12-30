@@ -15,7 +15,7 @@ import type { SearchHit } from "../types";
 
 export function AgendaItemPage() {
   const { meetingId = "", itemId = "" } = useParams();
-  const { api } = useApp();
+  const { api, council } = useApp();
   const state = useAsync(async () => {
     const detail = await api.getMeeting(meetingId);
     const item = detail.agenda.find((a) => a.id === itemId);
@@ -41,7 +41,7 @@ export function AgendaItemPage() {
         ]}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            <StatusBadge status={item.status} /> {item.department}
+            <StatusBadge status={item.status} /> {council.words(item.department)}
             {item.presenter && <> · Presenter: {item.presenter}</>}
           </span>
         }

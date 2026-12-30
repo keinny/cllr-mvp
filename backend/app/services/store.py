@@ -727,6 +727,17 @@ class Store:
             elif role:
                 seats.append({"name": committee, "role": role})
 
+    def council(self) -> dict[str, str]:
+        """The type is part of the name, as in "Mansa Municipal Council", so the two can never disagree."""
+        return {"name": self.council_name, "type": self.council_name.split()[-2]}
+
+    @writes("Changed council type")
+    def set_council_type(self, council_type: str) -> dict[str, str]:
+        with self._lock:
+            place = self.council_name.rsplit(" ", 2)[0]
+            self.council_name = f"{place} {council_type} Council"
+            return {"id": self.council_name, **self.council()}
+
     @writes("Added committee")
     def add_committee(self, code: str, name: str, kind: str, members: list[dict[str, str]]) -> dict[str, Any]:
         with self._lock:

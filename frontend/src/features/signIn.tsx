@@ -181,7 +181,7 @@ export function AttendanceLockCard({ detail, onChange }: { detail: MeetingDetail
 }
 
 export function SignInForm({ detail, onSigned }: { detail: MeetingDetail; onSigned: (detail: MeetingDetail) => void }) {
-  const { api } = useApp();
+  const { api, council } = useApp();
   const user = useUser();
   const toast = useToast();
   const [present, setPresent] = useState(false);
@@ -240,7 +240,7 @@ export function SignInForm({ detail, onSigned }: { detail: MeetingDetail; onSign
                 {errors.signature}
               </p>
             ) : (
-              <p className="hint">Sign with your finger, a pen or the mouse. Only you and the Council Secretariat can see it.</p>
+              <p className="hint">Sign with your finger, a pen or the mouse. Only you and the {council.head}’s office can see it.</p>
             )}
           </>
         )}

@@ -167,7 +167,7 @@ export function CommitteeEntryDialog({
   onSaved: () => void;
   onItemAdded: () => void;
 }) {
-  const { api } = useApp();
+  const { api, council } = useApp();
   const toast = useToast();
   const { res } = entry;
   // Once a new item is saved it is kept here, so trying again after an error does not add it twice.
@@ -256,7 +256,9 @@ export function CommitteeEntryDialog({
               <Field label="Responsible department" htmlFor="ce-dept">
                 <select id="ce-dept" className="field" value={department} onChange={(e) => setDepartment(e.target.value as Department)}>
                   {DEPARTMENTS.map((d) => (
-                    <option key={d}>{d}</option>
+                    <option key={d} value={d}>
+                {council.words(d)}
+              </option>
                   ))}
                 </select>
               </Field>

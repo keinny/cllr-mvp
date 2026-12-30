@@ -9,7 +9,7 @@ import type { AgendaItem, CouncilDocument } from "../../types";
 
 /** Details, version history and private notes for the paper being read. */
 export function DocumentSidePanel({ doc, agendaItem, linkFor }: { doc: CouncilDocument; agendaItem?: AgendaItem; linkFor: (doc: CouncilDocument) => string }) {
-  const { api } = useApp();
+  const { api, council } = useApp();
   const user = useUser();
   const [versions, setVersions] = useState<CouncilDocument[]>([]);
   const [note, setNote] = useState("");
@@ -58,7 +58,7 @@ export function DocumentSidePanel({ doc, agendaItem, linkFor }: { doc: CouncilDo
           )}
           {doc.description && (
             <div>
-              <dt className="text-sm text-muted">Note from the Secretary</dt>
+              <dt className="text-sm text-muted">Note from the {council.head}</dt>
               <dd>{doc.description}</dd>
             </div>
           )}

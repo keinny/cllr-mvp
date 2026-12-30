@@ -16,6 +16,8 @@ from app.schemas.models import (
     Committee,
     CommitteeCreate,
     CommitteeUpdate,
+    Council,
+    CouncilInput,
     Councillor,
     CouncillorInput,
     CouncillorProfile,
@@ -70,6 +72,18 @@ def update_resolution(res_id: str, body: ResolutionUpdate, user: User = Depends(
 @router.get("/minutes", response_model=list[Minutes], tags=["minutes"])
 def list_minutes(user: User = Depends(minute_takers), store: RecordsSession = Depends(get_store)) -> list[dict[str, Any]]:
     return store.list_minutes(user)
+
+
+@router.get("/council", response_model=Council, tags=["council"])
+def council(services: Services = Depends(get_services)) -> dict[str, str]:
+    """Public: the sign-in page shows the council's name."""
+    return services.records.read().council()
+
+
+@router.put("/council", response_model=Council, tags=["council"])
+def set_council_type(body: CouncilInput, _: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> dict[str, str]:
+    store.set_council_type(body.type)
+    return store.council()
 
 
 @router.get("/archive", response_model=list[SearchHit], tags=["archive"])

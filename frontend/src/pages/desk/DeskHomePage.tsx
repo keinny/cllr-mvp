@@ -10,7 +10,7 @@ import { useAsync } from "../../lib/useAsync";
 import type { Meeting } from "../../types";
 
 export function DeskHomePage() {
-  const { api } = useApp();
+  const { api, council } = useApp();
   const navigate = useNavigate();
   const state = useAsync(() => api.listMeetings(), [api]);
   const [creating, setCreating] = useState(false);
@@ -23,8 +23,8 @@ export function DeskHomePage() {
   return (
     <>
       <PageHeader
-        title="Secretary Desk"
-        crumbs={[{ label: "Home", to: "/" }, { label: "Secretary Desk" }]}
+        title={`${council.head}’s Desk`}
+        crumbs={[{ label: "Home", to: "/" }, { label: `${council.head}’s Desk` }]}
         description="Prepare meetings, build agendas, publish papers and record resolutions."
         actions={
           <>

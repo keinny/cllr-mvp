@@ -31,7 +31,7 @@ export function packOrder(agenda: AgendaItem[], documents: CouncilDocument[]): C
 
 export function MeetingPackPage() {
   const { meetingId = "" } = useParams();
-  const { api } = useApp();
+  const { api, council } = useApp();
   const user = useUser();
   const [params, setParams] = useSearchParams();
   const [outlineOpen, setOutlineOpen] = useState(false);
@@ -179,7 +179,7 @@ export function MeetingPackPage() {
             <DocumentViewer doc={doc} />
           ) : (
             <div className="p-6">
-              <EmptyState title="No papers have been published for this meeting yet">The Council Secretary will publish papers before the meeting.</EmptyState>
+              <EmptyState title="No papers have been published for this meeting yet">The {council.head} will publish papers before the meeting.</EmptyState>
             </div>
           )}
         </main>

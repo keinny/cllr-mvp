@@ -5,7 +5,6 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Pencil, Plus, Save } from "lucide-react";
 import { useApp } from "../app/AppContext";
-import { COUNCIL_NAME } from "../components/brand";
 import { Badge, Button, Field } from "../components/ui";
 import { useToast } from "../components/Toast";
 import { formatDate, formatDateTime } from "../lib/format";
@@ -224,6 +223,7 @@ function movedBy(res: Resolution, councillors: Councillor[]): string | null {
 // ------------------------------------------------------------------ reading and printing
 
 export function MinutesDocument({ detail, councillors }: { detail: MeetingDetail; councillors: Councillor[] }) {
+  const { council } = useApp();
   const { meeting, agenda, resolutions, attendance, minutes } = detail;
   if (!minutes) return null;
   const status = new Map(attendance.map((a) => [a.councillorId, a.status]));
@@ -251,7 +251,7 @@ export function MinutesDocument({ detail, councillors }: { detail: MeetingDetail
   return (
     <article className="card mx-auto max-w-3xl space-y-6 p-5 leading-relaxed sm:p-10 print:max-w-none print:border-0 print:p-0">
       <header className="text-center">
-        <p className="font-heading font-semibold uppercase text-navy-900">{COUNCIL_NAME}</p>
+        <p className="font-heading font-semibold uppercase text-navy-900">{council.name}</p>
         <h2 className="mt-2 font-semibold uppercase text-navy-900">
           Minutes of the {meeting.committee ?? meeting.title} meeting held at {meeting.venue} on {formatDate(meeting.date)}
           {minutes.openedAt && ` at ${minutes.openedAt} hours`}

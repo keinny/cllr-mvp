@@ -19,7 +19,7 @@ type Tab = "agenda" | "papers" | "resolutions" | "attendance" | "register";
 
 export function DeskMeetingPage() {
   const { meetingId = "" } = useParams();
-  const { api } = useApp();
+  const { api, council } = useApp();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const tab = (params.get("tab") ?? "agenda") as Tab;
@@ -53,7 +53,7 @@ export function DeskMeetingPage() {
     <>
       <PageHeader
         title={meeting.title}
-        crumbs={[{ label: "Secretary Desk", to: "/desk" }, { label: meeting.reference }]}
+        crumbs={[{ label: `${council.head}’s Desk`, to: "/desk" }, { label: meeting.reference }]}
         description={
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -83,7 +83,7 @@ export function DeskMeetingPage() {
         <span className="font-semibold">Meeting status:</span>
         {meeting.status === "Draft" || meeting.status === "Awaiting approval" ? (
           <>
-            <span className="text-muted">Only the Secretariat can see this meeting.</span>
+            <span className="text-muted">Only the {council.head}’s office can see this meeting.</span>
             <Button variant="primary" disabled={statusBusy} onClick={() => setStatus("Published")} icon={<CalendarCheck aria-hidden className="size-5" />} className="ml-auto">
               Publish to councillors
             </Button>
@@ -155,7 +155,7 @@ export function DeskMeetingPage() {
 // ------------------------------------------------------------------ Agenda
 
 function AgendaManager({ detail, reload }: { detail: MeetingDetail; reload: () => void }) {
-  const { api } = useApp();
+  const { api, council } = useApp();
   const toast = useToast();
   const [dialog, setDialog] = useState<{ item?: AgendaItem } | null>(null);
   const [deleting, setDeleting] = useState<AgendaItem | null>(null);
@@ -217,7 +217,7 @@ function AgendaManager({ detail, reload }: { detail: MeetingDetail; reload: () =
                     {item.title} {item.status !== "Published" && <StatusBadge status={item.status} />}
                   </p>
                   <p className="text-sm text-muted">
-                    {item.department}
+                    {council.words(item.department)}
                     {item.presenter && ` · ${item.presenter}`} · {papers} paper{papers === 1 ? "" : "s"}
                   </p>
                 </div>

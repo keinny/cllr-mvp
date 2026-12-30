@@ -101,6 +101,17 @@ class SessionUser(DemoUser):
     must_change_password: bool = False
 
 
+CouncilType = Literal["Town", "Municipal", "City"]
+
+
+class CouncilInput(CamelModel):
+    type: CouncilType
+
+
+class Council(CouncilInput):
+    name: str
+
+
 class SignInOptions(CamelModel):
     method: Literal["demo", "password"]
     demo_users: list[DemoUser] = []

@@ -15,7 +15,7 @@ const MINUTE_CATEGORIES = new Set(["Draft minutes", "Confirmed minutes", "Previo
 
 export function MeetingDetailPage() {
   const { meetingId = "" } = useParams();
-  const { api, can } = useApp();
+  const { api, can, council } = useApp();
   const user = useUser();
   const canMinute = useCanMinute();
   const [params, setParams] = useSearchParams();
@@ -147,7 +147,7 @@ export function MeetingDetailPage() {
             </div>
           ) : (
             <EmptyState icon={<FileText />} title="No minutes yet">
-              {isCommittee ? "The Committee Clerk sends them to members after the meeting." : "Minutes are uploaded by the Council Secretary after the meeting."}
+              {isCommittee ? "The Committee Clerk sends them to members after the meeting." : `Minutes are uploaded by the ${council.head} after the meeting.`}
             </EmptyState>
           ))}
         {tab === "resolutions" && access.locked && (
@@ -221,12 +221,13 @@ function Overview({ detail, papers }: { detail: MeetingDetail; papers: number })
 }
 
 function AgendaPanel({ meetingId, agenda, documents }: { meetingId: string; agenda: AgendaItem[]; documents: CouncilDocument[] }) {
+  const { council } = useApp();
   const current = documents.filter((d) => d.status !== "Superseded");
   const general = current.filter((d) => !d.agendaItemId);
   if (!agenda.length && !current.length) {
     return (
       <EmptyState icon={<FileText />} title="The agenda has not been published yet">
-        Agenda items and papers appear here once the Council Secretary publishes them.
+        Agenda items and papers appear here once the {council.head} publishes them.
       </EmptyState>
     );
   }
@@ -269,7 +270,7 @@ function AgendaPanel({ meetingId, agenda, documents }: { meetingId: string; agen
                     </div>
                     <p className="mt-0.5 text-[0.95rem] text-muted">{item.description}</p>
                     <p className="mt-0.5 text-sm text-muted">
-                      {item.department}
+                      {council.words(item.department)}
                       {item.presenter && ` · Presenter: ${item.presenter}`}
                     </p>
                     {papers.length > 0 && (

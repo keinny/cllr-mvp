@@ -12,6 +12,8 @@ import type {
   AttendanceRecord,
   Committee,
   CommitteeInput,
+  Council,
+  CouncilType,
   Councillor,
   CouncillorInput,
   CouncillorProfile,
@@ -95,6 +97,13 @@ export class HttpApi implements CouncilApi {
     resetPassword: (id: string) => this.request<AccountWithPassword>(`/accounts/${encodeURIComponent(id)}/reset-password`, { method: "POST" }),
     activity: () => this.request<ActivityEntry[]>("/admin/activity"),
   };
+
+  council() {
+    return this.request<Council>("/council");
+  }
+  setCouncilType(type: CouncilType) {
+    return this.request<Council>("/council", this.json("PUT", { type }));
+  }
 
   signInOptions() {
     return this.request<SignInOptions>("/auth/options");

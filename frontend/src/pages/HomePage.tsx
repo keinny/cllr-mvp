@@ -35,7 +35,7 @@ const MAX_UNREAD_SHOWN = 3;
 const MAX_NOTICES_SHOWN = 2;
 
 export function HomePage() {
-  const { api, can } = useApp();
+  const { api, can, council } = useApp();
   const user = useUser();
   const state = useAsync(async () => {
     const [meetings, documents, resolutions, announcements] = await Promise.all([
@@ -108,7 +108,7 @@ export function HomePage() {
                       <Shortcut to="/clerk" icon={<FilePenLine className="size-7" />} title="Committee Clerk" text="Minutes and recommendations" />
                     )}
                     {can("secretary", "admin") && (
-                      <Shortcut to="/desk" icon={<FolderKanban className="size-7" />} title="Secretary Desk" text="Add meetings and papers" />
+                      <Shortcut to="/desk" icon={<FolderKanban className="size-7" />} title={`${council.head}’s Desk`} text="Add meetings and papers" />
                     )}
                   </div>
                 </section>
@@ -149,12 +149,13 @@ export function nextMeeting(meetings: Meeting[], today: string): Meeting | undef
 }
 
 function NextMeetingCard({ meeting, today, access, member }: { meeting: Meeting | undefined; today: string; access: MeetingAccess | null; member: boolean }) {
+  const { council } = useApp();
   if (!meeting) {
     return (
       <section className="card p-6 text-center">
         <CalendarDays aria-hidden className="mx-auto size-10 text-muted" />
         <h2 className="mt-2 text-xl font-semibold text-navy-900">No meeting coming up</h2>
-        <p className="mt-1 text-lg text-muted">The next meeting will show here when the Council Secretary adds it.</p>
+        <p className="mt-1 text-lg text-muted">The next meeting will show here when the {council.head} adds it.</p>
       </section>
     );
   }

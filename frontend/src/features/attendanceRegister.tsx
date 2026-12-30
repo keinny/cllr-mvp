@@ -13,7 +13,7 @@ const CELL = "block py-0.5 lg:table-cell lg:px-4 lg:py-3 lg:align-middle";
 const NOT_ON_FILE = <span className="text-muted">Not on file</span>;
 
 export function AttendanceRegister({ detail }: { detail: MeetingDetail }) {
-  const { api } = useApp();
+  const { api, council } = useApp();
   // Load again when attendance changes on this page.
   const state = useAsync(() => api.attendanceRegister(detail.meeting.id), [api, detail.meeting.id, detail.attendance]);
   if (state.error) return <ErrorBlock message={state.error} onRetry={state.reload} />;
@@ -27,11 +27,11 @@ export function AttendanceRegister({ detail }: { detail: MeetingDetail }) {
           Attendance register ({entries.length})
         </h2>
         <p className="text-sm text-muted">
-          Contact details come from each councillor's account. Only the Council Secretary and the ICT Officer can see this list.
+          Contact details come from each councillor's account. Only the {council.head} and the ICT Officer can see this list.
         </p>
       </div>
       {entries.length === 0 ? (
-        <p className="p-4 text-muted">Nobody is marked present yet. Names appear here as members sign in or the Secretary marks them present.</p>
+        <p className="p-4 text-muted">Nobody is marked present yet. Names appear here as members sign in or the {council.head} marks them present.</p>
       ) : (
         <table className="block w-full text-left lg:table">
           <thead className="hidden border-b border-line bg-navy-50 text-sm text-muted lg:table-header-group">
@@ -68,7 +68,7 @@ export function AttendanceRegister({ detail }: { detail: MeetingDetail }) {
                 </td>
                 <td className={CELL}>
                   {e.signature && <SignatureImage signature={e.signature} name={e.name} />}
-                  <span className="block text-sm text-muted">{e.signedAt ? formatDateTime(e.signedAt) : "Marked present by the Secretary"}</span>
+                  <span className="block text-sm text-muted">{e.signedAt ? formatDateTime(e.signedAt) : `Marked present by the ${council.head}`}</span>
                 </td>
               </tr>
             ))}

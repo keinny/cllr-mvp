@@ -9,7 +9,7 @@ import { BUDGET_TYPES, type BudgetType } from "../types";
 
 /** A document-centred reference library. No accounting is done here. */
 export function BudgetsPage() {
-  const { api } = useApp();
+  const { api, council } = useApp();
   const [params, setParams] = useSearchParams();
   const year = params.get("year") ? Number(params.get("year")) : "";
   const type = (params.get("type") ?? "") as BudgetType | "";
@@ -84,7 +84,7 @@ export function BudgetsPage() {
                   <DocumentRow doc={d} to={`/documents/${d.id}`} />
                   <p className="flex flex-wrap items-center gap-2 px-1 text-sm text-muted">
                     <Badge>{d.budgetYear}</Badge>
-                    {d.department && <span>{d.department}</span>}
+                    {d.department && <span>{council.words(d.department)}</span>}
                     {d.demoFigureZmw ? <span>· Illustrative total: {formatZmw(d.demoFigureZmw)} (fictional)</span> : null}
                   </p>
                 </div>

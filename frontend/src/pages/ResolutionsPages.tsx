@@ -11,7 +11,7 @@ import { errorText, useAsync, useDebouncedInput } from "../lib/useAsync";
 import { DEPARTMENTS, RESOLUTION_STATUSES, type Department, type ResolutionStatus } from "../types";
 
 export function ResolutionsPage() {
-  const { api } = useApp();
+  const { api, council } = useApp();
   const [params, setParams] = useSearchParams();
   const status = (params.get("status") ?? "") as ResolutionStatus | "";
   const department = (params.get("department") ?? "") as Department | "";
@@ -64,7 +64,9 @@ export function ResolutionsPage() {
           <select id="rdept" className="field" value={department} onChange={(e) => set("department", e.target.value)}>
             <option value="">All</option>
             {DEPARTMENTS.map((d) => (
-              <option key={d}>{d}</option>
+              <option key={d} value={d}>
+                {council.words(d)}
+              </option>
             ))}
           </select>
         </div>
@@ -137,7 +139,7 @@ export function ResolutionsPage() {
                     </Link>
                     <p className="text-sm text-muted">{meetingById.get(r.meetingId)?.title}</p>
                   </td>
-                  <td className="px-4 py-3 text-[0.95rem]">{r.department}</td>
+                  <td className="px-4 py-3 text-[0.95rem]">{council.words(r.department)}</td>
                   <td className={`whitespace-nowrap px-4 py-3 text-[0.95rem] ${isOverdue(r.targetDate, r.status) ? "font-semibold text-danger-700" : ""}`}>
                     {r.targetDate ? formatDate(r.targetDate) : "-"}
                   </td>
@@ -156,7 +158,7 @@ export function ResolutionsPage() {
 
 export function ResolutionDetailPage() {
   const { resolutionId = "" } = useParams();
-  const { api } = useApp();
+  const { api, council } = useApp();
   const canMinute = useCanMinute();
   const toast = useToast();
   const state = useAsync(async () => {
@@ -231,7 +233,7 @@ export function ResolutionDetailPage() {
         <div className="space-y-5 lg:col-span-2">
           {res.recordStatus === "Draft" && (
             <Notice tone="amber" title="Draft record">
-              This is a draft entry prepared by the Secretariat. It is not an adopted decision until it is recorded in the confirmed minutes.
+              This is a draft entry prepared by the {council.head}’s office. It is not an adopted decision until it is recorded in the confirmed minutes.
             </Notice>
           )}
           <section className="card p-5">
@@ -309,7 +311,7 @@ export function ResolutionDetailPage() {
             )}
             <div>
               <dt className="text-sm text-muted">Responsible department</dt>
-              <dd>{res.department}</dd>
+              <dd>{council.words(res.department)}</dd>
             </div>
             {(
               [

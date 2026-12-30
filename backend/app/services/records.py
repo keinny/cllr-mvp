@@ -93,7 +93,7 @@ class DatabaseRecords:
             result = change(store)
             repository.save(conn, before, store.records())
             conn.execute(insert(t.audit_log).values(**audit(store, result)))
-            conn.execute(update(t.app_state).values(revision=revision + 1))
+            conn.execute(update(t.app_state).values(revision=revision + 1, council_name=store.council_name))
         self._keep(revision + 1, store)
         return result
 

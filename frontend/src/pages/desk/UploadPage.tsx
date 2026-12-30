@@ -21,7 +21,7 @@ export const CLERK_CATEGORIES: DocumentCategory[] = ["Draft minutes", "Confirmed
 export function UploadPage({ area }: { area: "/desk" | "/clerk" }) {
   const clerk = area === "/clerk";
   const categories = clerk ? CLERK_CATEGORIES : DOCUMENT_CATEGORIES;
-  const { api } = useApp();
+  const { api, council } = useApp();
   const toast = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -113,7 +113,7 @@ export function UploadPage({ area }: { area: "/desk" | "/clerk" }) {
       <PageHeader
         title={replacing.data ? `Upload a new version of "${replacing.data.title}"` : clerk ? "Upload minutes" : "Upload document"}
         crumbs={[
-          { label: clerk ? "Committee Clerk" : "Secretary Desk", to: area },
+          { label: clerk ? "Committee Clerk" : `${council.head}’s Desk`, to: area },
           ...(meeting ? [{ label: meeting.reference, to: `${area}/meetings/${meeting.id}?tab=papers` }] : []),
           { label: "Upload" },
         ]}
@@ -269,7 +269,7 @@ export function UploadPage({ area }: { area: "/desk" | "/clerk" }) {
               <div className="grid gap-2 sm:grid-cols-3">
                 {(
                   [
-                    ["Draft", "Only the Secretariat can see it."],
+                    ["Draft", `Only the ${council.head}’s office can see it.`],
                     ["Awaiting review", "Ready for checking; still hidden."],
                     ["Published", "Councillors can read it now."],
                   ] as const

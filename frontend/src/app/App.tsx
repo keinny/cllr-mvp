@@ -34,11 +34,11 @@ function RequireAuth({ children }: { children: ReactNode }) {
 
 /** UI-level role gate. The API enforces the same rule; this only avoids showing dead ends. */
 function RequireRole({ roles, children }: { roles: Role[]; children: ReactNode }) {
-  const { can } = useApp();
+  const { can, council } = useApp();
   if (!can(...roles)) {
     return (
       <EmptyState title="This area is not available for your role" action={<ButtonLink to="/" variant="primary">Back to Home</ButtonLink>}>
-        {roles.length === 1 ? "It is used by ICT." : roles.includes("clerk") ? "It is used by the Committee Clerk, the Council Secretary and ICT." : "It is used by the Council Secretary and ICT."}
+        {roles.length === 1 ? "It is used by ICT." : roles.includes("clerk") ? `It is used by the Committee Clerk, the ${council.head} and ICT.` : `It is used by the ${council.head} and ICT.`}
       </EmptyState>
     );
   }

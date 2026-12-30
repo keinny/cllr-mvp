@@ -12,7 +12,7 @@
       "id": "sec-mwale",
       "name": "Mrs. Blue",
       "role": "secretary",
-      "title": "Council Secretary",
+      "title": "Town Clerk",
       "councillorId": null
     },
     {
@@ -522,7 +522,7 @@
       "status": "Draft",
       "description": "Internal management meeting to review implementation of council resolutions (draft, not yet circulated).",
       "notice": "NOTICE is hereby given that the Management Meeting of Mansa Municipal Council will be held in the Town Clerk's Boardroom at 14:00 hours. Members are requested to attend. (Sample notice: fictional data.)",
-      "chair": "Mr. Teal (Town Clerk)",
+      "chair": "Mrs. Blue (Town Clerk)",
       "createdAt": "2026-12-21T08:00:00+02:00",
       "updatedAt": "2026-12-21T08:00:00+02:00"
     },
@@ -738,7 +738,7 @@
       "title": "Confirmation of previous minutes",
       "description": "Minutes of the Ordinary Council Meeting held on 29 October 2026, for confirmation.",
       "department": "Office of the Town Clerk",
-      "presenter": "Council Secretary",
+      "presenter": "Town Clerk",
       "status": "Published",
       "relatedResolutionIds": [
         "r-2026-10-01",
@@ -1262,7 +1262,7 @@
       "title": "Confirmation of previous minutes",
       "description": "Minutes of the Ordinary Council Meeting held on 30 July 2026.",
       "department": "Office of the Town Clerk",
-      "presenter": "Council Secretary",
+      "presenter": "Town Clerk",
       "status": "Discussed",
       "relatedResolutionIds": []
     },

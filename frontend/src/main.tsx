@@ -17,11 +17,11 @@ root.render(
 
 async function start() {
   const api = await createApi();
-  const user = await api.me().catch(() => null);
+  const [user, council] = await Promise.all([api.me().catch(() => null), api.council().catch(() => undefined)]);
   root.render(
     <StrictMode>
       <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "") || "/"}>
-        <AppProvider api={api} initialUser={user}>
+        <AppProvider api={api} initialUser={user} initialCouncil={council}>
           <ToastProvider>
             <App />
           </ToastProvider>

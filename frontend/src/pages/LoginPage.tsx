@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Navigate, useLocation } from "react-router";
 import { Briefcase, FilePenLine, FolderKanban, Settings2, UserRound } from "lucide-react";
-import { ROLE_LABELS, useApp } from "../app/AppContext";
-import { APP_NAME, COUNCIL_NAME, CouncilEmblem } from "../components/brand";
+import { useApp } from "../app/AppContext";
+import { APP_NAME, CouncilEmblem } from "../components/brand";
 import { Button, ErrorBlock, Field, LoadingBlock } from "../components/ui";
 import { errorText, useAsync } from "../lib/useAsync";
 import type { DemoUser, Role } from "../types";
@@ -24,7 +24,7 @@ const ROLE_SUMMARY: Record<Role, string> = {
 };
 
 export function LoginPage() {
-  const { api, user } = useApp();
+  const { api, user, council } = useApp();
   const location = useLocation();
   const options = useAsync(() => api.signInOptions(), [api]);
   const from = (location.state as { from?: string } | null)?.from ?? "/";
@@ -39,7 +39,7 @@ export function LoginPage() {
     <div className="flex min-h-dvh flex-col bg-navy-900 lg:flex-row">
       <section className="flex flex-col items-center justify-center px-6 py-10 text-center text-white sm:px-10 lg:w-[42%] lg:py-12">
         <CouncilEmblem className="size-28 lg:size-40" />
-        <h1 className="mt-6 text-3xl font-semibold leading-tight lg:text-4xl">{COUNCIL_NAME}</h1>
+        <h1 className="mt-6 text-3xl font-semibold leading-tight lg:text-4xl">{council.name}</h1>
         <p className="mt-2 text-lg text-white/85 lg:text-xl">{APP_NAME}: councillors’ meeting portal</p>
         <p className="mt-6 hidden max-w-sm text-white/75 sm:block">
           Agendas, meeting papers, minutes, resolutions and budgets for councillors and council staff.
@@ -54,7 +54,7 @@ export function LoginPage() {
           {options.data?.method === "demo" && <DemoSignIn users={options.data.demoUsers} />}
           {options.data?.method === "password" && <PasswordSignIn />}
           <p className="mt-5 border-t border-line pt-4 text-sm text-muted">
-            The people, meetings and figures in this demonstration are made-up samples, not records of {COUNCIL_NAME}.
+            The people, meetings and figures in this demonstration are made-up samples, not records of {council.name}.
             {api.mode === "mock" && " Anything you change stays in this browser."}
           </p>
         </div>
@@ -73,7 +73,7 @@ function SignInError({ message }: { message: string | null }) {
 }
 
 function DemoSignIn({ users }: { users: DemoUser[] }) {
-  const { signIn } = useApp();
+  const { signIn, council } = useApp();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -104,10 +104,10 @@ function DemoSignIn({ users }: { users: DemoUser[] }) {
                 className="card flex h-full w-full flex-col items-start gap-2 p-4 text-left transition hover:border-brand hover:bg-navy-50 disabled:opacity-60"
               >
                 <span className="flex items-center gap-2 font-semibold text-navy-900">
-                  <Icon aria-hidden className="size-5 text-brand" /> {ROLE_LABELS[u.role]}
+                  <Icon aria-hidden className="size-5 text-brand" /> {council.roles[u.role]}
                 </span>
                 <span className="font-medium">{u.name}</span>
-                <span className="text-sm text-muted">{u.title}</span>
+                <span className="text-sm text-muted">{u.role === "secretary" ? council.words(u.title) : u.title}</span>
                 <span className="text-sm text-muted">{ROLE_SUMMARY[u.role]}</span>
                 {busy === u.id && <span className="text-sm font-semibold text-navy-700">Signing in…</span>}
               </button>

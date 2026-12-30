@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { KeyRound, UserPlus } from "lucide-react";
-import { ROLE_LABELS, useApp, useUser } from "../app/AppContext";
+import { useApp, useUser } from "../app/AppContext";
 import { useToast } from "../components/Toast";
 import { Badge, Button, ConfirmDialog, Dialog, ErrorBlock, Field, LoadingBlock } from "../components/ui";
 import { errorText, useAsync } from "../lib/useAsync";
@@ -9,7 +9,7 @@ import type { Account, AccountInput, AccountWithPassword, Councillor, Role } fro
 
 /** Who may sign in, and what they may do. For the System Administrator (ICT) only. */
 export function AccountsPanel({ accounts }: { accounts: AccountsApi }) {
-  const { api } = useApp();
+  const { api, council } = useApp();
   const me = useUser();
   const toast = useToast();
   const list = useAsync(() => accounts.list(), [accounts]);
@@ -65,8 +65,8 @@ export function AccountsPanel({ accounts }: { accounts: AccountsApi }) {
                 </p>
                 <p className="break-all text-sm text-muted">{a.email}</p>
                 <p className="text-sm text-muted">
-                  {ROLE_LABELS[a.role]}
-                  {a.title && ` · ${a.title}`}
+                  {council.roles[a.role]}
+                  {a.title && ` · ${a.role === "secretary" ? council.words(a.title) : a.title}`}
                 </p>
               </div>
               {a.id === me.id ? (
@@ -166,6 +166,7 @@ function AddAccountDialog({
   onClose: () => void;
   onMade: (made: AccountWithPassword) => void;
 }) {
+  const { council } = useApp();
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -218,7 +219,7 @@ function AddAccountDialog({
             value={form.role}
             onChange={(e) => setForm({ ...EMPTY, email: form.email, role: e.target.value as Role })}
           >
-            {Object.entries(ROLE_LABELS).map(([role, label]) => (
+            {Object.entries(council.roles).map(([role, label]) => (
               <option key={role} value={role}>
                 {label}
               </option>

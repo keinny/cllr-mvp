@@ -1,4 +1,4 @@
-// Plain-language forms used by the Secretary Desk.
+// Plain-language forms used on the Town Clerk's or Council Secretary's desk.
 
 import { useState, type FormEvent } from "react";
 import { Button, Dialog, Field } from "../../components/ui";
@@ -52,7 +52,7 @@ export function MeetingFormDialog({
   onClose: () => void;
   onSaved: (m: Meeting) => void;
 }) {
-  const { api } = useApp();
+  const { api, council } = useApp();
   const toast = useToast();
   const [form, setForm] = useState<MeetingInput>(() =>
     meeting
@@ -175,7 +175,7 @@ export function MeetingFormDialog({
               {(["Draft", "Published"] as const).map((s) => (
                 <label key={s} className="tap flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2">
                   <input type="radio" name="mf-status" checked={form.status === s} onChange={() => set("status", s)} className="size-5" />
-                  {s === "Draft" ? "Draft: only the Secretariat can see it" : "Published: visible to councillors"}
+                  {s === "Draft" ? `Draft: only the ${council.head}’s office can see it` : "Published: visible to councillors"}
                 </label>
               ))}
             </div>
@@ -201,7 +201,7 @@ export function AgendaItemDialog({
   onClose: () => void;
   onSaved: (item: AgendaItem) => void;
 }) {
-  const { api } = useApp();
+  const { api, council } = useApp();
   const toast = useToast();
   const [form, setForm] = useState<AgendaItemInput>(
     item
@@ -255,7 +255,9 @@ export function AgendaItemDialog({
         <Field label="Responsible department" htmlFor="af-dept">
           <select id="af-dept" className="field" value={form.department} onChange={(e) => set("department", e.target.value as AgendaItemInput["department"])}>
             {DEPARTMENTS.map((d) => (
-              <option key={d}>{d}</option>
+              <option key={d} value={d}>
+                {council.words(d)}
+              </option>
             ))}
           </select>
         </Field>
@@ -289,7 +291,7 @@ export function ResolutionDialog({
   onClose: () => void;
   onSaved: (r: Resolution) => void;
 }) {
-  const { api } = useApp();
+  const { api, council } = useApp();
   const toast = useToast();
   const [form, setForm] = useState<ResolutionInput>({
     meetingId,
@@ -366,7 +368,9 @@ export function ResolutionDialog({
         <Field label="Responsible department" htmlFor="rf-dept">
           <select id="rf-dept" className="field" value={form.department} onChange={(e) => set("department", e.target.value as ResolutionInput["department"])}>
             {DEPARTMENTS.map((d) => (
-              <option key={d}>{d}</option>
+              <option key={d} value={d}>
+                {council.words(d)}
+              </option>
             ))}
           </select>
         </Field>

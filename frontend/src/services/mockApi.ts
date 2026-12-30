@@ -17,7 +17,9 @@ import type {
   AttendanceRecord,
   Committee,
   CommitteeInput,
+  Council,
   CouncilDocument,
+  CouncilType,
   CouncillorInput,
   DemoUser,
   DocumentFilters,
@@ -43,8 +45,8 @@ import type {
 } from "../types";
 
 // Bump the version when the sample data changes: browsers then start again from the new seed.
-const STORE_KEY = "councilconnect.demo.store.v7";
-const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2", "councilconnect.demo.store.v3", "councilconnect.demo.store.v4", "councilconnect.demo.store.v5", "councilconnect.demo.store.v6"];
+const STORE_KEY = "councilconnect.demo.store.v8";
+const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2", "councilconnect.demo.store.v3", "councilconnect.demo.store.v4", "councilconnect.demo.store.v5", "councilconnect.demo.store.v6", "councilconnect.demo.store.v7"];
 const SESSION_KEY = "councilconnect.demo.session.v1";
 const SAMPLE_DOCS = `${import.meta.env.BASE_URL}sample-docs/`;
 
@@ -219,6 +221,19 @@ export class MockApi implements CouncilApi {
   }
 
   // ------------------------------------------------------------ auth
+
+  async council(): Promise<Council> {
+    const name = this.state.councilName;
+    return { name, type: name.split(" ").at(-2) as CouncilType };
+  }
+
+  async setCouncilType(type: CouncilType) {
+    await delay();
+    this.requireIct();
+    this.state.councilName = `${this.state.councilName.split(" ").slice(0, -2).join(" ")} ${type} Council`;
+    this.save();
+    return this.council();
+  }
 
   async signInOptions() {
     await delay(60);

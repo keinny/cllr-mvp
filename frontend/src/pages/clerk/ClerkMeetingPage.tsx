@@ -19,7 +19,7 @@ type Tab = "minutes" | "attendance" | "papers";
 
 export function ClerkMeetingPage() {
   const { meetingId = "" } = useParams();
-  const { api } = useApp();
+  const { api, council } = useApp();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const tab = (params.get("tab") ?? "minutes") as Tab;
@@ -130,7 +130,7 @@ export function ClerkMeetingPage() {
                     </Button>
                     <Button
                       disabled={busy || !ready}
-                      onClick={async () => (await save()) && setStatus({ status: "Draft" }, "Taken back. Only you, the Secretary and ICT can see the minutes.")}
+                      onClick={async () => (await save()) && setStatus({ status: "Draft" }, `Taken back. Only you, the ${council.head} and ICT can see the minutes.`)}
                       icon={<Undo2 aria-hidden className="size-5" />}
                     >
                       Take back
