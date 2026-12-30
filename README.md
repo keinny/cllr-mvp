@@ -16,7 +16,7 @@ A tablet-first portal for council meetings. Councillors open the **meeting pack*
 | **Search** | Everyone | Meeting titles, paper titles and categories, departments, agenda items and resolution wording. It does **not** search inside PDFs |
 | **Town Clerk's Desk** (Council Secretary's Desk in a town council) | Secretary, Admin | Create/edit/publish meetings; add, edit, reorder and remove agenda items; 3-step upload with Word→PDF guidance; publish/unpublish; new versions (old ones kept as *Superseded*); resolutions; attendance |
 | **Committee Clerk** | Clerk, Secretary, Admin | Write the minutes of committee meetings in the council layout, send them to members, confirm and lock them, print or save as PDF; upload signed minutes; record recommendations and what Council decided on them |
-| **Settings** | Admin (ICT) | Accounts, committees and their members, councillors, the council type (Town, Municipal or City), activity log, and system details: counts, storage and upload limit. In the demo: the sample people, and reset demo data |
+| **Settings** | Admin (ICT) | Accounts, committees and their members, councillors (for a ward or by proportional representation), the council type (Town, Municipal or City), activity log, and system details: counts, storage and upload limit. In the demo: the sample people, and reset demo data |
 
 ## Repository layout
 

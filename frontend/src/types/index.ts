@@ -268,11 +268,19 @@ export interface CommitteeSeat {
 export interface Councillor {
   id: string;
   name: string;
-  ward: string;
+  /** null for a councillor elected by proportional representation. */
+  ward: string | null;
+  /** Only the councillor, the principal officer and ICT are told; null for everyone else. */
+  prCategory: PrCategory | null;
   committees: CommitteeSeat[];
 }
 
-export type CouncillorInput = Pick<Councillor, "name" | "ward">;
+/** The groups that share a council's proportional representation seats: Electoral Process Act, s. 36E(2). */
+export const PR_CATEGORIES = ["Women", "Youth", "Persons with disabilities"] as const;
+export type PrCategory = (typeof PR_CATEGORIES)[number];
+
+/** Either a ward or a category, never both. */
+export type CouncillorInput = Pick<Councillor, "name" | "ward" | "prCategory">;
 
 export interface CouncillorProfile {
   councillor: Councillor;
@@ -303,7 +311,7 @@ export interface AttendanceRecord extends AttendanceEntry {
 export interface RegisterEntry {
   councillorId: string;
   name: string;
-  ward: string;
+  ward: string | null;
   phone: string | null;
   email: string | null;
   signedAt: string | null;

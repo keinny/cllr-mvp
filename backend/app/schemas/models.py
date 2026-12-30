@@ -70,6 +70,8 @@ Department = Literal[
 ]
 
 CommitteeKind = Literal["Standing", "Special"]
+# The groups that share a council's proportional representation seats: Electoral Process Act, s. 36E(2).
+PrCategory = Literal["Women", "Youth", "Persons with disabilities"]
 
 ShortText = Field(min_length=1, max_length=200)
 TrimmedText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -378,13 +380,23 @@ class CommitteeSeat(CamelModel):
 class Councillor(CamelModel):
     id: str
     name: str
-    ward: str
+    ward: str | None  # none for a councillor elected by proportional representation
+    pr_category: PrCategory | None = None  # only for the councillor, the principal officer and ICT
     committees: list[CommitteeSeat] = []
 
 
 class CouncillorInput(CamelModel):
+    """Elected either for a ward or by proportional representation."""
+
     name: TrimmedText
-    ward: TrimmedText
+    ward: TrimmedText | None = None
+    pr_category: PrCategory | None = None
+
+    @model_validator(mode="after")
+    def ward_or_category(self) -> "CouncillorInput":
+        if (self.ward is None) == (self.pr_category is None):
+            raise ValueError("Give either the ward or the proportional representation category.")
+        return self
 
 
 class Committee(CamelModel):
@@ -464,7 +476,7 @@ class RegisterEntry(CamelModel):
 
     councillor_id: str
     name: str
-    ward: str
+    ward: str | None
     phone: str | None
     email: str | None
     signed_at: datetime | None

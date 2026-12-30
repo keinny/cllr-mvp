@@ -202,3 +202,6 @@ def test_correcting_a_councillor_corrects_their_account(ict: TestClient) -> None
     ict.put("/api/v1/councillors/c04", json={"name": "Cllr. Amber", "ward": "Fig Ward"})
     account = next(a for a in ict.get("/api/v1/accounts").json() if a["councillorId"] == "c04")
     assert (account["name"], account["title"]) == ("Cllr. Amber", "Councillor, Fig Ward")
+    ict.put("/api/v1/councillors/c04", json={"name": "Cllr. Amber", "prCategory": "Persons with disabilities"})
+    account = next(a for a in ict.get("/api/v1/accounts").json() if a["councillorId"] == "c04")
+    assert account["title"] == "Councillor, Proportional representation"  # never the category

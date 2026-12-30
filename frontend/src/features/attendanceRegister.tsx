@@ -3,7 +3,7 @@
 
 import { ErrorBlock, LoadingBlock } from "../components/ui";
 import { useApp } from "../app/AppContext";
-import { formatDateTime } from "../lib/format";
+import { formatDateTime, seatLabel } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
 import type { MeetingDetail } from "../types";
 import { SignatureImage } from "./signIn";
@@ -47,7 +47,7 @@ export function AttendanceRegister({ detail }: { detail: MeetingDetail }) {
             {entries.map((e) => (
               <tr key={e.councillorId} className="block px-4 py-3 lg:table-row">
                 <td className={`${CELL} font-medium`}>{e.name}</td>
-                <td className={`${CELL} text-muted`}>{e.ward}</td>
+                <td className={`${CELL} text-muted`}>{seatLabel(e)}</td>
                 <td className={`${CELL} whitespace-nowrap`}>
                   {e.phone ? (
                     <a href={`tel:${e.phone.replace(/\s/g, "")}`} className="text-brand hover:underline">

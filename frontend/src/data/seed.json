@@ -94,6 +94,7 @@
       "id": "c01",
       "name": "Cllr. Green (Mayor)",
       "ward": "Apple Ward",
+      "prCategory": null,
       "committees": [
         {
           "name": "Disaster Management Committee",
@@ -105,6 +106,7 @@
       "id": "c02",
       "name": "Cllr. Red (Deputy Mayor)",
       "ward": "Mango Ward",
+      "prCategory": null,
       "committees": [
         {
           "name": "Finance, Valuation and Commercial Undertaking Committee",
@@ -120,6 +122,7 @@
       "id": "c03",
       "name": "Cllr. Orange",
       "ward": "Guava Ward",
+      "prCategory": null,
       "committees": [
         {
           "name": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
@@ -143,6 +146,7 @@
       "id": "c04",
       "name": "Cllr. Yellow",
       "ward": "Banana Ward",
+      "prCategory": null,
       "committees": [
         {
           "name": "Human Resource Management Committee",
@@ -162,6 +166,7 @@
       "id": "c05",
       "name": "Cllr. Black",
       "ward": "Pineapple Ward",
+      "prCategory": null,
       "committees": [
         {
           "name": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
@@ -185,6 +190,7 @@
       "id": "c06",
       "name": "Cllr. Pink",
       "ward": "Lemon Ward",
+      "prCategory": null,
       "committees": [
         {
           "name": "Finance, Valuation and Commercial Undertaking Committee",
@@ -212,6 +218,7 @@
       "id": "c07",
       "name": "Cllr. Grey",
       "ward": "Peach Ward",
+      "prCategory": null,
       "committees": [
         {
           "name": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
@@ -227,6 +234,7 @@
       "id": "c08",
       "name": "Cllr. Purple",
       "ward": "Pawpaw Ward",
+      "prCategory": null,
       "committees": [
         {
           "name": "Human Resource Management Committee",
@@ -250,6 +258,7 @@
       "id": "c09",
       "name": "Cllr. Silver",
       "ward": "Grape Ward",
+      "prCategory": null,
       "committees": [
         {
           "name": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
@@ -273,6 +282,7 @@
       "id": "c10",
       "name": "Cllr. Gold",
       "ward": "Avocado Ward",
+      "prCategory": null,
       "committees": [
         {
           "name": "Constituency Development Fund Committee (CDFC)",
@@ -296,6 +306,7 @@
       "id": "c11",
       "name": "Cllr. Violet",
       "ward": "Cherry Ward",
+      "prCategory": null,
       "committees": [
         {
           "name": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
@@ -319,6 +330,7 @@
       "id": "c12",
       "name": "Cllr. Indigo",
       "ward": "Plum Ward",
+      "prCategory": null,
       "committees": [
         {
           "name": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
@@ -342,6 +354,54 @@
         },
         {
           "name": "Community Development and Social Services Committee",
+          "role": "Member"
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "name": "Cllr. Teal",
+      "ward": null,
+      "prCategory": "Women",
+      "committees": [
+        {
+          "name": "Health Services Committee",
+          "role": "Member"
+        },
+        {
+          "name": "Finance, Valuation and Commercial Undertaking Committee",
+          "role": "Member"
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "name": "Cllr. Lime",
+      "ward": null,
+      "prCategory": "Youth",
+      "committees": [
+        {
+          "name": "Education Services Committee",
+          "role": "Member"
+        },
+        {
+          "name": "Environmental and Natural Resources Committee",
+          "role": "Member"
+        }
+      ]
+    },
+    {
+      "id": "c15",
+      "name": "Cllr. Maroon",
+      "ward": null,
+      "prCategory": "Persons with disabilities",
+      "committees": [
+        {
+          "name": "Community Development and Social Services Committee",
+          "role": "Member"
+        },
+        {
+          "name": "Legal Services, Plans, Information Management System, Engineering and Infrastructure Development Committee",
           "role": "Member"
         }
       ]
@@ -395,6 +455,18 @@
     "c12": {
       "phone": "0900 000 012",
       "email": "indigo@example.com"
+    },
+    "c13": {
+      "phone": "0900 000 013",
+      "email": "teal@example.com"
+    },
+    "c14": {
+      "phone": "0900 000 014",
+      "email": "lime@example.com"
+    },
+    "c15": {
+      "phone": "0900 000 015",
+      "email": "maroon@example.com"
     }
   },
   "meetings": [
@@ -2759,6 +2831,18 @@
       {
         "councillorId": "c12",
         "status": "Absent"
+      },
+      {
+        "councillorId": "c13",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c14",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c15",
+        "status": "Present"
       }
     ],
     "m-2026-08-sp": [
@@ -3031,6 +3115,10 @@
       {
         "councillorId": "c10",
         "status": "Present"
+      },
+      {
+        "councillorId": "c13",
+        "status": "Present"
       }
     ],
     "m-2026-11-aud": [
@@ -3085,6 +3173,10 @@
       {
         "councillorId": "c09",
         "status": "Present"
+      },
+      {
+        "councillorId": "c13",
+        "status": "Present"
       }
     ],
     "m-2026-11-cds": [
@@ -3102,6 +3194,10 @@
       },
       {
         "councillorId": "c12",
+        "status": "Present"
+      },
+      {
+        "councillorId": "c15",
         "status": "Present"
       }
     ],

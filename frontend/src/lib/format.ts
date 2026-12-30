@@ -41,6 +41,11 @@ export function formatDateTime(value: string): string {
   return Number.isNaN(date.getTime()) ? value : dateTime.format(date);
 }
 
+/** What a councillor was elected for. */
+export function seatLabel(councillor: { ward: string | null }): string {
+  return councillor.ward ?? "Proportional representation";
+}
+
 /** Today's date in Lusaka as YYYY-MM-DD. */
 export function todayIso(now: Date = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);

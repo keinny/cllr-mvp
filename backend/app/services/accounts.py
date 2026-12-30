@@ -16,7 +16,7 @@ from sqlalchemy import Engine, RowMapping, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.db.tables import accounts, councillors
-from app.services.store import Conflict, NotFound
+from app.services.store import Conflict, NotFound, seat_label
 from app.services.supabase import EmailTaken, Identity, PasswordRefused
 
 log = logging.getLogger("councilconnect")
@@ -102,7 +102,7 @@ class Accounts:
         """Keep the account's name the same as the councillor's."""
         with self._engine.begin() as conn:
             conn.execute(update(accounts).where(accounts.c.councillor_id == councillor["id"])
-                         .values(name=councillor["name"], title=f"Councillor, {councillor['ward']}"))
+                         .values(name=councillor["name"], title=f"Councillor, {seat_label(councillor)}"))
 
     def reset_password(self, account_id: str, by: dict[str, Any]) -> tuple[dict[str, Any], str]:
         if account_id == by["id"]:

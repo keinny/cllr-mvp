@@ -6,7 +6,17 @@ import { useApp } from "../app/AppContext";
 import { useToast } from "../components/Toast";
 import { Button, ConfirmDialog, Dialog, ErrorBlock, Field, LoadingBlock } from "../components/ui";
 import { errorText, useAsync } from "../lib/useAsync";
-import { COMMITTEE_KINDS, COMMITTEE_ROLES, type Committee, type CommitteeInput, type CommitteeRole, type Councillor } from "../types";
+import { seatLabel } from "../lib/format";
+import {
+  COMMITTEE_KINDS,
+  COMMITTEE_ROLES,
+  PR_CATEGORIES,
+  type Committee,
+  type CommitteeInput,
+  type CommitteeRole,
+  type Councillor,
+  type PrCategory,
+} from "../types";
 
 const LONG = 200;
 
@@ -229,7 +239,7 @@ function CommitteeDialog({
           {councillors.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <label htmlFor={`seat-${c.id}`} className="min-w-0">
-                <span className="font-semibold">{c.name}</span> <span className="block text-sm text-muted">{c.ward}</span>
+                <span className="font-semibold">{c.name}</span> <span className="block text-sm text-muted">{seatLabel(c)}</span>
               </label>
               <select
                 id={`seat-${c.id}`}
@@ -252,15 +262,27 @@ function CommitteeDialog({
 
 // ------------------------------------------------------------------ Councillors
 
+interface CouncillorForm {
+  id: string | null;
+  name: string;
+  pr: boolean;
+  ward: string;
+  prCategory: PrCategory;
+}
+
+const NEW_COUNCILLOR: CouncillorForm = { id: null, name: "", pr: false, ward: "", prCategory: "Women" };
+
 export function CouncillorsPanel() {
-  const { api } = useApp();
+  const { api, council } = useApp();
   const toast = useToast();
   const list = useAsync(() => api.councillors(), [api]);
-  const [form, setForm] = useState<{ id: string | null; name: string; ward: string } | null>(null);
+  const [form, setForm] = useState<CouncillorForm | null>(null);
 
   const save = async () => {
     if (!form) return;
-    const input = { name: form.name.trim(), ward: form.ward.trim() };
+    const input = form.pr
+      ? { name: form.name.trim(), ward: null, prCategory: form.prCategory }
+      : { name: form.name.trim(), ward: form.ward.trim(), prCategory: null };
     const saved = form.id ? await api.updateCouncillor(form.id, input) : await api.addCouncillor(input);
     toast(`${saved.name} saved.`);
     setForm(null);
@@ -271,7 +293,7 @@ export function CouncillorsPanel() {
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted">Add a councillor here first, then choose their committees and make their account.</p>
-        <Button variant="primary" onClick={() => setForm({ id: null, name: "", ward: "" })} icon={<Plus aria-hidden className="size-5" />}>
+        <Button variant="primary" onClick={() => setForm(NEW_COUNCILLOR)} icon={<Plus aria-hidden className="size-5" />}>
           Add councillor
         </Button>
       </div>
@@ -284,11 +306,12 @@ export function CouncillorsPanel() {
               <div className="min-w-0">
                 <p className="font-semibold">{c.name}</p>
                 <p className="text-sm text-muted">
-                  {c.ward} · {c.committees.length === 1 ? "1 committee" : `${c.committees.length} committees`}
+                  {seatLabel(c)}
+                  {c.prCategory && ` (${c.prCategory})`} · {c.committees.length === 1 ? "1 committee" : `${c.committees.length} committees`}
                 </p>
               </div>
               <Button
-                onClick={() => setForm({ id: c.id, name: c.name, ward: c.ward })}
+                onClick={() => setForm({ id: c.id, name: c.name, pr: c.ward === null, ward: c.ward ?? "", prCategory: c.prCategory ?? "Women" })}
                 aria-label={`Edit ${c.name}`}
                 icon={<Pencil aria-hidden className="size-4" />}
               >
@@ -315,16 +338,41 @@ export function CouncillorsPanel() {
               onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
           </Field>
-          <Field label="Ward" htmlFor="councillor-ward">
-            <input
-              id="councillor-ward"
-              className="field"
-              required
-              maxLength={LONG}
-              value={form.ward}
-              onChange={(e) => setForm({ ...form, ward: e.target.value })}
-            />
+          <Field label="Elected" htmlFor="councillor-seat">
+            <select id="councillor-seat" className="field" value={form.pr ? "pr" : "ward"} onChange={(e) => setForm({ ...form, pr: e.target.value === "pr" })}>
+              <option value="ward">For a ward</option>
+              <option value="pr">By proportional representation</option>
+            </select>
           </Field>
+          {form.pr ? (
+            <Field
+              label="Category"
+              htmlFor="councillor-category"
+              hint={`Only ICT, the ${council.head} and the councillor see the category. Others see "Proportional representation".`}
+            >
+              <select
+                id="councillor-category"
+                className="field"
+                value={form.prCategory}
+                onChange={(e) => setForm({ ...form, prCategory: e.target.value as PrCategory })}
+              >
+                {PR_CATEGORIES.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </Field>
+          ) : (
+            <Field label="Ward" htmlFor="councillor-ward">
+              <input
+                id="councillor-ward"
+                className="field"
+                required
+                maxLength={LONG}
+                value={form.ward}
+                onChange={(e) => setForm({ ...form, ward: e.target.value })}
+              />
+            </Field>
+          )}
         </FormDialog>
       )}
     </>

@@ -6,7 +6,7 @@
 
 import seedJson from "../data/seed.json";
 import { checkFile } from "../lib/files";
-import { todayIso } from "../lib/format";
+import { seatLabel, todayIso } from "../lib/format";
 import { ApiError, MAX_UPLOAD_MB, type CouncilApi } from "./api";
 import { clearFiles, getFile, putFile } from "./fileStore";
 import { COUNCIL_MEETING_TYPES } from "../types";
@@ -20,6 +20,7 @@ import type {
   Council,
   CouncilDocument,
   CouncilType,
+  Councillor,
   CouncillorInput,
   DemoUser,
   DocumentFilters,
@@ -45,8 +46,8 @@ import type {
 } from "../types";
 
 // Bump the version when the sample data changes: browsers then start again from the new seed.
-const STORE_KEY = "councilconnect.demo.store.v8";
-const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2", "councilconnect.demo.store.v3", "councilconnect.demo.store.v4", "councilconnect.demo.store.v5", "councilconnect.demo.store.v6", "councilconnect.demo.store.v7"];
+const STORE_KEY = "councilconnect.demo.store.v9";
+const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2", "councilconnect.demo.store.v3", "councilconnect.demo.store.v4", "councilconnect.demo.store.v5", "councilconnect.demo.store.v6", "councilconnect.demo.store.v7", "councilconnect.demo.store.v8"];
 const SESSION_KEY = "councilconnect.demo.session.v1";
 const SAMPLE_DOCS = `${import.meta.env.BASE_URL}sample-docs/`;
 
@@ -890,9 +891,14 @@ export class MockApi implements CouncilApi {
     this.checkName(this.state.councillors, input.name, "councillor", councillor);
     Object.assign(councillor, input);
     const user = this.state.demoUsers.find((u) => u.councillorId === id);
-    if (user) Object.assign(user, { name: input.name, title: `Councillor, ${input.ward}` });
+    if (user) Object.assign(user, { name: input.name, title: `Councillor, ${seatLabel(input)}` });
     this.save();
     return structuredClone(councillor);
+  }
+
+  /** Everyone sees who was elected by proportional representation, but not in which category. */
+  private councillorView(c: Councillor, viewer: DemoUser): Councillor {
+    return EDITORS.includes(viewer.role) || viewer.councillorId === c.id ? c : { ...c, prCategory: null };
   }
 
   async councillorProfile(id: string) {
@@ -903,7 +909,7 @@ export class MockApi implements CouncilApi {
     const visible = this.resolutions(viewer);
     const present = (meetingId: string) => this.attendanceFor(meetingId).some((r) => r.councillorId === id && r.status === "Present");
     return structuredClone({
-      councillor,
+      councillor: this.councillorView(councillor, viewer),
       proposed: visible.filter((r) => r.proposedBy === id),
       seconded: visible.filter((r) => r.secondedBy === id),
       decisions: visible.filter((r) => r.recordStatus === "Recorded" && present(r.meetingId)),
@@ -938,8 +944,8 @@ export class MockApi implements CouncilApi {
   }
 
   async councillors() {
-    this.requireUser();
-    return structuredClone(this.state.councillors);
+    const viewer = this.requireUser();
+    return structuredClone(this.state.councillors.map((c) => this.councillorView(c, viewer)));
   }
 
   async announcements() {

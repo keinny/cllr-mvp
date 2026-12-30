@@ -3,6 +3,7 @@ import { KeyRound, UserPlus } from "lucide-react";
 import { useApp, useUser } from "../app/AppContext";
 import { useToast } from "../components/Toast";
 import { Badge, Button, ConfirmDialog, Dialog, ErrorBlock, Field, LoadingBlock } from "../components/ui";
+import { seatLabel } from "../lib/format";
 import { errorText, useAsync } from "../lib/useAsync";
 import { ApiError, type AccountsApi } from "../services";
 import type { Account, AccountInput, AccountWithPassword, Councillor, Role } from "../types";
@@ -174,7 +175,7 @@ function AddAccountDialog({
 
   const chooseCouncillor = (id: string) => {
     const councillor = councillors.find((c) => c.id === id);
-    setForm((f) => ({ ...f, councillorId: id || null, name: councillor?.name ?? "", title: councillor ? `Councillor, ${councillor.ward}` : "" }));
+    setForm((f) => ({ ...f, councillorId: id || null, name: councillor?.name ?? "", title: councillor ? `Councillor, ${seatLabel(councillor)}` : "" }));
   };
 
   const submit = async (e: FormEvent) => {
@@ -232,7 +233,7 @@ function AddAccountDialog({
               <option value="">Choose…</option>
               {councillors.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name}, {c.ward}
+                  {c.name}, {seatLabel(c)}
                 </option>
               ))}
             </select>

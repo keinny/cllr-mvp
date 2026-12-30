@@ -51,6 +51,11 @@ def new_id(prefix: str) -> str:
     return f"{prefix}-{uuid.uuid4().hex[:10]}"
 
 
+def seat_label(councillor: dict[str, Any]) -> str:
+    """What a councillor was elected for. Never names the category: a disability is sensitive personal data."""
+    return councillor["ward"] or "Proportional representation"
+
+
 class NotFound(Exception):
     pass
 
@@ -779,25 +784,36 @@ class Store:
             raise Conflict("There is already a councillor with this name.")
 
     @writes("Added councillor")
-    def add_councillor(self, name: str, ward: str) -> dict[str, Any]:
+    def add_councillor(self, name: str, ward: str | None, pr_category: str | None) -> dict[str, Any]:
         with self._lock:
             self._check_councillor_name(name)
-            councillor = {"id": new_id("c"), "name": name, "ward": ward, "committees": []}
+            councillor = {"id": new_id("c"), "name": name, "ward": ward, "prCategory": pr_category, "committees": []}
             self.councillors.append(councillor)
             return councillor
 
     @writes("Changed councillor")
-    def update_councillor(self, councillor_id: str, name: str, ward: str) -> dict[str, Any]:
+    def update_councillor(self, councillor_id: str, name: str, ward: str | None, pr_category: str | None) -> dict[str, Any]:
         with self._lock:
             councillor = self._find(self.councillors, councillor_id)
             if councillor is None:
                 raise NotFound
             self._check_councillor_name(name, own=councillor)
-            councillor.update(name=name, ward=ward)
+            councillor.update(name=name, ward=ward, prCategory=pr_category)
             for user in self.demo_users:
                 if user["councillorId"] == councillor_id:
-                    user.update(name=name, title=f"Councillor, {ward}")
+                    user.update(name=name, title=f"Councillor, {seat_label(councillor)}")
             return councillor
+
+    @staticmethod
+    def _councillor_view(councillor: dict[str, Any], viewer: Viewer) -> dict[str, Any]:
+        """Everyone sees who was elected by proportional representation, but not in which category."""
+        if viewer["role"] in EDITOR_ROLES or viewer.get("councillorId") == councillor["id"]:
+            return councillor
+        return {**councillor, "prCategory": None}
+
+    def list_councillors(self, viewer: Viewer) -> list[dict[str, Any]]:
+        with self._lock:
+            return copy.deepcopy([self._councillor_view(c, viewer) for c in self.councillors])
 
     def councillor_profile(self, councillor_id: str, viewer: Viewer) -> dict[str, Any]:
         with self._lock:
@@ -810,7 +826,7 @@ class Store:
                 if any(r["councillorId"] == councillor_id and r["status"] == "Present" for r in records)
             }
             return copy.deepcopy({
-                "councillor": councillor,
+                "councillor": self._councillor_view(councillor, viewer),
                 "proposed": [r for r in visible if r["proposedBy"] == councillor_id],
                 "seconded": [r for r in visible if r["secondedBy"] == councillor_id],
                 "decisions": [r for r in visible if r["recordStatus"] == "Recorded" and r["meetingId"] in attended],

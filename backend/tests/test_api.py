@@ -157,7 +157,7 @@ def test_meeting_detail_contains_pack(login) -> None:
     assert len(detail["agenda"]) == 10
     assert [a["number"] for a in detail["agenda"]] == list(range(1, 11))
     assert any(d["status"] == "Superseded" for d in detail["documents"])  # version history visible
-    assert len(detail["attendance"]) == 12
+    assert len(detail["attendance"]) == 15
 
 
 def test_secretary_creates_meeting_and_agenda(login) -> None:

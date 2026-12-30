@@ -11,7 +11,7 @@ import { AttendanceRegister } from "../../features/attendanceRegister";
 import { attendanceList, CommitteeRegister } from "../../features/committee";
 import { AttendanceLockCard, SignatureImage } from "../../features/signIn";
 import { MeetingMeta, ResolutionRow } from "../../features/shared";
-import { formatBytes, formatDateTime, formatShortDate } from "../../lib/format";
+import { formatBytes, formatDateTime, formatShortDate, seatLabel } from "../../lib/format";
 import { errorText, useAsync } from "../../lib/useAsync";
 import { ATTENDANCE_STATUSES, type AgendaItem, type AttendanceStatus, type CouncilDocument, type DocumentCategory, type MeetingDetail, type MeetingStatus } from "../../types";
 
@@ -446,7 +446,7 @@ function ResolutionsManager({ detail, reload }: { detail: MeetingDetail; reload:
 
 // ------------------------------------------------------------------ Attendance
 
-export function AttendanceEditor({ detail, councillors, reload }: { detail: MeetingDetail; councillors: { id: string; name: string; ward: string }[]; reload: () => void }) {
+export function AttendanceEditor({ detail, councillors, reload }: { detail: MeetingDetail; councillors: { id: string; name: string; ward: string | null }[]; reload: () => void }) {
   const { api } = useApp();
   const toast = useToast();
   const initial = Object.fromEntries(detail.attendance.map((a) => [a.councillorId, a.status])) as Record<string, AttendanceStatus>;
@@ -489,7 +489,7 @@ export function AttendanceEditor({ detail, councillors, reload }: { detail: Meet
           <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
             <span>
               <span className="font-medium">{c.name}</span>
-              <span className="block text-sm text-muted">{c.ward}</span>
+              <span className="block text-sm text-muted">{seatLabel(c)}</span>
             </span>
             {signed.get(c.id)?.signature && (
               <span className="ml-auto flex flex-wrap items-center gap-3">

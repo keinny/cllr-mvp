@@ -76,8 +76,12 @@ councillors = Table(
     "councillors", metadata,
     Column("id", Text, primary_key=True),
     Column("name", Text, nullable=False),
-    Column("ward", Text, nullable=False),
+    Column("ward", Text),
+    # Elected by proportional representation instead of for a ward.
+    Column("pr_category", Text),
     _seq(),
+    CheckConstraint("(ward IS NULL) <> (pr_category IS NULL)", name="ward_or_pr"),
+    CheckConstraint("pr_category IN ('Women', 'Youth', 'Persons with disabilities')", name="known_pr_category"),
 )
 
 councillor_committees = Table(

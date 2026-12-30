@@ -6,6 +6,7 @@ import pytest
 
 from tests.conftest import ADMIN, COUNCILLOR, MANAGEMENT, SECRETARY
 
+CLERK = "clerk-olive"
 ROADS = {"code": "rds", "name": " Roads Committee ", "kind": "Special",
          "members": [{"councillorId": "c04", "role": "Chairperson"}, {"councillorId": "c06", "role": "Member"}]}
 MEETING = {"title": "Roads", "type": "Committee Meeting", "committee": "Roads Committee", "date": "2027-03-01", "startTime": "09:00", "venue": "Room 1"}
@@ -64,6 +65,28 @@ def test_ict_adds_and_corrects_a_councillor(login) -> None:
     assert client.put(f"/api/v1/councillors/{made['id']}", json={"name": "Cllr. Cream", "ward": "Kiwi Ward"}).json()["ward"] == "Kiwi Ward"
     assert client.get(f"/api/v1/councillors/{made['id']}/profile").json()["councillor"]["name"] == "Cllr. Cream"
     assert client.put("/api/v1/councillors/nobody", json={"name": "X", "ward": "Y"}).status_code == 404
+
+
+def test_a_councillor_by_proportional_representation(login) -> None:
+    client = login(ADMIN)
+    made = client.post("/api/v1/councillors", json={"name": "Cllr. Cream", "prCategory": "Youth"}).json()
+    assert (made["ward"], made["prCategory"]) == (None, "Youth")
+    url = f"/api/v1/councillors/{made['id']}"
+    assert client.put(url, json={"name": "Cllr. Cream", "ward": "Fig Ward"}).json()["prCategory"] is None
+    assert client.put(url, json={"name": "Cllr. Cream", "prCategory": "Women"}).json()["ward"] is None
+    for wrong in ({}, {"ward": "Fig Ward", "prCategory": "Women"}, {"prCategory": "Elders"}, {"ward": " "}):
+        assert client.post("/api/v1/councillors", json={"name": "Cllr. Beige", **wrong}).status_code == 422
+
+
+@pytest.mark.parametrize(("user", "told"), [(ADMIN, True), (SECRETARY, True), (CLERK, False), (MANAGEMENT, False), (COUNCILLOR, False)])
+def test_who_is_told_the_category(login, services, user, told) -> None:
+    client = login(user)
+    listed = next(c for c in client.get("/api/v1/councillors").json() if c["id"] == "c15")
+    shown = client.get("/api/v1/councillors/c15/profile").json()["councillor"]
+    assert listed == shown and listed["ward"] is None
+    assert listed["prCategory"] == ("Persons with disabilities" if told else None)
+    own = services.records.read().councillor_profile("c15", {"role": "councillor", "councillorId": "c15"})
+    assert own["councillor"]["prCategory"] == "Persons with disabilities"
 
 
 @pytest.mark.parametrize("user", [COUNCILLOR, SECRETARY, MANAGEMENT])

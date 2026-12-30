@@ -6,7 +6,7 @@ import { AttendanceRegister } from "../features/attendanceRegister";
 import { attendanceList, CommitteeRegister, meetingMembers } from "../features/committee";
 import { AttendanceLockCard, SignInForm, useWaitForUnlock } from "../features/signIn";
 import { DocumentRow, MeetingMeta, ResolutionRow } from "../features/shared";
-import { formatDateTime } from "../lib/format";
+import { formatDateTime, seatLabel } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
 import { ATTENDANCE_STATUSES, type AgendaItem, type CouncilDocument, type MeetingDetail } from "../types";
 
@@ -291,7 +291,7 @@ function AgendaPanel({ meetingId, agenda, documents }: { meetingId: string; agen
   );
 }
 
-function AttendancePanel({ attendance, councillors }: { attendance: MeetingDetail["attendance"]; councillors: { id: string; name: string; ward: string }[] }) {
+function AttendancePanel({ attendance, councillors }: { attendance: MeetingDetail["attendance"]; councillors: { id: string; name: string; ward: string | null }[] }) {
   const byId = new Map(attendance.map((a) => [a.councillorId, a.status]));
   const signedAt = new Map(attendance.map((a) => [a.councillorId, a.signedAt]));
   const counts = ATTENDANCE_STATUSES.map((s) => ({ status: s, n: councillors.filter((c) => (byId.get(c.id) ?? "Not yet recorded") === s).length }));
@@ -328,7 +328,7 @@ function AttendancePanel({ attendance, councillors }: { attendance: MeetingDetai
             {councillors.map((c) => (
               <tr key={c.id}>
                 <td className="px-4 py-3 font-medium">{c.name}</td>
-                <td className="px-4 py-3 text-muted">{c.ward}</td>
+                <td className="px-4 py-3 text-muted">{seatLabel(c)}</td>
                 <td className="px-4 py-3">
                   <StatusBadge status={byId.get(c.id) ?? "Not yet recorded"} />
                   {signedAt.get(c.id) && <span className="ml-2 text-sm text-muted">Signed {formatDateTime(signedAt.get(c.id)!)}</span>}

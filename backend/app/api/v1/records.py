@@ -96,21 +96,21 @@ def archive_search(
 
 
 @router.get("/councillors", response_model=list[Councillor], tags=["reference"])
-def councillors(_: User = Depends(any_signed_in), store: RecordsSession = Depends(get_store)) -> list[dict[str, Any]]:
-    return store.councillors
+def councillors(user: User = Depends(any_signed_in), store: RecordsSession = Depends(get_store)) -> list[dict[str, Any]]:
+    return store.list_councillors(user)
 
 
 @router.post("/councillors", response_model=Councillor, status_code=status.HTTP_201_CREATED, tags=["admin"])
 def add_councillor(body: CouncillorInput, _: User = Depends(admins), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
     with store_errors():
-        return store.add_councillor(body.name, body.ward)
+        return store.add_councillor(body.name, body.ward, body.pr_category)
 
 
 @router.put("/councillors/{councillor_id}", response_model=Councillor, tags=["admin"])
 def update_councillor(councillor_id: str, body: CouncillorInput, _: User = Depends(admins), services: Services = Depends(get_services),
                       store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
     with store_errors():
-        councillor = store.update_councillor(councillor_id, body.name, body.ward)
+        councillor = store.update_councillor(councillor_id, body.name, body.ward, body.pr_category)
     if services.accounts:
         services.accounts.follow_councillor(councillor)
     return councillor

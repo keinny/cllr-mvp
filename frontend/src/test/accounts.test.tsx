@@ -137,6 +137,14 @@ describe("accounts", () => {
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add councillor" }));
     expect(await screen.findByText(/Fig Ward/)).toBeInTheDocument();
 
+    await user.click(screen.getByRole("button", { name: "Add councillor" }));
+    await user.type(screen.getByLabelText("Name"), "Cllr. Cream");
+    await user.selectOptions(screen.getByLabelText("Elected"), "By proportional representation");
+    await user.selectOptions(screen.getByLabelText("Category"), "Youth");
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add councillor" }));
+    const cream = (await screen.findByText("Cllr. Cream")).closest("li")!;
+    expect(within(cream).getByText(/Proportional representation \(Youth\)/)).toBeInTheDocument();
+
     await user.click(screen.getByRole("tab", { name: "Committees" }));
     await screen.findByText("Audit Committee");
     await user.click(screen.getByRole("button", { name: "Add committee" }));

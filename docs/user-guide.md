@@ -172,6 +172,7 @@ Tap **Settings** at the top of any page. Only ICT sees it.
 - **Accounts**: add people, give a new temporary password, or switch an account off.
 - **Committees**: add a committee, change its name, and choose its members, Chairperson and Vice Chairperson. The code cannot be changed later, because it is in the meeting references. A committee that has meetings on record cannot be removed.
 - **Councillors**: add a new councillor here first, then choose their committees and make their account. When a councillor leaves, take them off their committees and switch off their account; their past motions and attendance stay on record.
+  - Choose how the councillor was **elected**: for a ward, or by proportional representation. For proportional representation also choose the category: Women, Youth, or Persons with disabilities. Everyone sees "Proportional representation"; only ICT, the Town Clerk (or Council Secretary) and the councillor see the category.
 - **Council type**: choose Town, Municipal or City council. A town council has a **Council Secretary**; a municipal or city council has a **Town Clerk**. The council's name and that title change everywhere in the app. What each person can do stays the same. Papers already uploaded, and names typed into past meetings, are not changed.
 - **Activity**: who changed what (live version only).
 - **System**: counts, storage and the upload limit.

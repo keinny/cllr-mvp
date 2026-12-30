@@ -8,7 +8,7 @@ import { ChevronRight, Gavel, Hand, MapPin, ThumbsUp, UserRound, UsersRound } fr
 import { useApp, useUser } from "../app/AppContext";
 import { ButtonLink, EmptyState, ErrorBlock, LoadingBlock, PageHeader } from "../components/ui";
 import { ResolutionStatusBadges } from "../features/shared";
-import { formatDate } from "../lib/format";
+import { formatDate, seatLabel } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
 import type { Resolution } from "../types";
 
@@ -38,7 +38,11 @@ function Profile({ id, own }: { id: string; own: boolean }) {
     <div className="mx-auto max-w-3xl">
       <PageHeader title={councillor.name} crumbs={[{ label: "Home", to: "/" }, { label: own ? "My profile" : "Councillor" }]} />
       <p className="-mt-3 mb-5 flex items-center gap-2 text-lg text-muted">
-        <MapPin aria-hidden className="size-5 shrink-0" /> {councillor.ward}
+        <MapPin aria-hidden className="size-5 shrink-0" />
+        <span>
+          {seatLabel(councillor)}
+          {councillor.prCategory && ` · ${councillor.prCategory}`}
+        </span>
       </p>
 
       <nav aria-label="On this page" className="mb-6 grid grid-cols-3 gap-2 sm:gap-3">

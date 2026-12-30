@@ -232,12 +232,28 @@ describe("changing committees and councillors", () => {
     expect(await seats(api, "Audit and Risk Committee")).toEqual(members.map((m) => m.councillorId));
   });
 
+  it("adds a councillor by proportional representation and tells only some people the category", async () => {
+    localStorage.clear();
+    const api = new MockApi(localStorage);
+    await api.login("admin-kalaba");
+    const made = await api.addCouncillor({ name: "Cllr. Cream", ward: null, prCategory: "Youth" });
+    const category = async () => (await api.councillors()).find((c) => c.id === made.id)!.prCategory;
+    expect(await category()).toBe("Youth");
+    await api.login("sec-mwale");
+    expect(await category()).toBe("Youth");
+    for (const other of ["cllr-mulenga", "clerk-olive", "mgmt-siame"]) {
+      await api.login(other);
+      expect(await category()).toBeNull();
+      expect((await api.councillorProfile(made.id)).councillor).toMatchObject({ ward: null, prCategory: null });
+    }
+  });
+
   it("is for ICT only", async () => {
     const api = new MockApi(localStorage);
     await api.login("sec-mwale");
     await expect(api.addCommittee(roads)).rejects.toThrow("role");
     await expect(api.removeCommittee("AUD")).rejects.toThrow("role");
-    await expect(api.addCouncillor({ name: "Cllr. White", ward: "Fig Ward" })).rejects.toThrow("role");
+    await expect(api.addCouncillor({ name: "Cllr. White", ward: "Fig Ward", prCategory: null })).rejects.toThrow("role");
   });
 });
 
