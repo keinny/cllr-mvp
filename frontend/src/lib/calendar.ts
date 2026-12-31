@@ -1,6 +1,7 @@
 // The Council Calendar: which days a month shows, and what falls on a day.
 
-import type { CalendarEvent, Meeting } from "../types";
+import { COUNCIL_MEETING_TYPES, type CalendarEvent, type Meeting, type MeetingType } from "../types";
+import { daysBetween, todayIso } from "./format";
 
 export type CalendarEntry = { type: "meeting"; meeting: Meeting } | { type: "event"; event: CalendarEvent };
 
@@ -40,4 +41,17 @@ export function calendarEntries(meetings: Meeting[], events: CalendarEvent[]): C
 /** Entries that touch any day from `from` to `to`, both included. */
 export function entriesBetween(entries: CalendarEntry[], from: string, to: string): CalendarEntry[] {
   return entries.filter((e) => firstDay(e) <= to && lastDay(e) >= from);
+}
+
+/**
+ * Members get written notice of a Council meeting at least 14 days before it: Local Government Act No. 2 of 2019,
+ * Third Schedule, paragraph 2(1), as replaced by Act No. 76 of 2026. Special meetings too; committees are not covered.
+ */
+export const COUNCIL_NOTICE_DAYS = 14;
+
+/** Days left before a coming Council meeting when they are too few for the notice; otherwise null. */
+export function shortNotice(type: MeetingType, date: string, today = todayIso()): number | null {
+  if (!date || !COUNCIL_MEETING_TYPES.includes(type)) return null;
+  const days = daysBetween(today, date);
+  return days >= 0 && days < COUNCIL_NOTICE_DAYS ? days : null;
 }

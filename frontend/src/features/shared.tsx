@@ -3,11 +3,12 @@
 import { Link } from "react-router";
 import { CalendarDays, Clock, MapPin, ChevronRight } from "lucide-react";
 import { useApp, useUser } from "../app/AppContext";
-import { Badge, FILE_KIND_LABEL, FileIcon, StatusBadge } from "../components/ui";
+import { Badge, FILE_KIND_LABEL, FileIcon, Notice, StatusBadge } from "../components/ui";
+import { COUNCIL_NOTICE_DAYS, shortNotice } from "../lib/calendar";
 import { formatBytes, formatDate, formatShortDate, formatWeekday, isOverdue } from "../lib/format";
 import { freshness } from "../lib/personal";
 import { useAsync } from "../lib/useAsync";
-import { COMMITTEE_KINDS, type AgendaItem, type CouncilDocument, type Councillor, type Meeting, type Resolution } from "../types";
+import { COMMITTEE_KINDS, type AgendaItem, type CouncilDocument, type Councillor, type Meeting, type MeetingType, type Resolution } from "../types";
 
 export function MeetingMeta({ meeting, className = "" }: { meeting: Meeting; className?: string }) {
   return (
@@ -30,6 +31,18 @@ export function MeetingMeta({ meeting, className = "" }: { meeting: Meeting; cla
         <dd>{meeting.venue}</dd>
       </div>
     </dl>
+  );
+}
+
+/** Warns when a Council meeting is too close for the notice the law asks for. It does not stop anyone. */
+export function ShortNoticeWarning({ type, date }: { type: MeetingType; date: string }) {
+  const days = shortNotice(type, date);
+  if (days === null) return null;
+  return (
+    <Notice tone="amber" title={`Less than ${COUNCIL_NOTICE_DAYS} days’ notice`}>
+      {days === 0 ? "This meeting is today." : `This meeting is ${days} day${days === 1 ? "" : "s"} away.`} The Local Government Act asks for written notice to every council member at
+      least {COUNCIL_NOTICE_DAYS} days before a Council meeting. You can still save it.
+    </Notice>
   );
 }
 

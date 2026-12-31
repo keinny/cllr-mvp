@@ -6,7 +6,7 @@ import { useToast } from "../../components/Toast";
 import { SCHEDULERS, useApp } from "../../app/AppContext";
 import { ApiError } from "../../services";
 import { errorText, useAsync } from "../../lib/useAsync";
-import { CommitteeSelect, CouncillorSelect } from "../shared";
+import { CommitteeSelect, CouncillorSelect, ShortNoticeWarning } from "../shared";
 import {
   AGENDA_STATUSES,
   DEPARTMENTS,
@@ -181,6 +181,11 @@ export function MeetingFormDialog({
                 <input id="mf-venue" className="field" value={form.venue} maxLength={200} onChange={(e) => set("venue", e.target.value)} />
               </Field>
             </div>
+            {(isDraft || form.date !== meeting.date) && (
+              <div role="status" className="empty:hidden sm:col-span-2">
+                <ShortNoticeWarning type={form.type} date={form.date} />
+              </div>
+            )}
             {sameDay.length > 0 && (
               <div className="sm:col-span-2">
                 <Notice tone="amber" title="Also on this day">

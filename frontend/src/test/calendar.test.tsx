@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router";
 import { App } from "../app/App";
 import { AppProvider } from "../app/AppContext";
 import { ToastProvider } from "../components/Toast";
-import { addMonths, calendarEntries, entriesBetween, monthGrid } from "../lib/calendar";
+import { addMonths, calendarEntries, entriesBetween, monthGrid, shortNotice } from "../lib/calendar";
 import { MockApi } from "../services/mockApi";
 import type { CalendarEventInput, MeetingInput } from "../types";
 
@@ -54,6 +54,32 @@ describe("the days of a month", () => {
     const entries = calendarEntries([], [{ ...EVENT, id: "e", endDate: "2027-02-05" }]);
     const on = (day: string) => entriesBetween(entries, day, day).length;
     expect(["2027-02-02", "2027-02-03", "2027-02-04", "2027-02-05", "2027-02-06"].map(on)).toEqual([0, 1, 1, 1, 0]);
+  });
+});
+
+describe("14 days' notice of a Council meeting", () => {
+  it.each([
+    ["Full Council Meeting", "2027-01-13", 13],
+    ["Special Council Meeting", "2026-12-31", 0],
+    ["Full Council Meeting", "2027-01-14", null], // exactly 14 days
+    ["Full Council Meeting", "2026-12-30", null], // already held
+    ["Committee Meeting", "2027-01-05", null], // the Act sets no period
+  ] as const)("%s on %s", (type, date, days) => expect(shortNotice(type, date)).toBe(days));
+
+  it("warns in the form, goes away for a later date or a committee, and does not stop saving", async () => {
+    const user = userEvent.setup();
+    await open("clerk-olive", "/calendar?month=2027-01&day=2027-01-05");
+    await user.click(await screen.findByRole("button", { name: "Set up meeting" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    const warning = () => dialog.queryByText("Less than 14 days’ notice");
+    expect(warning()).toBeInTheDocument();
+    await user.selectOptions(dialog.getByLabelText("Type of meeting"), "Committee Meeting");
+    expect(warning()).toBeNull();
+    await user.selectOptions(dialog.getByLabelText("Type of meeting"), "Special Council Meeting");
+    expect(dialog.getByText(/This meeting is 5 days away/)).toBeInTheDocument();
+    await user.type(dialog.getByLabelText("Meeting title"), "Urgent matter");
+    await user.click(dialog.getByRole("button", { name: "Set up meeting" }));
+    expect(await screen.findByRole("link", { name: /Urgent matter/ })).toBeInTheDocument();
   });
 });
 

@@ -152,7 +152,7 @@ Only **committee clerks and ICT** can add or change what is in it:
 
 1. Tap the day, then **Set up meeting**.
 2. Fill in the title, type, start time and venue. For a committee meeting, choose the type **Committee Meeting** and then the **Committee**. The reference number then uses the committee's code, for example MMC/AUD/01/2027.
-3. If something else is planned for that day, the form says so.
+3. If something else is planned for that day, the form says so. It also warns when a Council meeting is less than **14 days** away, the notice the Local Government Act asks for. You can still save it. Committee meetings get no such warning, because the Act sets no notice period for them.
 4. Choose **Draft** if it is not yet agreed (councillors cannot see it), or **Published**.
 5. Tap **Set up meeting**. To move it later, tap the pencil beside it.
 

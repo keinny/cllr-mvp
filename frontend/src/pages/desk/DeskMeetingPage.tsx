@@ -10,7 +10,7 @@ import { AgendaItemDialog, MeetingFormDialog, ResolutionDialog } from "../../fea
 import { AttendanceRegister } from "../../features/attendanceRegister";
 import { attendanceList, CommitteeRegister } from "../../features/committee";
 import { AttendanceLockCard, SignatureImage } from "../../features/signIn";
-import { MeetingMeta, ResolutionRow } from "../../features/shared";
+import { MeetingMeta, ResolutionRow, ShortNoticeWarning } from "../../features/shared";
 import { formatBytes, formatDateTime, formatShortDate, seatLabel } from "../../lib/format";
 import { errorText, useAsync } from "../../lib/useAsync";
 import { ATTENDANCE_STATUSES, type AgendaItem, type AttendanceStatus, type CouncilDocument, type DocumentCategory, type MeetingDetail, type MeetingStatus } from "../../types";
@@ -109,6 +109,12 @@ export function DeskMeetingPage() {
           </>
         )}
       </section>
+
+      {(meeting.status === "Draft" || meeting.status === "Awaiting approval") && (
+        <div className="mb-6 empty:hidden">
+          <ShortNoticeWarning type={meeting.type} date={meeting.date} />
+        </div>
+      )}
 
       <AttendanceLockCard detail={detail} onChange={(next) => state.setData((d) => (d ? { ...d, detail: next } : d))} />
 
