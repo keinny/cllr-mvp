@@ -6,6 +6,7 @@ import { BudgetsPage } from "../pages/BudgetsPage";
 import { DeskHomePage } from "../pages/desk/DeskHomePage";
 import { DeskMeetingPage } from "../pages/desk/DeskMeetingPage";
 import { UploadPage } from "../pages/desk/UploadPage";
+import { CalendarPage } from "../pages/CalendarPage";
 import { ClerkHomePage } from "../pages/clerk/ClerkHomePage";
 import { ClerkMeetingPage } from "../pages/clerk/ClerkMeetingPage";
 import { HomePage } from "../pages/HomePage";
@@ -67,6 +68,7 @@ export function App() {
         }
       >
         <Route index element={<HomePage />} />
+        <Route path="calendar" element={<CalendarPage />} />
         <Route path="meetings" element={<MeetingsPage />} />
         <Route path="meetings/:meetingId" element={<MeetingDetailPage />} />
         <Route path="meetings/:meetingId/agenda/:itemId" element={<AgendaItemPage />} />

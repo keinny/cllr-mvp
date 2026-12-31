@@ -83,7 +83,7 @@ export function DeskMeetingPage() {
         <span className="font-semibold">Meeting status:</span>
         {meeting.status === "Draft" || meeting.status === "Awaiting approval" ? (
           <>
-            <span className="text-muted">Only the {council.head}’s office can see this meeting.</span>
+            <span className="text-muted">Only the {council.head}’s office, committee clerks and ICT can see this meeting.</span>
             <Button variant="primary" disabled={statusBusy} onClick={() => setStatus("Published")} icon={<CalendarCheck aria-hidden className="size-5" />} className="ml-auto">
               Publish to councillors
             </Button>

@@ -1,9 +1,6 @@
-import { useState } from "react";
-import { useNavigate } from "react-router";
-import { CalendarPlus, FileUp, FolderKanban } from "lucide-react";
+import { CalendarRange, FileUp, FolderKanban } from "lucide-react";
 import { useApp } from "../../app/AppContext";
-import { Button, ButtonLink, EmptyState, ErrorBlock, LoadingBlock, Notice, PageHeader } from "../../components/ui";
-import { MeetingFormDialog } from "../../features/desk/forms";
+import { ButtonLink, EmptyState, ErrorBlock, LoadingBlock, Notice, PageHeader } from "../../components/ui";
 import { MeetingRow } from "../../features/shared";
 import { todayIso } from "../../lib/format";
 import { useAsync } from "../../lib/useAsync";
@@ -11,9 +8,7 @@ import type { Meeting } from "../../types";
 
 export function DeskHomePage() {
   const { api, council } = useApp();
-  const navigate = useNavigate();
   const state = useAsync(() => api.listMeetings(), [api]);
-  const [creating, setCreating] = useState(false);
 
   const today = todayIso();
   const drafts = (state.data ?? []).filter((m) => m.status === "Draft" || m.status === "Awaiting approval");
@@ -25,13 +20,13 @@ export function DeskHomePage() {
       <PageHeader
         title={`${council.head}’s Desk`}
         crumbs={[{ label: "Home", to: "/" }, { label: `${council.head}’s Desk` }]}
-        description="Prepare meetings, build agendas, publish papers and record resolutions."
+        description="Build agendas, publish papers and record resolutions."
         actions={
           <>
-            <Button variant="primary" size="lg" onClick={() => setCreating(true)} icon={<CalendarPlus aria-hidden className="size-5" />}>
-              New meeting
-            </Button>
-            <ButtonLink to="/desk/upload" size="lg" icon={<FileUp aria-hidden className="size-5" />}>
+            <ButtonLink to="/calendar" size="lg" icon={<CalendarRange aria-hidden className="size-5" />}>
+              Council Calendar
+            </ButtonLink>
+            <ButtonLink to="/desk/upload" variant="primary" size="lg" icon={<FileUp aria-hidden className="size-5" />}>
               Upload document
             </ButtonLink>
           </>
@@ -47,7 +42,9 @@ export function DeskHomePage() {
       {state.loading && !state.data && <LoadingBlock rows={4} />}
       {state.error && <ErrorBlock message={state.error} onRetry={state.reload} />}
       {state.data && state.data.length === 0 && (
-        <EmptyState icon={<FolderKanban />} title="No meetings yet" action={<Button variant="primary" onClick={() => setCreating(true)}>Create the first meeting</Button>} />
+        <EmptyState icon={<FolderKanban />} title="No meetings yet" action={<ButtonLink to="/calendar">Open the Council Calendar</ButtonLink>}>
+          A committee clerk or ICT sets up each meeting in the Council Calendar. It then appears here.
+        </EmptyState>
       )}
       {state.data && state.data.length > 0 && (
         <div className="space-y-8">
@@ -57,16 +54,6 @@ export function DeskHomePage() {
         </div>
       )}
 
-      {creating && (
-        <MeetingFormDialog
-          open
-          onClose={() => setCreating(false)}
-          onSaved={(m) => {
-            setCreating(false);
-            navigate(`/desk/meetings/${m.id}`);
-          }}
-        />
-      )}
     </>
   );
 }

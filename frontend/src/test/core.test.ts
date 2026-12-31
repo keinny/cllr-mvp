@@ -91,8 +91,8 @@ describe("demo-mode store", () => {
     expect(y2025.every((m) => m.date.startsWith("2025"))).toBe(true);
   });
 
-  it("lets the secretary build a meeting and persists it", async () => {
-    await api.login("sec-mwale");
+  it("lets ICT build a meeting and persists it", async () => {
+    await api.login("admin-kalaba");
     const meeting = await api.createMeeting({
       title: "Housing Committee",
       type: "Committee Meeting",
@@ -218,7 +218,7 @@ describe("committees", () => {
   it("number committee meetings with the committee's code", async () => {
     localStorage.clear();
     const api = new MockApi(localStorage);
-    await api.login("sec-mwale");
+    await api.login("admin-kalaba");
     const m = await api.createMeeting({
       title: "Audit Committee", type: "Committee Meeting", committee: "Audit Committee", date: "2027-02-11",
       startTime: "09:30", venue: "Room", status: "Draft", description: "", notice: "", chair: "",

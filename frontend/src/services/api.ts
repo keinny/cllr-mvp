@@ -13,6 +13,8 @@ import type {
   AgendaItem,
   AgendaItemInput,
   Announcement,
+  CalendarEvent,
+  CalendarEventInput,
   AttendanceEntry,
   AttendanceRecord,
   Committee,
@@ -140,6 +142,11 @@ export interface CouncilApi {
   updateEquipment(id: string, input: EquipmentInput): Promise<Equipment>;
   removeEquipment(id: string): Promise<void>;
   announcements(): Promise<Announcement[]>;
+  /** What the Council Calendar shows besides meetings, by date. Only committee clerks and ICT change it. */
+  events(): Promise<CalendarEvent[]>;
+  addEvent(input: CalendarEventInput): Promise<CalendarEvent>;
+  updateEvent(id: string, input: CalendarEventInput): Promise<CalendarEvent>;
+  removeEvent(id: string): Promise<void>;
   adminOverview(): Promise<AdminOverview>;
 }
 

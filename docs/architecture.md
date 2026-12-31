@@ -64,7 +64,8 @@ Tables live in the `councilconnect` schema (`db/tables.py`) and change only thro
 - A councillor is elected for a ward or by proportional representation, never both (the database checks this too). The Electoral Process (Amendment) Act No. 12 of 2026 shares a council's proportional representation seats among women, youth and persons with disabilities (s. 36E(2)); those seats belong to no ward. Everyone sees that a councillor was elected this way. The category is returned only to Secretary, Admin and the councillor, because a disability is sensitive personal data. The app does not check how many seats each category has.
 - Council equipment given to councillors is kept by Admin. A councillor's profile returns it only to that councillor, Secretary and Admin (`null` for others). An item with a serial number can be out with one councillor at a time.
 - Councillors' phone numbers and emails are personal data: they are kept apart from the councillor list and returned only by the attendance register, to Secretary and Admin, and to the clerk for committee meetings. The sample ones are made up. In the live version they are in their own table, `councillor_contacts`.
-- **The committee clerk** (role `clerk`) keeps the record of *Committee Meeting*s only: agenda, attendance, minutes, resolutions and recommendations, and uploads in the categories *Draft minutes*, *Confirmed minutes* and *Committee report*. Anything else gets 403. The clerk cannot make or publish meetings.
+- **The committee clerk** (role `clerk`) keeps the record of *Committee Meeting*s only: agenda, attendance, minutes, resolutions and recommendations, and uploads in the categories *Draft minutes*, *Confirmed minutes* and *Committee report*. Anything else gets 403, except the calendar below.
+- **Council Calendar.** Only the clerk and Admin (`schedulers`) make meetings of any type, and change a meeting's title, type, committee, date, time and venue (`MEETING_SETUP` in `services/store.py`). So a clerk also sees every draft meeting. Secretary keeps the chairperson, description, notice and status. A clerk may publish a draft but not change the status in any other way, and cannot change a meeting whose minutes are confirmed. What is not a meeting is in `calendar_events`; everyone signed in sees events, only schedulers write them.
 - **Minutes** of a committee meeting go *Draft* → *Circulated* → *Confirmed*. Drafts are seen only by the clerk, Secretary and Admin; from *Circulated* on, by everyone who may see the meeting's resolutions. Confirming needs a date and who signed, records every draft resolution of the meeting, and locks the minutes, agenda, attendance and movers for good. Saving carries a version number, so two people cannot overwrite each other.
 - **Recommendations** are resolutions of kind *Recommendation*, made only by committees. Council's decision on one (*Adopted*, *Adopted with changes*, *Not adopted*, *Referred back*) is stored with the Council meeting that made it, held on or after the committee's meeting.
 - Basis: the Local Government Act No. 2 of 2019, Third Schedule (as replaced by Act No. 76 of 2026): members present are recorded, and minutes are confirmed and signed by the person presiding at the same or next meeting (paragraphs 9 and 13); a committee's proceedings are reported to one of the Council's next two ordinary meetings (paragraph 15). The layout follows published minutes of Chibombo and Serenje councils. Mansa's own Standing Orders have not been checked.
@@ -84,8 +85,10 @@ Versioned under `/api/v1` (plus `/health`). Swagger UI at `/docs` in development
 | GET | `/auth/options` · POST `/auth/login`, `/auth/demo-login`, `/auth/logout` | public |
 | GET | `/auth/me` · POST `/auth/password` | signed-in |
 | GET, POST | `/accounts` · PATCH `/accounts/{id}` · POST `/accounts/{id}/reset-password` | admin |
-| GET, POST | `/meetings` | all / editors |
-| GET, PATCH | `/meetings/{id}` | all / editors |
+| GET, POST | `/meetings` | all / schedulers |
+| GET, PATCH | `/meetings/{id}` | all / minute takers, each for their own part |
+| GET, POST | `/events` | all / schedulers |
+| PUT, DELETE | `/events/{id}` | schedulers |
 | GET, POST, PUT (reorder) | `/meetings/{id}/agenda` | all / minute takers |
 | PATCH, DELETE | `/meetings/{id}/agenda/{itemId}` | minute takers |
 | PUT | `/meetings/{id}/minutes`, `/meetings/{id}/minutes/status` · GET `/minutes` | minute takers |
@@ -109,7 +112,7 @@ Versioned under `/api/v1` (plus `/health`). Swagger UI at `/docs` in development
 | GET | `/councillors/{id}/profile` (committees, equipment for those who may see it, motions, decisions at meetings attended) | all |
 | GET | `/admin/overview`, `/admin/activity` | admin |
 
-"Editors" = Council Secretary and System Administrator. "Minute takers" = editors, and the committee clerk within the limits above.
+"Editors" = Council Secretary and System Administrator. "Minute takers" = editors, and the committee clerk within the limits above. "Schedulers" = committee clerk and System Administrator.
 
 ## Next
 

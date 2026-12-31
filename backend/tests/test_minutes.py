@@ -108,8 +108,7 @@ def test_a_clerk_works_on_committee_meetings_only(login) -> None:
     assert client.get(f"{FULL}/register").status_code == 403
     assert client.get(f"{AUD}/register").status_code == 200
     assert client.patch(f"{API}/resolutions/r-2026-10-01", json={"status": "Completed"}).status_code == 403
-    assert client.get(f"{API}/meetings/m-2026-12-mgmt").status_code == 404  # a draft that is not a committee's
-    assert client.patch(AUD, json={"title": "X"}).status_code == 403
+    assert client.get(f"{API}/meetings/m-2026-12-mgmt").status_code == 200  # a draft: clerks set up every meeting
     assert client.post(f"{API}/committees", json={}).status_code == 403
     assert client.get(f"{API}/admin/activity").status_code == 403
 

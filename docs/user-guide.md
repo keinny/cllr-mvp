@@ -83,12 +83,9 @@ In a municipal or city council this is the **Town Clerk**, in a town council the
 
 You keep preparing minutes and reports in **Microsoft Word**, as you do now. CouncilConnect is only where you publish them.
 
-### Step 1: Create the meeting
+### Step 1: The meeting is set up
 
-1. Go to **Secretary Desk** and tap **New meeting**.
-2. Fill in the title, type, date, start time and venue. For a committee meeting, choose the type **Committee Meeting** and then the **Committee**. The reference number then uses the committee's code, for example MMC/AUD/01/2027.
-3. Choose **Draft** if you are still preparing it (councillors cannot see it), or **Published**.
-4. Tap **Create meeting**.
+A committee clerk or ICT sets up each meeting in the [Council Calendar](#the-council-calendar). It then appears on your desk. Under **Edit details** you can change the chairperson, the description and the notice. To change the title, date, time or venue, ask a clerk or ICT.
 
 ### Step 2: Build the agenda
 
@@ -146,6 +143,20 @@ You can publish or unpublish a paper later from the **Papers & minutes** tab, an
 ### Publishing the meeting
 
 When the agenda and papers are ready, tap **Publish to councillors** at the top of the meeting page. Use **Preview meeting pack** first to see exactly what councillors will see.
+
+## The Council Calendar
+
+Tap **Council Calendar** in the menu (**Calendar** on a phone). It shows every meeting and event by month, and everyone who signs in can read it. Tap a day to see what is on. On a phone, coloured dots mark the days with something planned.
+
+Only **committee clerks and ICT** can add or change what is in it:
+
+1. Tap the day, then **Set up meeting**.
+2. Fill in the title, type, start time and venue. For a committee meeting, choose the type **Committee Meeting** and then the **Committee**. The reference number then uses the committee's code, for example MMC/AUD/01/2027.
+3. If something else is planned for that day, the form says so.
+4. Choose **Draft** if it is not yet agreed (councillors cannot see it), or **Published**.
+5. Tap **Set up meeting**. To move it later, tap the pencil beside it.
+
+Tap **Add event** for anything that is not a meeting, such as training, a public holiday or a deadline. Everyone sees an event at once.
 
 ## For the Committee Clerk
 

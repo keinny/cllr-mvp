@@ -116,4 +116,6 @@ export function useCanMinute(): (meeting: Meeting | undefined) => boolean {
   return (meeting) => can("secretary", "admin") || (can("clerk") && meeting?.type === "Committee Meeting");
 }
 
+/** Set up meetings and events in the Council Calendar. */
+export const SCHEDULERS: Role[] = ["clerk", "admin"];
 export const MINUTE_TAKERS: Role[] = ["clerk", "secretary", "admin"];

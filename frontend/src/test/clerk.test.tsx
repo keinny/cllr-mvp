@@ -112,11 +112,9 @@ describe("the demo follows the server's rules for a clerk", () => {
   it("refuses work outside committee meetings", async () => {
     const api = new MockApi(localStorage);
     await api.login("clerk-olive");
-    await expect(api.updateMeeting(AUDIT, { title: "X" })).rejects.toThrow(/does not allow/);
     await expect(api.setAttendance("m-2026-12-fc", [])).rejects.toThrow();
     await expect(api.updateDocument("d-hrm-agenda", { status: "Draft" })).rejects.toThrow();
     await expect(api.updateResolution("r-2026-10-01", { status: "Completed" })).rejects.toThrow();
-    await expect(api.getMeeting("m-2026-12-mgmt")).rejects.toThrow("Not found.");
   });
 
   it("keeps drafts from councillors, stops overwriting, and closes confirmed minutes", async () => {

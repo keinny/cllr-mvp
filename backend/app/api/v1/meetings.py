@@ -5,7 +5,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.api.deps import store_errors
-from app.core.security import admins, any_signed_in, csrf_guard, editors, get_store, minute_takers
+from app.core.security import admins, any_signed_in, csrf_guard, get_store, minute_takers, schedulers
 from app.schemas.models import (
     AgendaItem,
     AgendaItemCreate,
@@ -47,7 +47,7 @@ def list_meetings(
 
 
 @router.post("", response_model=Meeting, status_code=status.HTTP_201_CREATED)
-def create_meeting(body: MeetingCreate, _: User = Depends(editors), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+def create_meeting(body: MeetingCreate, _: User = Depends(schedulers), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
     with store_errors():
         return store.create_meeting(body.model_dump(by_alias=True))
 
@@ -59,9 +59,11 @@ def get_meeting(meeting_id: str, user: User = Depends(any_signed_in), store: Rec
 
 
 @router.patch("/{meeting_id}", response_model=Meeting)
-def update_meeting(meeting_id: str, body: MeetingUpdate, _: User = Depends(editors), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+def update_meeting(meeting_id: str, body: MeetingUpdate, user: User = Depends(minute_takers), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
     with store_errors():
-        return store.update_meeting(meeting_id, body.model_dump(by_alias=True, exclude_unset=True))
+        changes = body.model_dump(by_alias=True, exclude_unset=True)
+        store.check_meeting_change(user, meeting_id, changes)
+        return store.update_meeting(meeting_id, changes)
 
 
 # ---------------------------------------------------------------- agenda

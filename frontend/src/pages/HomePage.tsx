@@ -8,6 +8,7 @@ import {
   Bell,
   BookOpenText,
   CalendarDays,
+  CalendarRange,
   CheckCircle2,
   ChevronRight,
   Clock,
@@ -22,7 +23,7 @@ import {
   UserRound,
   Wallet,
 } from "lucide-react";
-import { useApp, useUser } from "../app/AppContext";
+import { SCHEDULERS, useApp, useUser } from "../app/AppContext";
 import { Button, ButtonLink, ErrorBlock, FileIcon, LoadingBlock } from "../components/ui";
 import { meetingMembers } from "../features/committee";
 import { useWaitForUnlock } from "../features/signIn";
@@ -96,6 +97,12 @@ export function HomePage() {
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Shortcut to="/meetings" icon={<CalendarDays className="size-7" />} title="Meetings" text="All meetings and minutes" />
                     <Shortcut
+                      to="/calendar"
+                      icon={<CalendarRange className="size-7" />}
+                      title="Council Calendar"
+                      text={can(...SCHEDULERS) ? "Set up meetings and events" : "Dates of meetings and events"}
+                    />
+                    <Shortcut
                       to="/resolutions"
                       icon={<Gavel className="size-7" />}
                       title="Resolutions"
@@ -110,7 +117,7 @@ export function HomePage() {
                       <Shortcut to="/clerk" icon={<FilePenLine className="size-7" />} title="Committee Clerk" text="Minutes and recommendations" />
                     )}
                     {can("secretary", "admin") && (
-                      <Shortcut to="/desk" icon={<FolderKanban className="size-7" />} title={`${council.head}’s Desk`} text="Add meetings and papers" />
+                      <Shortcut to="/desk" icon={<FolderKanban className="size-7" />} title={`${council.head}’s Desk`} text="Agendas, papers and decisions" />
                     )}
                   </div>
                 </section>

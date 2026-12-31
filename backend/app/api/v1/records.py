@@ -8,11 +8,13 @@ from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.api.deps import store_errors
 from app.core.config import Settings, get_settings
-from app.core.security import admins, any_signed_in, csrf_guard, get_store, minute_takers
+from app.core.security import admins, any_signed_in, csrf_guard, get_store, minute_takers, schedulers
 from app.schemas.models import (
     ActivityEntry,
     AdminOverview,
     Announcement,
+    CalendarEvent,
+    CalendarEventInput,
     Committee,
     CommitteeCreate,
     CommitteeTerm,
@@ -226,6 +228,31 @@ def councillor_profile(councillor_id: str, user: User = Depends(any_signed_in), 
 @router.get("/announcements", response_model=list[Announcement], tags=["reference"])
 def announcements(_: User = Depends(any_signed_in), store: RecordsSession = Depends(get_store)) -> list[dict[str, Any]]:
     return store.announcements
+
+
+@router.get("/events", response_model=list[CalendarEvent], tags=["calendar"])
+def events(_: User = Depends(any_signed_in), store: RecordsSession = Depends(get_store)) -> list[dict[str, Any]]:
+    """What the Council Calendar shows besides meetings."""
+    return store.list_events()
+
+
+@router.post("/events", response_model=CalendarEvent, status_code=status.HTTP_201_CREATED, tags=["calendar"])
+def add_event(body: CalendarEventInput, _: User = Depends(schedulers), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        return store.add_event(body.model_dump(by_alias=True, mode="json"))
+
+
+@router.put("/events/{event_id}", response_model=CalendarEvent, tags=["calendar"])
+def update_event(event_id: str, body: CalendarEventInput, _: User = Depends(schedulers), store: RecordsSession = Depends(get_store)) -> dict[str, Any]:
+    with store_errors():
+        return store.update_event(event_id, body.model_dump(by_alias=True, mode="json"))
+
+
+@router.delete("/events/{event_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["calendar"])
+def remove_event(event_id: str, _: User = Depends(schedulers), store: RecordsSession = Depends(get_store)) -> Response:
+    with store_errors():
+        store.remove_event(event_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/admin/overview", response_model=AdminOverview, tags=["admin"])

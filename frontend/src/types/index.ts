@@ -441,6 +441,25 @@ export interface Announcement {
   date: string;
 }
 
+export const EVENT_KINDS = ["Council event", "Training or workshop", "Public holiday", "Deadline", "Other"] as const;
+
+/** Something in the Council Calendar that is not a meeting. */
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  kind: (typeof EVENT_KINDS)[number];
+  startDate: string;
+  /** The last day, when it lasts more than one. */
+  endDate: string | null;
+  /** null: all day. */
+  startTime: string | null;
+  endTime: string | null;
+  venue: string;
+  description: string;
+}
+
+export type CalendarEventInput = Omit<CalendarEvent, "id">;
+
 export interface MeetingDetail {
   meeting: Meeting;
   agenda: AgendaItem[];
@@ -589,4 +608,5 @@ export interface SeedData {
   attendance: Record<string, AttendanceRecord[]>;
   minutes: Minutes[];
   announcements: Announcement[];
+  events: CalendarEvent[];
 }

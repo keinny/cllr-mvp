@@ -160,8 +160,8 @@ def test_meeting_detail_contains_pack(login) -> None:
     assert len(detail["attendance"]) == 15
 
 
-def test_secretary_creates_meeting_and_agenda(login) -> None:
-    client = login(SECRETARY)
+def test_ict_creates_meeting_and_agenda(login) -> None:
+    client = login(ADMIN)
     created = client.post("/api/v1/meetings", json={
         "title": "Housing Committee", "type": "Committee Meeting", "date": "2027-01-20", "startTime": "10:00",
         "venue": "Committee Room 2", "status": "Draft"})
@@ -188,7 +188,7 @@ def test_reorder_must_list_every_item(login) -> None:
 
 
 def test_validation_errors_are_clear(login) -> None:
-    client = login(SECRETARY)
+    client = login(ADMIN)
     response = client.post("/api/v1/meetings", json={"title": "", "type": "Party", "date": "x", "startTime": "25:00", "venue": "R"})
     assert response.status_code == 422
     fields = {e["field"] for e in response.json()["errors"]}
@@ -564,7 +564,7 @@ def test_every_committee_has_a_meeting_and_members(login) -> None:
 
 
 def test_committee_meeting_reference_uses_committee_code(login) -> None:
-    client = login("sec-mwale")
+    client = login(ADMIN)
     body = {"title": "Audit Committee", "type": "Committee Meeting", "committee": "Audit Committee",
             "date": "2027-02-11", "startTime": "09:30", "venue": "Committee Room 2"}
     meeting = client.post("/api/v1/meetings", json=body).json()
@@ -609,6 +609,6 @@ def test_seed_matches_frontend_copy() -> None:
     front = Path(__file__).resolve().parents[2] / "frontend" / "src" / "data" / "seed.json"
     exported = json.loads(front.read_text(encoding="utf-8"))
     ours = seed()
-    for key in ("meetings", "agenda", "resolutions", "councillors", "demoUsers", "announcements", "committees", "minutes"):
+    for key in ("meetings", "agenda", "resolutions", "councillors", "demoUsers", "announcements", "events", "committees", "minutes"):
         assert exported[key] == ours[key], f"{key} differs: run python scripts/build_sample_data.py"
     assert [d["id"] for d in exported["documents"]] == [d["id"] for d in ours["documents"]]

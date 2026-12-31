@@ -570,6 +570,39 @@ class Equipment(EquipmentInput):
     id: str
 
 
+EventKind = Literal["Council event", "Training or workshop", "Public holiday", "Deadline", "Other"]
+ClockTime = Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
+
+
+class CalendarEventInput(CamelModel):
+    """Something in the Council Calendar that is not a meeting."""
+
+    title: TrimmedText
+    kind: EventKind
+    start_date: Date
+    end_date: Date | None = None  # the last day, when it lasts more than one
+    start_time: ClockTime | None = None  # None: all day
+    end_time: ClockTime | None = None
+    venue: OptionalText = ""
+    description: str = Field(default="", max_length=2000)
+
+    @model_validator(mode="after")
+    def ends_after_it_starts(self) -> "CalendarEventInput":
+        if self.end_date == self.start_date:
+            self.end_date = None
+        if self.end_date and self.end_date < self.start_date:
+            raise ValueError("The last day cannot be before the first day.")
+        if self.end_time and not self.start_time:
+            raise ValueError("Enter a start time too, or leave both times empty.")
+        if self.end_time and self.start_time and not self.end_date and self.end_time <= self.start_time:
+            raise ValueError("The end time must be after the start time.")
+        return self
+
+
+class CalendarEvent(CalendarEventInput):
+    id: str
+
+
 class CouncillorProfile(CamelModel):
     councillor: Councillor
     equipment: list[Equipment] | None  # None when the viewer may not see it
@@ -650,7 +683,6 @@ class Announcement(CamelModel):
 
 
 MinuteText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=20000)]
-ClockTime = Annotated[str, StringConstraints(pattern=r"^([01]\d|2[0-3]):[0-5]\d$")]
 
 
 class MinutesText(CamelModel):

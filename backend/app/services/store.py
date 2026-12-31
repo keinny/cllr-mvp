@@ -7,7 +7,8 @@ in one database transaction and are entered in the activity log.
 Visibility rule (enforced here, server side): councillors and management only
 see published material. Draft meetings, draft agenda items and unpublished
 documents are visible to the Council Secretary and the System Administrator.
-A committee clerk has the same view and works on committee meetings only.
+A committee clerk works on committee meetings only, but also sees every draft
+meeting: committee clerks and ICT set up all meetings, in the Council Calendar.
 
 Committee meetings have a sign-in register. Until the meeting is over, a
 councillor sees its agenda, papers and resolutions only after signing in as
@@ -31,6 +32,8 @@ from app.services.storage import SAMPLE_FILES, SAMPLE_PREFIX
 LUSAKA = ZoneInfo("Africa/Lusaka")
 
 EDITOR_ROLES = {"secretary", "admin"}
+SCHEDULER_ROLES = {"clerk", "admin"}  # set up meetings and events in the Council Calendar
+MEETING_SETUP = {"title", "type", "committee", "date", "startTime", "venue"}  # what is decided in the calendar
 CLERK_CATEGORIES = {"Draft minutes", "Confirmed minutes", "Committee report"}  # what a committee clerk may upload
 HIDDEN_MEETING_STATUSES = {"Draft", "Awaiting approval"}
 VISIBLE_DOC_STATUSES = {"Published", "Superseded", "Archived"}
@@ -119,6 +122,7 @@ class Store:
         self.attendance: dict[str, list[dict[str, Any]]] = data["attendance"]
         self.minutes: list[dict[str, Any]] = data["minutes"]
         self.announcements: list[dict[str, Any]] = data["announcements"]
+        self.events: list[dict[str, Any]] = data["events"]
         # Where each document's file is kept (never exposed to clients).
         self.file_keys: dict[str, str] = data["fileKeys"]
 
@@ -129,7 +133,7 @@ class Store:
             "numberingChanges": self.numbering_changes, "issuedNumbers": self.issued_numbers, "demoUsers": self.demo_users, "committees": self.committees, "councillors": self.councillors,
             "councillorContacts": self.councillor_contacts, "equipment": self.equipment, "meetings": self.meetings, "agenda": self.agenda,
             "documents": self.documents, "resolutions": self.resolutions, "attendance": self.attendance,
-            "minutes": self.minutes, "announcements": self.announcements, "fileKeys": self.file_keys,
+            "minutes": self.minutes, "announcements": self.announcements, "events": self.events, "fileKeys": self.file_keys,
         }
 
     def label(self, item_id: str) -> str:
@@ -137,7 +141,7 @@ class Store:
         committee = next((c for c in self.committees if c["code"] == item_id), None)
         if committee is not None:
             return committee["name"]
-        for items in (self.meetings, self.resolutions, self.documents, self.agenda, self.councillors, self.equipment):
+        for items in (self.meetings, self.resolutions, self.documents, self.agenda, self.councillors, self.equipment, self.events):
             item = self._find(items, item_id)
             if item is not None:
                 return " · ".join(str(item[k]) for k in ("reference", "title", "subject", "name") if item.get(k))
@@ -156,6 +160,18 @@ class Store:
         if viewer["role"] == "clerk" and not self.can_edit(viewer, self.get_meeting(meeting_id or "", viewer)):
             raise NotAllowed
 
+    def check_meeting_change(self, viewer: Viewer, meeting_id: str, changes: dict[str, Any]) -> None:
+        """Clerks and ICT decide what meeting it is, when and where. The principal officer keeps the rest,
+        such as publishing it. A clerk may publish a draft, and nothing more about its status."""
+        meeting = self.get_meeting(meeting_id, viewer)
+        changed = {k for k, v in changes.items() if (str(v) if k == "date" else v) != meeting[k]}
+        if changed & MEETING_SETUP and viewer["role"] not in SCHEDULER_ROLES:
+            raise NotAllowed
+        if viewer["role"] == "clerk":
+            if "status" in changed and (meeting["status"] not in HIDDEN_MEETING_STATUSES or changes["status"] != "Published"):
+                raise NotAllowed
+            self._check_not_confirmed(meeting_id)
+
     def check_clerk_paper(self, viewer: Viewer, doc_id: str | None, meeting_id: str | None, category: str | None) -> None:
         """A clerk uploads and changes only the minutes and reports of committee meetings."""
         if viewer["role"] != "clerk":
@@ -170,7 +186,7 @@ class Store:
         self.check_clerk(viewer, meeting_id)
 
     def _meeting_visible(self, meeting: dict[str, Any], viewer: Viewer) -> bool:
-        return self.can_edit(viewer, meeting) or meeting["status"] not in HIDDEN_MEETING_STATUSES
+        return viewer["role"] in EDITOR_ROLES | SCHEDULER_ROLES or meeting["status"] not in HIDDEN_MEETING_STATUSES
 
     def _doc_visible(self, doc: dict[str, Any], viewer: Viewer) -> bool:
         meeting = self._find(self.meetings, doc["meetingId"]) if doc["meetingId"] else None
@@ -367,6 +383,37 @@ class Store:
                 raise
             meeting["updatedAt"] = now_iso()
             return meeting
+
+    # ------------------------------------------------------------ other events in the Council Calendar
+
+    def list_events(self) -> list[dict[str, Any]]:
+        with self._lock:
+            return sorted(self.events, key=lambda e: (e["startDate"], e["startTime"] or ""))
+
+    @writes("Added event")
+    def add_event(self, fields: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            event = {"id": new_id("ev"), **fields}
+            self.events.append(event)
+            return event
+
+    @writes("Changed event")
+    def update_event(self, event_id: str, fields: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            event = self._find(self.events, event_id)
+            if event is None:
+                raise NotFound
+            event.update(fields)
+            return event
+
+    @writes("Removed event")
+    def remove_event(self, event_id: str) -> dict[str, Any]:
+        with self._lock:
+            event = self._find(self.events, event_id)
+            if event is None:
+                raise NotFound
+            self.events.remove(event)
+            return {"id": event["title"]}  # the activity log can no longer look the title up
 
     # ------------------------------------------------------------ agenda
 

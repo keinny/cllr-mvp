@@ -15,6 +15,8 @@ import type {
   AgendaItem,
   AgendaItemInput,
   AttendanceEntry,
+  CalendarEvent,
+  CalendarEventInput,
   AttendanceRecord,
   Committee,
   CommitteeInput,
@@ -54,8 +56,8 @@ import type {
 } from "../types";
 
 // Bump the version when the sample data changes: browsers then start again from the new seed.
-const STORE_KEY = "councilconnect.demo.store.v11";
-const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2", "councilconnect.demo.store.v3", "councilconnect.demo.store.v4", "councilconnect.demo.store.v5", "councilconnect.demo.store.v6", "councilconnect.demo.store.v7", "councilconnect.demo.store.v8", "councilconnect.demo.store.v9", "councilconnect.demo.store.v10"];
+const STORE_KEY = "councilconnect.demo.store.v12";
+const OLD_STORE_KEYS = ["councilconnect.demo.store.v1", "councilconnect.demo.store.v2", "councilconnect.demo.store.v3", "councilconnect.demo.store.v4", "councilconnect.demo.store.v5", "councilconnect.demo.store.v6", "councilconnect.demo.store.v7", "councilconnect.demo.store.v8", "councilconnect.demo.store.v9", "councilconnect.demo.store.v10", "councilconnect.demo.store.v11"];
 const SESSION_KEY = "councilconnect.demo.session.v1";
 const SAMPLE_DOCS = `${import.meta.env.BASE_URL}sample-docs/`;
 
@@ -72,6 +74,10 @@ const MEETING_CODES: Record<MeetingType, string> = {
 const CLERK_CATEGORIES = ["Draft minutes", "Confirmed minutes", "Committee report"];
 
 const EDITORS: Role[] = ["secretary", "admin"];
+/** Set up meetings and events in the Council Calendar. */
+const SCHEDULERS: Role[] = ["clerk", "admin"];
+/** What is decided in the calendar; the rest of a meeting's details are the principal officer's too. */
+const MEETING_SETUP = ["title", "type", "committee", "date", "startTime", "venue"];
 /** For the store's own lookups. */
 const SYSTEM: DemoUser = { id: "system", name: "System", role: "secretary", title: "", councillorId: null };
 const HIDDEN_MEETING = new Set(["Draft", "Awaiting approval"]);
@@ -171,6 +177,12 @@ export class MockApi implements CouncilApi {
     return user;
   }
 
+  private requireScheduler(): DemoUser {
+    const user = this.requireUser();
+    if (!SCHEDULERS.includes(user.role)) throw forbidden();
+    return user;
+  }
+
   // ------------------------------------------------------------ visibility (same rules as the server)
 
   /** A committee clerk works on committee meetings only. */
@@ -179,7 +191,7 @@ export class MockApi implements CouncilApi {
     return EDITORS.includes(viewer.role);
   }
   private meetingVisible(m: Meeting, viewer: DemoUser) {
-    return this.canEdit(viewer, m) || !HIDDEN_MEETING.has(m.status);
+    return EDITORS.includes(viewer.role) || SCHEDULERS.includes(viewer.role) || !HIDDEN_MEETING.has(m.status);
   }
   private docVisible(d: CouncilDocument, viewer: DemoUser) {
     const m = this.state.meetings.find((x) => x.id === d.meetingId);
@@ -316,7 +328,7 @@ export class MockApi implements CouncilApi {
 
   async createMeeting(input: MeetingInput) {
     await delay();
-    this.requireEditor();
+    this.requireScheduler();
     if (input.committee && input.type !== "Committee Meeting") throw new ApiError(422, "Choose a committee only for a committee meeting.");
     const committee = this.committeeForNewMeeting(input.committee);
     const chair = this.state.councillors.find((c) => committee && c.committees.some((s) => s.name === committee.name && s.role === "Chairperson"));
@@ -338,9 +350,10 @@ export class MockApi implements CouncilApi {
 
   async updateMeeting(id: string, patch: MeetingPatch) {
     await delay();
-    this.requireEditor();
-    const meeting = this.state.meetings.find((m) => m.id === id);
-    if (!meeting) throw notFound();
+    const viewer = this.requireUser();
+    if (viewer.role !== "clerk") this.requireEditor();
+    const meeting = this.findMeeting(id, viewer);
+    this.checkMeetingChange(viewer, meeting, given(patch));
     if (patch.type && patch.type !== "Committee Meeting" && this.minutesOf(id)) {
       throw conflict("This meeting has committee minutes, so its type cannot be changed.");
     }
@@ -351,6 +364,59 @@ export class MockApi implements CouncilApi {
     Object.assign(meeting, next, { updatedAt: nowIso() });
     this.save();
     return structuredClone(meeting);
+  }
+
+  /** Clerks and ICT decide what meeting it is, when and where. A clerk may also publish a draft. */
+  private checkMeetingChange(viewer: DemoUser, meeting: Meeting, patch: MeetingPatch) {
+    const changed = Object.entries(patch).filter(([key, value]) => value !== meeting[key as keyof Meeting]);
+    if (!SCHEDULERS.includes(viewer.role) && changed.some(([key]) => MEETING_SETUP.includes(key))) throw forbidden();
+    if (viewer.role !== "clerk") return;
+    if (changed.some(([key, value]) => key === "status" && (!HIDDEN_MEETING.has(meeting.status) || value !== "Published"))) throw forbidden();
+    this.checkNotConfirmed(meeting.id);
+  }
+
+  // ------------------------------------------------------------ other events in the Council Calendar
+
+  async events() {
+    await delay();
+    this.requireUser();
+    return structuredClone(this.state.events).sort((a, b) => `${a.startDate} ${a.startTime ?? ""}`.localeCompare(`${b.startDate} ${b.startTime ?? ""}`));
+  }
+
+  private checkedEvent(input: CalendarEventInput): CalendarEventInput {
+    const event = { ...input, title: input.title.trim(), endDate: input.endDate === input.startDate ? null : input.endDate };
+    if (!event.title || !event.startDate) throw new ApiError(422, "Enter what the event is and its date.");
+    if (event.endDate && event.endDate < event.startDate) throw new ApiError(422, "The last day cannot be before the first day.");
+    if (event.endTime && !event.startTime) throw new ApiError(422, "Enter a start time too, or leave both times empty.");
+    if (event.endTime && event.startTime && !event.endDate && event.endTime <= event.startTime) throw new ApiError(422, "The end time must be after the start time.");
+    return event;
+  }
+
+  async addEvent(input: CalendarEventInput) {
+    await delay();
+    this.requireScheduler();
+    const event: CalendarEvent = { id: newId("ev"), ...this.checkedEvent(input) };
+    this.state.events.push(event);
+    this.save();
+    return structuredClone(event);
+  }
+
+  async updateEvent(id: string, input: CalendarEventInput) {
+    await delay();
+    this.requireScheduler();
+    const event = this.state.events.find((e) => e.id === id);
+    if (!event) throw notFound();
+    Object.assign(event, this.checkedEvent(input));
+    this.save();
+    return structuredClone(event);
+  }
+
+  async removeEvent(id: string) {
+    await delay();
+    this.requireScheduler();
+    if (!this.state.events.some((e) => e.id === id)) throw notFound();
+    this.state.events = this.state.events.filter((e) => e.id !== id);
+    this.save();
   }
 
   // ------------------------------------------------------------ agenda

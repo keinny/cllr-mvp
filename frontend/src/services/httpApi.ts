@@ -8,6 +8,8 @@ import type {
   AgendaItem,
   AgendaItemInput,
   Announcement,
+  CalendarEvent,
+  CalendarEventInput,
   AttendanceEntry,
   AttendanceRecord,
   Committee,
@@ -307,6 +309,18 @@ export class HttpApi implements CouncilApi {
   }
   announcements() {
     return this.request<Announcement[]>("/announcements");
+  }
+  events() {
+    return this.request<CalendarEvent[]>("/events");
+  }
+  addEvent(input: CalendarEventInput) {
+    return this.request<CalendarEvent>("/events", this.json("POST", input));
+  }
+  updateEvent(id: string, input: CalendarEventInput) {
+    return this.request<CalendarEvent>(`/events/${encodeURIComponent(id)}`, this.json("PUT", input));
+  }
+  removeEvent(id: string) {
+    return this.request<void>(`/events/${encodeURIComponent(id)}`, { method: "DELETE" });
   }
   adminOverview() {
     return this.request<AdminOverview>("/admin/overview");

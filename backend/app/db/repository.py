@@ -26,7 +26,7 @@ Rows = dict[str, dict[tuple[Any, ...], Row]]
 RECORD_TABLES: list[Table] = [
     t.committees, t.councillors, t.committee_terms, t.numbering_rules, t.numbering_starts, t.numbering_changes, t.issued_numbers,
     t.councillor_contacts, t.equipment, t.meetings, t.agenda_items,
-    t.documents, t.resolutions, t.progress_notes, t.agenda_item_resolutions, t.attendance, t.minutes, t.announcements,
+    t.documents, t.resolutions, t.progress_notes, t.agenda_item_resolutions, t.attendance, t.minutes, t.announcements, t.calendar_events,
 ]
 
 
@@ -113,6 +113,7 @@ def load(conn: Connection) -> State:
         "attendance": attendance,
         "minutes": [_record(r) for r in rows(t.minutes)],
         "announcements": [_record(r) for r in rows(t.announcements)],
+        "events": [_record(r) for r in rows(t.calendar_events)],
         "fileKeys": file_keys,
     }
 
@@ -158,6 +159,8 @@ def _flatten(state: State) -> Rows:
         add(t.minutes, m)
     for n in state["announcements"]:
         add(t.announcements, n)
+    for event in state["events"]:
+        add(t.calendar_events, event)
     return out
 
 

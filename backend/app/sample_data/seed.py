@@ -647,6 +647,18 @@ ANNOUNCEMENTS: list[dict[str, Any]] = [
 ]
 
 
+EVENTS: list[dict[str, Any]] = [
+    {"id": "ev-new-year", "title": "New Year's Day", "kind": "Public holiday", "startDate": "2027-01-01", "endDate": None,
+     "startTime": None, "endTime": None, "venue": "", "description": ""},
+    {"id": "ev-cdf-papers", "title": "Last day for CDF Committee papers", "kind": "Deadline", "startDate": "2027-01-07", "endDate": None,
+     "startTime": None, "endTime": None, "venue": "", "description": "Departments send papers for the January meeting to the Committee Clerk."},
+    {"id": "ev-tablet-training", "title": "Tablet training for councillors", "kind": "Training or workshop", "startDate": "2027-01-20", "endDate": "2027-01-21",
+     "startTime": "09:00", "endTime": "12:30", "venue": "Council Chamber, Civic Centre", "description": "Reading meeting packs and signing in to meetings."},
+    {"id": "ev-youth-day", "title": "Youth Day", "kind": "Public holiday", "startDate": "2027-03-12", "endDate": None,
+     "startTime": None, "endTime": None, "venue": "", "description": ""},
+]
+
+
 # People who attend without a vote.
 OTHERS: dict[str, list[dict[str, str]]] = {
     "CDF": [{"name": "Mr. Amber", "position": "Community representative"}, {"name": "Ms. Coral", "position": "Community representative"}],
@@ -703,4 +715,5 @@ def seed() -> dict[str, Any]:
         "attendance": ATTENDANCE,
         "minutes": MINUTES,
         "announcements": ANNOUNCEMENTS,
+        "events": EVENTS,
     }

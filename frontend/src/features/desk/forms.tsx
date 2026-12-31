@@ -1,9 +1,9 @@
 // Plain-language forms used on the Town Clerk's or Council Secretary's desk.
 
 import { useState, type FormEvent } from "react";
-import { Button, Dialog, Field } from "../../components/ui";
+import { Button, Dialog, Field, Notice } from "../../components/ui";
 import { useToast } from "../../components/Toast";
-import { useApp } from "../../app/AppContext";
+import { SCHEDULERS, useApp } from "../../app/AppContext";
 import { ApiError } from "../../services";
 import { errorText, useAsync } from "../../lib/useAsync";
 import { CommitteeSelect, CouncillorSelect } from "../shared";
@@ -44,16 +44,25 @@ const EMPTY_MEETING: MeetingInput = {
 export function MeetingFormDialog({
   open,
   meeting,
+  date = "",
+  alsoOn,
   onClose,
   onSaved,
 }: {
   open: boolean;
   meeting?: Meeting;
+  /** The day chosen in the calendar, for a new meeting. */
+  date?: string;
+  /** What else the calendar has on a day, so that two meetings do not clash. */
+  alsoOn?: (date: string) => string[];
   onClose: () => void;
   onSaved: (m: Meeting) => void;
 }) {
-  const { api, council } = useApp();
+  const { api, council, can } = useApp();
   const toast = useToast();
+  // Clerks and ICT decide what meeting it is, when and where; the principal officer edits the rest.
+  const setsUp = can(...SCHEDULERS);
+  const isDraft = !meeting || meeting.status === "Draft" || meeting.status === "Awaiting approval";
   const [form, setForm] = useState<MeetingInput>(() =>
     meeting
       ? {
@@ -68,7 +77,7 @@ export function MeetingFormDialog({
           chair: meeting.chair,
           committee: meeting.committee,
         }
-      : EMPTY_MEETING,
+      : { ...EMPTY_MEETING, date },
   );
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
@@ -86,7 +95,7 @@ export function MeetingFormDialog({
     try {
       const payload = { ...form, title: form.title.trim(), venue: form.venue.trim() };
       const saved = meeting
-        ? await api.updateMeeting(meeting.id, { ...payload, status: undefined })
+        ? await api.updateMeeting(meeting.id, { ...payload, status: isDraft && form.status === "Published" ? "Published" : undefined })
         : await api.createMeeting(payload);
       toast(meeting ? "Meeting details saved." : `Meeting created as ${saved.status.toLowerCase()} (${saved.reference}).`);
       onSaved(saved);
@@ -98,67 +107,89 @@ export function MeetingFormDialog({
     }
   };
 
+  const sameDay = form.date && alsoOn ? alsoOn(form.date) : [];
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      title={meeting ? "Edit meeting details" : "New meeting"}
+      title={meeting ? "Edit meeting details" : "Set up a meeting"}
       wide
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
           <Button variant="primary" type="submit" form="meeting-form" disabled={busy}>
-            {busy ? "Saving…" : meeting ? "Save changes" : "Create meeting"}
+            {busy ? "Saving…" : meeting ? "Save changes" : "Set up meeting"}
           </Button>
         </>
       }
     >
       <form id="meeting-form" onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
-        <div className="sm:col-span-2">
-          <Field label="Meeting title" htmlFor="mf-title" error={errors.title} hint="For example: First Quarter Full Council Meeting">
-            <input id="mf-title" className="field" value={form.title} maxLength={200} onChange={(e) => set("title", e.target.value)} />
-          </Field>
-        </div>
-        <Field label="Type of meeting" htmlFor="mf-type" error={errors.type}>
-          <select
-            id="mf-type"
-            className="field"
-            value={form.type}
-            onChange={(e) => {
-              const type = e.target.value as MeetingInput["type"];
-              setForm((f) => ({ ...f, type, committee: type === "Committee Meeting" ? f.committee : null }));
-            }}
-          >
-            {MEETING_TYPES.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </Field>
-        {form.type === "Committee Meeting" && (
-          <Field label="Committee" htmlFor="mf-committee" hint="The meeting gets the committee's next number">
-            <CommitteeSelect
-              id="mf-committee"
-              value={form.committee ?? ""}
-              none="Choose a committee"
-              activeOnly
-              onChange={(name) => setForm((f) => ({ ...f, committee: name || null, title: f.title.trim() ? f.title : name }))}
-            />
-          </Field>
+        {!setsUp && (
+          <div className="sm:col-span-2">
+            <Notice>The title, type, date, time and venue are set by a committee clerk or ICT in the Council Calendar.</Notice>
+          </div>
+        )}
+        {setsUp && (
+          <>
+            <div className="sm:col-span-2">
+              <Field label="Meeting title" htmlFor="mf-title" error={errors.title} hint="For example: First Quarter Full Council Meeting">
+                <input id="mf-title" className="field" value={form.title} maxLength={200} onChange={(e) => set("title", e.target.value)} />
+              </Field>
+            </div>
+            <Field label="Type of meeting" htmlFor="mf-type" error={errors.type}>
+              <select
+                id="mf-type"
+                className="field"
+                value={form.type}
+                onChange={(e) => {
+                  const type = e.target.value as MeetingInput["type"];
+                  setForm((f) => ({ ...f, type, committee: type === "Committee Meeting" ? f.committee : null }));
+                }}
+              >
+                {MEETING_TYPES.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </Field>
+            {form.type === "Committee Meeting" && (
+              <Field label="Committee" htmlFor="mf-committee" hint="The meeting gets the committee's next number">
+                <CommitteeSelect
+                  id="mf-committee"
+                  value={form.committee ?? ""}
+                  none="Choose a committee"
+                  activeOnly
+                  onChange={(name) => setForm((f) => ({ ...f, committee: name || null, title: f.title.trim() ? f.title : name }))}
+                />
+              </Field>
+            )}
+          </>
         )}
         <Field label="Chairperson" htmlFor="mf-chair" hint="Left empty, a new meeting takes the committee's Chairperson">
           <input id="mf-chair" className="field" value={form.chair} maxLength={120} onChange={(e) => set("chair", e.target.value)} />
         </Field>
-        <Field label="Date" htmlFor="mf-date" error={errors.date}>
-          <input id="mf-date" type="date" className="field" value={form.date} onChange={(e) => set("date", e.target.value)} />
-        </Field>
-        <Field label="Start time" htmlFor="mf-time" error={errors.startTime} hint="24-hour clock, Lusaka time">
-          <input id="mf-time" type="time" className="field" value={form.startTime} onChange={(e) => set("startTime", e.target.value)} />
-        </Field>
-        <div className="sm:col-span-2">
-          <Field label="Venue" htmlFor="mf-venue" error={errors.venue}>
-            <input id="mf-venue" className="field" value={form.venue} maxLength={200} onChange={(e) => set("venue", e.target.value)} />
-          </Field>
-        </div>
+        {setsUp && (
+          <>
+            <Field label="Date" htmlFor="mf-date" error={errors.date}>
+              <input id="mf-date" type="date" className="field" value={form.date} onChange={(e) => set("date", e.target.value)} />
+            </Field>
+            <Field label="Start time" htmlFor="mf-time" error={errors.startTime} hint="24-hour clock, Lusaka time">
+              <input id="mf-time" type="time" className="field" value={form.startTime} onChange={(e) => set("startTime", e.target.value)} />
+            </Field>
+            <div className="sm:col-span-2">
+              <Field label="Venue" htmlFor="mf-venue" error={errors.venue}>
+                <input id="mf-venue" className="field" value={form.venue} maxLength={200} onChange={(e) => set("venue", e.target.value)} />
+              </Field>
+            </div>
+            {sameDay.length > 0 && (
+              <div className="sm:col-span-2">
+                <Notice tone="amber" title="Also on this day">
+                  {sameDay.join("; ")}
+                </Notice>
+              </div>
+            )}
+          </>
+        )}
         <div className="sm:col-span-2">
           <Field label="Short description" htmlFor="mf-desc" hint="What the meeting will consider. Optional.">
             <textarea id="mf-desc" className="field" rows={2} maxLength={2000} value={form.description} onChange={(e) => set("description", e.target.value)} />
@@ -169,14 +200,14 @@ export function MeetingFormDialog({
             <textarea id="mf-notice" className="field" rows={3} maxLength={4000} value={form.notice} onChange={(e) => set("notice", e.target.value)} />
           </Field>
         </div>
-        {!meeting && (
+        {isDraft && setsUp && (
           <fieldset className="sm:col-span-2">
             <legend className="label">Who can see it?</legend>
             <div className="flex flex-wrap gap-3">
               {(["Draft", "Published"] as const).map((s) => (
                 <label key={s} className="tap flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2">
                   <input type="radio" name="mf-status" checked={form.status === s} onChange={() => set("status", s)} className="size-5" />
-                  {s === "Draft" ? `Draft: only the ${council.head}’s office can see it` : "Published: visible to councillors"}
+                  {s === "Draft" ? `Draft: only the ${council.head}’s office, committee clerks and ICT` : "Published: visible to councillors"}
                 </label>
               ))}
             </div>

@@ -341,6 +341,23 @@ announcements = Table(
     _seq(),
 )
 
+# What the Council Calendar shows besides meetings.
+calendar_events = Table(
+    "calendar_events", metadata,
+    Column("id", Text, primary_key=True),
+    Column("title", Text, nullable=False),
+    Column("kind", Text, nullable=False),
+    Column("start_date", Date, nullable=False),
+    Column("end_date", Date),  # the last day, when it lasts more than one
+    Column("start_time", Text),  # empty: all day
+    Column("end_time", Text),
+    Column("venue", Text, nullable=False),
+    Column("description", Text, nullable=False),
+    _seq(),
+    CheckConstraint("kind IN ('Council event', 'Training or workshop', 'Public holiday', 'Deadline', 'Other')", name="known_kind"),
+    CheckConstraint("end_date > start_date", name="ends_after_start"),
+)
+
 # Who did what. Only ever added to; names are copied so history survives changes to accounts.
 audit_log = Table(
     "audit_log", metadata,

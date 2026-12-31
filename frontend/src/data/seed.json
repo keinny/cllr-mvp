@@ -4369,5 +4369,51 @@
       "title": "Tablet support desk",
       "body": "The ICT office is available from 08:00 on meeting days to help with tablet sign-in (sample announcement)."
     }
+  ],
+  "events": [
+    {
+      "id": "ev-new-year",
+      "title": "New Year's Day",
+      "kind": "Public holiday",
+      "startDate": "2027-01-01",
+      "endDate": null,
+      "startTime": null,
+      "endTime": null,
+      "venue": "",
+      "description": ""
+    },
+    {
+      "id": "ev-cdf-papers",
+      "title": "Last day for CDF Committee papers",
+      "kind": "Deadline",
+      "startDate": "2027-01-07",
+      "endDate": null,
+      "startTime": null,
+      "endTime": null,
+      "venue": "",
+      "description": "Departments send papers for the January meeting to the Committee Clerk."
+    },
+    {
+      "id": "ev-tablet-training",
+      "title": "Tablet training for councillors",
+      "kind": "Training or workshop",
+      "startDate": "2027-01-20",
+      "endDate": "2027-01-21",
+      "startTime": "09:00",
+      "endTime": "12:30",
+      "venue": "Council Chamber, Civic Centre",
+      "description": "Reading meeting packs and signing in to meetings."
+    },
+    {
+      "id": "ev-youth-day",
+      "title": "Youth Day",
+      "kind": "Public holiday",
+      "startDate": "2027-03-12",
+      "endDate": null,
+      "startTime": null,
+      "endTime": null,
+      "venue": "",
+      "description": ""
+    }
   ]
 }

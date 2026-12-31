@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import { CalendarDays, FilePenLine, FolderKanban, Gavel, Home, KeyRound, LogOut, Search, Settings2, UserRound, Wallet } from "lucide-react";
+import { CalendarDays, CalendarRange, FilePenLine, FolderKanban, Gavel, Home, KeyRound, LogOut, Search, Settings2, UserRound, Wallet } from "lucide-react";
 import { useApp, useUser } from "../app/AppContext";
 import { APP_NAME, CouncilEmblem } from "../components/brand";
 import { Button } from "../components/ui";
@@ -19,6 +19,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   { to: "/", label: "Home", short: "Home", icon: Home, end: true },
   { to: "/meetings", label: "Meetings & Archive", short: "Meetings", icon: CalendarDays },
+  { to: "/calendar", label: "Council Calendar", short: "Calendar", icon: CalendarRange },
   { to: "/resolutions", label: "Resolutions", short: "Resolutions", icon: Gavel },
   { to: "/budgets", label: "Budgets", short: "Budgets", icon: Wallet },
   { to: "/desk", label: "Town Clerk’s Desk", short: "Desk", icon: FolderKanban, roles: ["secretary", "admin"] },
@@ -213,7 +214,7 @@ export function AppShell() {
                 to={n.to}
                 end={n.end}
                 className={({ isActive }) =>
-                  `flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-[0.65rem] font-semibold min-[23rem]:text-[0.7rem] min-[26rem]:text-xs sm:text-[0.8rem] ${
+                  `flex min-h-16 flex-col items-center justify-center gap-1 text-[0.65rem] max-[26rem]:tracking-tighter font-semibold min-[23rem]:text-[0.7rem] min-[26rem]:text-xs sm:text-[0.8rem] ${
                     isActive ? "text-navy-700" : "text-muted hover:text-navy-900"
                   }`
                 }
